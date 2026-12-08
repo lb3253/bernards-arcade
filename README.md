@@ -57,6 +57,12 @@ Your SNES pad on the Onn 4K Pro talks to the browser’s Gamepad API — no extr
 
 In Bernard Says the d-pad and A, B, X, Y are the game. On a keyboard use the arrows and the A, B, X, Y keys.
 
+## Road Trip routes
+
+- **Little Elm, Texas**: backroads, the lake bridge, then Dallas at sunset, with a tunnel under downtown.
+- **Miami, Florida**: out of the airport into downtown Miami, down through the port tunnel, over the MacArthur Causeway, and onto Ocean Drive in South Beach at night.
+- **Story: The School Run**: pick up Nick and Giulia, then Slush Rush or Hoops at Tinman Social. Keep right at the airport exit and the family flies to Miami; the plane lands there and the trip carries on down the Miami road.
+
 ## Road Trip radio
 
 The songs in `public/music/` are the radio stations in Bernard's Road Trip, plus the built-in chiptune and "Radio Off". The radio is off each time the game opens: L / R on the SNES pad (or Q / E on a keyboard, or "Radio" on the title menu) turns it on at the last station, and L / R then change station. To add a song, drop the `.mp3` in `public/music/` with a lowercase, no-spaces name and add a line to `STATIONS` in `index.html` and `arcade.html`.

@@ -508,12 +508,15 @@ const TX_STAGES = [
   { name: 'LAKE LEWISVILLE BRIDGE', skyTop: '#3F8FE0', skyMid: '#8CC6F2', skyHor: '#E3F4FF', grassL: '#3F94DE', grassD: '#388AD4', rumbleL: '#D7D7D7', rumbleD: '#9A9AA0', roadL: '#52525C', roadD: '#4A4A54', lane: '#F4F4F4', fog: '#D6ECFF' },
   { name: 'DALLAS AT SUNSET', skyTop: '#2E2460', skyMid: '#C9486F', skyHor: '#FFB44A', grassL: '#50505A', grassD: '#484852', rumbleL: '#F2C94C', rumbleD: '#2B2B30', roadL: '#3E3E48', roadD: '#373741', lane: '#F2E9B0', fog: '#F3A86A' }
 ];
-// Miami: [beach road, causeway, downtown at night]
+// Miami: [downtown by day, the causeway over the bay, South Beach at night]
 const MIA_STAGES = [
-  { name: 'OCEAN DRIVE', skyTop: '#1C7FE0', skyMid: '#6CC7F5', skyHor: '#EAF8FF', grassL: '#F0DDAA', grassD: '#E6D29B', rumbleL: '#F8F8F8', rumbleD: '#FF7FB1', roadL: '#56565F', roadD: '#4E4E57', lane: '#F8F8F8', fog: '#EAF8FF' },
+  { name: 'DOWNTOWN MIAMI', skyTop: '#1C7FE0', skyMid: '#6CC7F5', skyHor: '#EAF8FF', grassL: '#CFCBC0', grassD: '#C5C1B6', rumbleL: '#F8F8F8', rumbleD: '#2EC4B6', roadL: '#56565F', roadD: '#4E4E57', lane: '#F8F8F8', fog: '#EAF8FF' },
   { name: 'MACARTHUR CAUSEWAY', skyTop: '#2A8FE6', skyMid: '#86CDF4', skyHor: '#E6F7FF', grassL: '#33B9CF', grassD: '#2CAEC4', rumbleL: '#DADADA', rumbleD: '#9A9AA0', roadL: '#52525C', roadD: '#4A4A54', lane: '#F4F4F4', fog: '#D9F3FA' },
-  { name: 'DOWNTOWN MIAMI NIGHTS', skyTop: '#0B1033', skyMid: '#4B2A7E', skyHor: '#FF6AA8', grassL: '#2E2E3C', grassD: '#292936', rumbleL: '#FF5FD2', rumbleD: '#2B2B30', roadL: '#3A3A46', roadD: '#33333F', lane: '#FFE6F7', fog: '#C24C92' }
+  { name: 'SOUTH BEACH NIGHTS', skyTop: '#0B1033', skyMid: '#4B2A7E', skyHor: '#FF6AA8', grassL: '#5A5068', grassD: '#524960', rumbleL: '#FF5FD2', rumbleD: '#2B2B30', roadL: '#3A3A46', roadD: '#33333F', lane: '#FFE6F7', fog: '#C24C92' }
 ];
+// inside a tunnel, and the concrete of the open cut on the way down to it
+const TUN_PAL = { roadL: '#3E3E48', roadD: '#383842', rumbleL: '#E8C84A', rumbleD: '#2B2B30', grassL: '#5C5C66', grassD: '#54545E', lane: '#F2E9B0', fog: '#14151E' };
+const CUT_GROUND = { grassL: '#B4B0A6', grassD: '#AAA69C' };
 // Story mode: the School Run around Little Elm
 const STORY_STAGES = [
   { name: 'TO OAK POINT ELEMENTARY', skyTop: '#3F86D8', skyMid: '#7FB7EC', skyHor: '#CBE8FF', grassL: '#7CC255', grassD: '#6DB548', rumbleL: '#E6E1D6', rumbleD: '#C9C4B8', roadL: '#8E8E94', roadD: '#86868C', lane: '#F8F8F8', fog: '#CBE8FF' },
@@ -522,8 +525,8 @@ const STORY_STAGES = [
 ];
 const ROUTES = [
   { id: 0, name: 'Little Elm, Texas', stages: TX_STAGES, shop: 'Black Sheep Coffee', shopStyle: 'sheep', park: 'oak', welcome: ['WELCOME TO', 'LITTLE ELM'], blurb: 'Longhorns, windmills, the lake bridge, Dallas at sunset' },
-  { id: 1, name: 'Miami, Florida', stages: MIA_STAGES, shop: 'CAO Coffee', shopStyle: 'cao', park: 'palm', welcome: ['BIENVENIDOS A', 'MIAMI'], blurb: 'Ocean Drive, the causeway, downtown neon at night' },
-  { id: 2, name: 'Story: The School Run', stages: STORY_STAGES, shop: 'Black Sheep Coffee', shopStyle: 'sheep', park: 'oak', welcome: ['WELCOME TO', 'LITTLE ELM'], blurb: 'Pick up Nick & Giulia, Slush Rush at Tinman Social, maybe a boat ride on the lake', story: true, time: 195, cpTime: 165 }
+  { id: 1, name: 'Miami, Florida', stages: MIA_STAGES, shop: 'CAO Coffee', shopStyle: 'cao', park: 'palm', welcome: ['BIENVENIDOS A', 'MIAMI'], blurb: 'Downtown, the tunnel, MacArthur Causeway, South Beach neon' },
+  { id: 2, name: 'Story: The School Run', stages: STORY_STAGES, shop: 'Black Sheep Coffee', shopStyle: 'sheep', park: 'oak', welcome: ['WELCOME TO', 'LITTLE ELM'], blurb: 'Pick up Nick & Giulia, Slush Rush at Tinman Social, a boat ride on the lake, or fly to Miami', story: true, time: 195, cpTime: 165 }
 ];
 let route = ROUTES[0], STAGES = route.stages;
 try { const r = +localStorage.getItem('brt_route'); if (r === 1 || r === 2) { route = ROUTES[r]; STAGES = route.stages; } } catch (e) { }
@@ -941,11 +944,11 @@ function drawSignAirport(g) { // green highway sign: AIRPORT, next exit, with a 
   textO(g, 'AIRPORT', 108, 40, 24, '#FFFFFF', null, 'center', 0); textO(g, 'NEXT EXIT  ▶', 108, 72, 17, '#FFFFFF', null, 'center', 0);
   g.save(); g.translate(30, 42); g.rotate(-0.4); g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.moveTo(0, -4); g.lineTo(-4, 10); g.moveTo(0, -4); g.lineTo(4, 10); g.moveTo(-8, 0); g.lineTo(-10, -6); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3.5; g.stroke(); g.restore();
 }
-function drawTerminal(g) { // the little airfield: hangar with its doors open, the control tower and a windsock
+function drawTerminal(g, label) { // the little airfield: hangar with its doors open, the control tower and a windsock
   ell(g, 210, 226, 200, 10); fs(g, 'rgba(0,0,0,.25)', null);
   g.beginPath(); g.moveTo(40, 200); g.lineTo(40, 110); g.quadraticCurveTo(170, 40, 300, 110); g.lineTo(300, 200); g.closePath(); fs(g, '#C9CDD4', C.out, 3);
   for (let x = 60; x < 300; x += 22) { g.beginPath(); g.moveTo(x, 200); g.lineTo(x, 112 - Math.sin((x - 40) / 260 * Math.PI) * 46); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.stroke(); }
-  rr(g, 90, 130, 160, 70, 4); fs(g, '#2B3240', C.out, 2.5); rr(g, 100, 66, 140, 26, 6); fs(g, '#F4F4F2', C.out, 2.5); textO(g, 'LITTLE ELM AIRFIELD', 170, 80, 13, '#2B3A8A', null, 'center', 0);
+  rr(g, 90, 130, 160, 70, 4); fs(g, '#2B3240', C.out, 2.5); rr(g, 100, 66, 140, 26, 6); fs(g, '#F4F4F2', C.out, 2.5); textO(g, typeof label === 'string' ? label : 'LITTLE ELM AIRFIELD', 170, 80, 13, '#2B3A8A', null, 'center', 0);
   rr(g, 334, 70, 26, 130, 4); fs(g, '#E6E1D6', C.out, 2.5); rr(g, 320, 40, 54, 34, 6); fs(g, '#9ED0F0', C.out, 2.5); rr(g, 316, 32, 62, 10, 4); fs(g, '#2B2B30', C.out, 2); ell(g, 347, 26, 5, 5); fs(g, '#FF4A3A', C.out, 1.5);
   rr(g, 392, 120, 5, 80, 2); fs(g, '#8A9098', C.out, 1.5); g.beginPath(); g.moveTo(396, 122); g.lineTo(420, 128); g.lineTo(418, 140); g.lineTo(396, 136); g.closePath(); fs(g, '#FF8A2A', C.out, 1.8); g.fillStyle = '#F4F4F2'; g.fillRect(404, 125, 5, 12);
   rr(g, 0, 196, 420, 18, 4); fs(g, '#8E8E94', C.out, 2.5); for (let x = 20; x < 420; x += 40) { g.fillStyle = '#F4F4F2'; g.fillRect(x, 203, 20, 4); }
@@ -1183,6 +1186,24 @@ function flamingo(g) { g.lineCap = 'round'; for (const x of [40, 52]) { g.beginP
 function cruiseShip(g) { g.beginPath(); g.moveTo(10, 150); g.lineTo(470, 150); g.lineTo(450, 215); g.lineTo(40, 215); g.closePath(); fs(g, '#F4F4F4', C.out, 3); g.fillStyle = '#2B4A8A'; g.fillRect(14, 196, 446, 10); for (let x = 30; x < 450; x += 18) { g.fillStyle = '#9ED2F0'; g.fillRect(x, 170, 9, 9); } rr(g, 50, 100, 380, 54, 10); fs(g, '#FFFFFF', C.out, 3); rr(g, 90, 60, 300, 44, 10); fs(g, '#FFFFFF', C.out, 3); rr(g, 140, 30, 180, 34, 10); fs(g, '#FFFFFF', C.out, 3); for (const y of [112, 72, 40]) for (let x = 70; x < 420; x += 16) { if (y === 72 && (x < 100 || x > 380)) continue; if (y === 40 && (x < 150 || x > 310)) continue; g.fillStyle = '#9ED2F0'; g.fillRect(x, y, 9, 12); } rr(g, 330, 4, 44, 40, 6); fs(g, '#D7322A', C.out, 3); g.fillStyle = '#2B2B30'; g.fillRect(330, 4, 44, 8); for (const x of [120, 230]) { g.beginPath(); g.moveTo(x, 30); g.lineTo(x, 0); g.strokeStyle = C.out; g.lineWidth = 3; g.stroke(); } }
 function yacht(g) { g.beginPath(); g.moveTo(10, 70); g.lineTo(190, 70); g.lineTo(170, 105); g.lineTo(30, 105); g.closePath(); fs(g, '#FFFFFF', C.out, 3); g.fillStyle = '#2B6FD8'; g.fillRect(14, 92, 170, 6); rr(g, 60, 36, 90, 36, 8); fs(g, '#FFFFFF', C.out, 3); g.fillStyle = '#2A3A50'; g.fillRect(70, 44, 70, 14); g.beginPath(); g.moveTo(110, 36); g.lineTo(110, 10); g.strokeStyle = C.out; g.lineWidth = 3; g.stroke(); rr(g, 150, 50, 30, 20, 5); fs(g, '#E8E8E8', C.out, 2); }
 function pelicanPost(g) { rr(g, 30, 70, 20, 90, 4); fs(g, '#8A6A48', C.out, 3); ell(g, 40, 52, 22, 18); fs(g, '#8A7A6A', C.out, 2.5); ell(g, 34, 40, 8, 8); fs(g, '#F4F4F4', null); ell(g, 58, 30, 11, 10); fs(g, '#F4F4F4', C.out, 2.5); g.beginPath(); g.moveTo(66, 28); g.lineTo(96, 40); g.lineTo(70, 46); g.closePath(); fs(g, '#F2B35A', C.out, 2); g.beginPath(); g.moveTo(66, 36); g.quadraticCurveTo(76, 56, 94, 40); g.closePath(); fs(g, '#E8A050', C.out, 2); ell(g, 60, 28, 2, 2); fs(g, C.eye, null); }
+// downtown Miami by day: glass towers. crown 1 = stepped top, 2 = spire
+function glassTower(g, w, h, col, glass, crown) {
+  rr(g, 0, 26, w, h - 26, 4); fs(g, col, C.out, 3);
+  for (let y = 38; y < h - 14; y += 16) { g.fillStyle = glass; g.fillRect(8, y, w - 16, 9); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(8, y, (w - 16) * (0.2 + hash(y, w) * 0.35), 9); }
+  g.fillStyle = 'rgba(20,40,80,.14)'; g.fillRect(w * .66, 28, w * .34 - 2, h - 30);
+  if (crown === 1) { rr(g, w * .18, 10, w * .64, 18, 3); fs(g, col, C.out, 3); }
+  else if (crown === 2) { rr(g, w * .36, 12, w * .28, 16, 3); fs(g, col, C.out, 3); g.beginPath(); g.moveTo(w / 2, 14); g.lineTo(w / 2, 1); g.strokeStyle = C.out; g.lineWidth = 3; g.stroke(); }
+}
+function freedomTower(g) { // the tiered, cream-coloured tower on Biscayne Boulevard
+  const wall = '#F3E3B5', trim = '#D9A441';
+  rr(g, 8, 250, 124, 190, 4); fs(g, wall, C.out, 3); rr(g, 34, 120, 72, 134, 4); fs(g, wall, C.out, 3); rr(g, 48, 62, 44, 62, 4); fs(g, wall, C.out, 3);
+  ell(g, 70, 52, 18, 18); fs(g, trim, C.out, 3); g.beginPath(); g.moveTo(70, 36); g.lineTo(70, 6); g.strokeStyle = C.out; g.lineWidth = 4; g.stroke();
+  for (const [x, y, w] of [[8, 250, 124], [34, 120, 72], [48, 62, 44]]) { g.fillStyle = trim; g.fillRect(x + 2, y + 2, w - 4, 5); }
+  for (let y = 270; y < 420; y += 24) for (let x = 20; x < 120; x += 18) { rr(g, x, y, 9, 14, 4); fs(g, '#6E8FB8', null); }
+  for (let y = 136; y < 240; y += 22) for (let x = 44; x < 98; x += 16) { rr(g, x, y, 8, 13, 4); fs(g, '#6E8FB8', null); }
+  rr(g, 60, 78, 20, 30, 9); fs(g, '#6E8FB8', C.out, 2); rr(g, 54, 396, 32, 44, 12); fs(g, '#5A4630', C.out, 2.5);
+}
+function overheadSign(key, l1, l2) { return sprite('ohsign_' + key, 480, 220, 5200, g => { for (const px of [30, 450]) { rr(g, px - 8, 70, 16, 150, 4); fs(g, '#8A9098', C.out, 3); } rr(g, 6, 18, 468, 74, 10); fs(g, '#2E7D32', '#F4F4F4', 4); textO(g, l1, 240, 44, 24, '#FFFFFF', null, 'center', 0); textO(g, l2, 240, 72, 15, '#FFE680', null, 'center', 0, 600); }); }
 function neonBuilding(g, w, h, neon) { rr(g, 0, 20, w, h - 20, 4); fs(g, '#1E1B3A', neon, 4); for (let y = 36; y < h - 24; y += 20) { g.fillStyle = hash(y, w) < 0.6 ? neon : 'rgba(255,255,255,.12)'; g.globalAlpha = 0.85; g.fillRect(10, y, w - 20, 4); g.globalAlpha = 1; } for (let y = 44; y < h - 24; y += 20) for (let x = 12; x < w - 14; x += 18) { if (hash(x, y + w) < 0.5) { g.fillStyle = '#FFE9A8'; g.fillRect(x, y, 8, 10); } } rr(g, w * .3, 2, w * .4, 22, 4); fs(g, '#111', neon, 3); g.beginPath(); g.arc(w / 2, 13, 5, 0, TAU); fs(g, neon, null); }
 function welcomeSign(g, l1, l2, col, col2) { for (const x of [60, 200]) { rr(g, x - 7, 120, 14, 80, 3); fs(g, '#8A6A48', C.out, 3); } rr(g, 10, 10, 240, 120, 14); fs(g, col, C.out, 4); rr(g, 20, 20, 220, 100, 10); g.strokeStyle = col2; g.lineWidth = 3; g.stroke(); textO(g, l1, 130, 48, 18, col2, null, 'center', 0); textO(g, l2, 130, 86, 34, '#FFFFFF', C.out, 'center', 5); for (let i = 0; i < 5; i++) { g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 3 : 7, a = -Math.PI / 2 + k * Math.PI / 5; g.lineTo(26 + i * 52 + Math.cos(a) * r, 118 + Math.sin(a) * r); } g.closePath(); fs(g, col2, null); } }
 function archBridge(g) { g.lineCap = 'round'; g.beginPath(); g.moveTo(30, 280); g.bezierCurveTo(60, 40, 380, 40, 410, 280); g.strokeStyle = C.out; g.lineWidth = 22; g.stroke(); g.strokeStyle = '#F4F4F4'; g.lineWidth = 15; g.stroke(); for (let x = 70; x <= 370; x += 30) { const t = (x - 30) / 380; const ay = (1 - t) ** 3 * 280 + 3 * (1 - t) ** 2 * t * 40 + 3 * (1 - t) * t * t * 40 + t ** 3 * 280; g.beginPath(); g.moveTo(x, ay + 6); g.lineTo(220 + (x - 220) * 0.9, 196); g.strokeStyle = 'rgba(240,240,240,.9)'; g.lineWidth = 2.5; g.stroke(); } rr(g, 10, 190, 420, 14, 4); fs(g, '#E8E8EC', C.out, 3); for (const x of [40, 400]) { rr(g, x - 10, 200, 20, 80, 3); fs(g, '#D8D8DC', C.out, 3); } }
@@ -1369,6 +1390,16 @@ function buildSprites() {
   SPR.n2 = sprite('n2', 200, 300, 1900, g => neonBuilding(g, 200, 300, '#FF6AD5'));
   SPR.n3 = sprite('n3', 120, 520, 1100, g => neonBuilding(g, 120, 520, '#B98CFF'));
   SPR.n4 = sprite('n4', 180, 240, 1700, g => neonBuilding(g, 180, 240, '#FFE066'));
+  SPR.tw1 = sprite('tw1', 160, 420, 1500, g => glassTower(g, 160, 420, '#E9EEF2', '#5FA8D8', 1));
+  SPR.tw2 = sprite('tw2', 200, 300, 1900, g => glassTower(g, 200, 300, '#CFE3EE', '#3F8FC4', 0));
+  SPR.tw3 = sprite('tw3', 120, 520, 1100, g => glassTower(g, 120, 520, '#F4F1EA', '#6FC3D8', 2));
+  SPR.tw4 = sprite('tw4', 180, 240, 1700, g => glassTower(g, 180, 240, '#FFE2D0', '#58A6C8', 1));
+  SPR.freedomTower = sprite('freedomTower', 140, 440, 1500, freedomTower);
+  SPR.nd1 = sprite('nd1', 220, 260, 1900, g => artDeco(g, '#2A2550', '#FF6AD5', 'HOTEL'));
+  SPR.nd2 = sprite('nd2', 220, 260, 1900, g => artDeco(g, '#1F2F52', '#5CF2FF', 'CAFÉ'));
+  SPR.nd3 = sprite('nd3', 220, 260, 1900, g => artDeco(g, '#3A2450', '#FFE066', 'OCEAN'));
+  SPR.terminalMIA = sprite('terminalMIA', 430, 240, 3400, g => drawTerminal(g, 'MIAMI INTL · MIA'));
+  SPR.welcomeBeach = sprite('welcomeBeach', 260, 200, 1300, g => welcomeSign(g, 'WELCOME TO', 'SOUTH BEACH', '#2EC4B6', '#FFE066'));
   SPR.welcomeMIA = sprite('welcomeMIA', 260, 200, 1300, g => welcomeSign(g, 'BIENVENIDOS A', 'MIAMI', '#FF5FA2', '#2EC4B6'));
   SPR.shopMIA = sprite('shopMIA', 300, 230, 2600, g => coffeeShop(g, 'cao', 'CAO Coffee'));
   SPR.pupsignMIA = sprite('pupsignMIA', 200, 240, 760, g => pupSign(g, 'CAO Coffee'));
@@ -1406,7 +1437,7 @@ function buildSprites() {
    BACKDROPS (parallax)
    ===================================================================== */
 function makeLayer(w, h, draw) { const c = document.createElement('canvas'); c.width = w * RS; c.height = h * RS; const g = c.getContext('2d'); g.scale(RS, RS); g.lineJoin = 'round'; g.lineCap = 'round'; draw(g); return { c, w, h }; }
-let backdrops = [], backdropSets = [];
+let backdrops = [], backdropSets = [], seaLayer = null;
 function buildBackdrops() {
   const texas = [
     makeLayer(1920, 220, g => { // country: rolling hills + distant trees
@@ -1430,26 +1461,33 @@ function buildBackdrops() {
       g.fillStyle = '#2E2246'; g.fillRect(0, 250, 1920, 10);
     })
   ];
+  const mSky = [[0, 110, 60], [70, 170, 70], [160, 90, 50], [220, 200, 60], [300, 130, 44], [360, 220, 70], [450, 100, 56], [520, 160, 50], [590, 240, 70], [680, 120, 48], [740, 180, 60], [820, 90, 50], [890, 210, 80], [990, 140, 60], [1060, 230, 50], [1130, 110, 54], [1200, 170, 70], [1290, 90, 46], [1350, 150, 60], [1420, 240, 60], [1500, 120, 50], [1570, 190, 70], [1660, 100, 52], [1720, 160, 60], [1800, 220, 48], [1860, 130, 60]];
+  seaLayer = makeLayer(1920, 220, g => { // open ocean with the white hotels of the beach far off: under the flight, and on the way in to land
+    const gr = g.createLinearGradient(0, 130, 0, 220); gr.addColorStop(0, '#1F7FD0'); gr.addColorStop(1, '#4FC3E8'); g.fillStyle = gr; g.fillRect(0, 130, 1920, 90);
+    for (let x = 0; x < 1920; x += 70) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x + hash(x, 1) * 50, 150 + hash(x, 2) * 60, 26, 2); }
+    for (const [x, w, h] of [[60, 60, 70], [140, 90, 50], [250, 50, 90], [330, 70, 60], [1500, 80, 60], [1600, 60, 80], [1690, 100, 50], [1810, 60, 70]]) { rr(g, x, 132 - h, w, h, 4); fs(g, '#F6F2EA', 'rgba(60,60,80,.4)', 2); for (let y = 140 - h; y < 126; y += 12) { g.fillStyle = 'rgba(120,180,220,.6)'; g.fillRect(x + 6, y, w - 12, 4); } }
+    for (const x of [20, 110, 220, 300, 400, 1480, 1560, 1660, 1780, 1880]) { g.save(); g.translate(x, 134); g.scale(0.22, 0.22); g.translate(-70, -300); palm(g, false); g.restore(); }
+    g.save(); g.translate(1000, 100); g.scale(0.3, 0.3); sailboat(g, '#FFFFFF'); g.restore();
+  });
   const miami = [
-    makeLayer(1920, 220, g => { // ocean horizon + distant white hotels
-      const gr = g.createLinearGradient(0, 130, 0, 220); gr.addColorStop(0, '#1F7FD0'); gr.addColorStop(1, '#4FC3E8'); g.fillStyle = gr; g.fillRect(0, 130, 1920, 90);
-      for (let x = 0; x < 1920; x += 70) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x + hash(x, 1) * 50, 150 + hash(x, 2) * 60, 26, 2); }
-      for (const [x, w, h] of [[60, 60, 70], [140, 90, 50], [250, 50, 90], [330, 70, 60], [1500, 80, 60], [1600, 60, 80], [1690, 100, 50], [1810, 60, 70]]) { rr(g, x, 132 - h, w, h, 4); fs(g, '#F6F2EA', 'rgba(60,60,80,.4)', 2); for (let y = 140 - h; y < 126; y += 12) { g.fillStyle = 'rgba(120,180,220,.6)'; g.fillRect(x + 6, y, w - 12, 4); } }
-      for (const x of [20, 110, 220, 300, 400, 1480, 1560, 1660, 1780, 1880]) { g.save(); g.translate(x, 134); g.scale(0.22, 0.22); g.translate(-70, -300); palm(g, false); g.restore(); }
-      g.save(); g.translate(1000, 100); g.scale(0.3, 0.3); sailboat(g, '#FFFFFF'); g.restore();
+    makeLayer(1920, 260, g => { // downtown Miami by day: glass towers on the bay, the tiered tower, palms along the water
+      mSky.forEach(([x, h, w], i) => { const col = ['#9DC2DE', '#B7D3E8', '#86AFD2', '#D2E2EE'][i % 4]; g.fillStyle = col; g.fillRect(x, 250 - h, w, h); g.fillStyle = 'rgba(255,255,255,.4)'; for (let wy = 250 - h + 8; wy < 244; wy += 10) g.fillRect(x + 4, wy, w - 8, 3); g.fillStyle = 'rgba(30,60,110,.18)'; g.fillRect(x + w * 0.68, 250 - h, w * 0.32, h); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x, 250 - h, w, 2); });
+      g.fillStyle = '#F3E3B5'; g.fillRect(1230, 130, 50, 120); g.fillRect(1240, 84, 30, 46); g.fillRect(1248, 56, 14, 28); ell(g, 1255, 52, 6, 6); fs(g, '#D9A441', null); g.fillStyle = '#D9A441'; g.fillRect(1230, 130, 50, 3); g.fillRect(1240, 84, 30, 3);
+      g.fillStyle = '#2FB3C9'; g.fillRect(0, 244, 1920, 16); for (let x = 0; x < 1920; x += 80) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x + hash(x, 5) * 50, 248 + hash(x, 6) * 8, 26, 2); }
+      for (let x = 30; x < 1920; x += 130) { g.save(); g.translate(x, 248); g.scale(0.16, 0.16); g.translate(-70, -300); palm(g, false); g.restore(); }
     }),
-    makeLayer(1920, 220, g => { // Biscayne Bay: islands, port cranes, far cruise ship
+    makeLayer(1920, 220, g => { // Biscayne Bay from the causeway: downtown behind, the islands, the port cranes and a cruise ship
+      for (const [x, h, w] of mSky) { if (x < 330 || x > 700) continue; g.fillStyle = '#A9C6DC'; g.fillRect(x * 0.8 + 100, 152 - h * 0.42, w * 0.7, h * 0.42); }
       g.fillStyle = '#2FB3C9'; g.fillRect(0, 150, 1920, 70);
       for (const [x, w] of [[100, 300], [700, 200], [1300, 360]]) { ell(g, x + w / 2, 152, w / 2, 14); fs(g, '#6FAF7A', null); for (let px = x + 10; px < x + w; px += 34) { g.save(); g.translate(px, 150); g.scale(0.14, 0.14); g.translate(-70, -300); palm(g, false); g.restore(); } }
       for (const x of [1000, 1060, 1120]) { g.strokeStyle = '#F26B4A'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 150); g.lineTo(x, 60); g.lineTo(x + 50, 60); g.moveTo(x, 90); g.lineTo(x + 40, 60); g.stroke(); }
       g.save(); g.translate(1550, 95); g.scale(0.5, 0.25); cruiseShip(g); g.restore();
       for (let x = 0; x < 1920; x += 80) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + hash(x, 3) * 50, 165 + hash(x, 4) * 40, 30, 2); }
     }),
-    makeLayer(1920, 260, g => { // downtown Miami at night: neon skyline, tiered tower, moon
-      const sky = [[0, 110, 60], [70, 170, 70], [160, 90, 50], [220, 200, 60], [300, 130, 44], [360, 220, 70], [450, 100, 56], [520, 160, 50], [590, 240, 70], [680, 120, 48], [740, 180, 60], [820, 90, 50], [890, 210, 80], [990, 140, 60], [1060, 230, 50], [1130, 110, 54], [1200, 170, 70], [1290, 90, 46], [1350, 150, 60], [1420, 240, 60], [1500, 120, 50], [1570, 190, 70], [1660, 100, 52], [1720, 160, 60], [1800, 220, 48], [1860, 130, 60]];
-      sky.forEach(([x, h, w], i) => { const neon = ['#5CF2FF', '#FF6AD5', '#B98CFF', '#FFE066'][i % 4]; g.fillStyle = '#1A1838'; g.fillRect(x, 260 - h, w, h); g.fillStyle = neon; g.fillRect(x, 260 - h, w, 3); g.fillRect(x, 260 - h, 2, h); for (let wy = 260 - h + 10; wy < 250; wy += 14) for (let wx = x + 6; wx < x + w - 6; wx += 12) if (hash(wx, wy) < 0.4) { g.fillStyle = 'rgba(255,235,170,.85)'; g.fillRect(wx, wy, 5, 7); } });
-      // tiered tower (Freedom-Tower style)
-      g.fillStyle = '#1A1838'; g.fillRect(1230, 120, 50, 140); g.fillRect(1240, 70, 30, 50); g.fillRect(1248, 40, 14, 30); g.fillStyle = '#FFE066'; g.fillRect(1230, 120, 50, 2); g.fillRect(1240, 70, 30, 2); g.fillRect(1248, 40, 14, 2); ell(g, 1255, 36, 4, 4); fs(g, '#FF6AD5', null);
+    makeLayer(1920, 260, g => { // South Beach at night: a row of low neon hotels, palms, the downtown towers glowing far behind
+      mSky.forEach(([x, h, w], i) => { g.fillStyle = '#231F4A'; g.fillRect(x, 250 - h * 0.6, w, h * 0.6); for (let wy = 250 - h * 0.6 + 8; wy < 190; wy += 14) for (let wx = x + 6; wx < x + w - 6; wx += 12) if (hash(wx, wy) < 0.3) { g.fillStyle = 'rgba(255,235,170,.55)'; g.fillRect(wx, wy, 4, 6); } });
+      for (let x = 0, i = 0; x < 1920; x += 96, i++) { const h = 46 + hash(x, 5) * 38, w = 86, neon = ['#5CF2FF', '#FF6AD5', '#B98CFF', '#FFE066'][i % 4]; g.fillStyle = '#17152F'; g.fillRect(x, 250 - h, w, h); g.fillStyle = neon; g.fillRect(x, 250 - h, w, 3); g.fillRect(x + w / 2 - 3, 250 - h - 16, 6, 16); g.fillRect(x + 8, 250 - h * 0.5, w - 16, 2); for (let wy = 250 - h + 10; wy < 244; wy += 13) for (let wx = x + 8; wx < x + w - 8; wx += 13) if (hash(wx, wy) < 0.45) { g.fillStyle = 'rgba(255,235,170,.9)'; g.fillRect(wx, wy, 5, 6); } }
+      for (let x = 50; x < 1920; x += 96) { g.save(); g.translate(x + 44, 250); g.scale(0.2, 0.2); g.translate(-70, -300); palm(g, true); g.restore(); }
       g.fillStyle = '#15132C'; g.fillRect(0, 250, 1920, 10);
     })
   ];
@@ -1482,6 +1520,25 @@ const curve = (n, c, h) => addRoad(n || LEN.med, n || LEN.med, n || LEN.med, c |
 const sCurves = () => { const n = LEN.short; addRoad(n, n, n, -CURVE.easy, 0); addRoad(n, n, n, CURVE.med, HILL.low); addRoad(n, n, n, CURVE.easy, -HILL.low); addRoad(n, n, n, -CURVE.easy, HILL.low); addRoad(n, n, n, -CURVE.med, -HILL.low); };
 const bumps = () => { for (const h of [5, -2, -5, 8, 5, -7, 5, -2]) addRoad(10, 10, 10, 0, h); };
 const lowRolling = (n, h) => { n = n || 15; h = h || HILL.low; addRoad(n, n, n, 0, h / 2); addRoad(n, n, n, 0, -h); addRoad(n, n, n, CURVE.easy, h); addRoad(n, n, n, 0, 0); addRoad(n, n, n, -CURVE.easy, h / 2); addRoad(n, n, n, 0, 0); };
+// TUNNEL: the road dips down an open concrete cut, runs under the ground, and climbs back out the far side.
+// cutY is ground level (where the tunnel roof sits); the walls stand TUN_K road half-widths from the centre line.
+let TUNNELS = [], tunnelSaid = -1;
+const TUN_DEPTH = 13, TUN_K = 1.32;
+function tunnel(name, inside) {
+  const a = segments.length, g = lastY(); addRoad(20, 20, 20, 0, -TUN_DEPTH);
+  const t0 = segments.length; if (inside) inside(); else { straight(30); curve(25, CURVE.easy); straight(15); }
+  const t1 = segments.length; levelTo(g - TUN_DEPTH * TUNE.segLen); addRoad(20, 20, 20, 0, TUN_DEPTH); const b = segments.length;
+  for (let k = a; k < b; k++) { const sg = segments[k]; sg.tun = true; sg.cutY = g; sg.wall = g - Math.max(sg.p1.world.y, sg.p2.world.y) > 500; }
+  for (let k = t0; k < t1; k++) { segments[k].tunnel = true; segments[k].tunId = TUNNELS.length; }
+  segments[t0].portal = true;
+  TUNNELS.push({ a, t0, t1, b, name });
+}
+function decorateTunnels() {
+  for (const T of TUNNELS) {
+    for (let k = T.a - 12; k < T.b + 4; k++) if (segments[k]) segments[k].sprites = segments[k].sprites.filter(sp => sp.pickup);
+    addSpriteObj(T.a - 10, overheadSign(T.name, T.name, '▼  HEADLIGHTS ON  ▼'), 0, { arch: 1 });
+  }
+}
 const downhillToEnd = n => addRoad(n || 200, n || 200, n || 200, -CURVE.easy, -lastY() / TUNE.segLen);
 
 let forks = [], pendingShops = [];
@@ -1523,7 +1580,7 @@ function addSwap(n) {
   swaps.push({ id: swaps.length, n, done: false, house: segments[n + 2].sprites[segments[n + 2].sprites.length - 1] });
 }
 function placeSwaps(targets) { // slide each target forward until the pull-off sits on plain road
-  const clear = k => { const sg = segments[k]; return sg && !sg.fork && !sg.merge && !sg.branch && !sg.buffer && sg.forkApproach === undefined && !sg.lot && sg.stop === undefined && !sg.event && !sg.water && !sg.finishLine && !sg.lake && !sg.airport && !sg.work; };
+  const clear = k => { const sg = segments[k]; return sg && !sg.fork && !sg.merge && !sg.branch && !sg.buffer && sg.forkApproach === undefined && !sg.lot && sg.stop === undefined && !sg.event && !sg.water && !sg.finishLine && !sg.lake && !sg.airport && !sg.work && !sg.tun; };
   for (let n of targets) { n = Math.floor(n); let tries = 0; while (tries++ < 900) { let ok = true; for (let k = n - 125; k < n + 50 && ok; k++) if (!clear(k)) ok = false; if (ok) { addSwap(n); break; } n += 7; } }
 }
 function addSpriteObj(n, spr, offset, extra) { if (n >= 0 && n < segments.length) segments[n].sprites.push(Object.assign({ s: spr, offset, key: 'custom' }, extra || {})); }
@@ -1540,6 +1597,7 @@ function decorate(from, to, stage) {
     const h = hash(n, stage * 11 + 1), h2 = hash(n, stage * 11 + 2); let side = h2 < 0.5 ? -1 : 1;
     const lot = !!segments[n].lot; if (lot && side > 0) side = -1; // keep the pull-off clear
     if (segments[n].fork || segments[n].merge) continue; if (segments[n].offroad) { decorateOffroad(n, h, h2, side); continue; }
+    if (segments[n].tun) { if (n % 37 === 10) { const lane = pick([-0.66, 0, 0.66]); for (let k = 0; k < 5; k++) addSprite(n + k * 3, 'ballG', lane, { pickup: 'green' }); } continue; }
     if (route.id === 1) { decorateMiami(n, stage, h, h2, side, lot); continue; }
     if (stage === 0) {
       if (n % 6 === 0 && hash(n, 77) < 0.75 && !lot) addSprite(n, 'fence', (hash(n, 78) < 0.5 ? -1 : 1) * 1.2, { solid: 1 });
@@ -1572,26 +1630,32 @@ function decorate(from, to, stage) {
 }
 function decorateMiami(n, stage, h, h2, side, lot) {
   const from = stageStarts[stage];
-  if (stage === 0) {
-    if (n % 6 === 0) { addSprite(n, 'palm', -1.3 - hash(n, 5) * 0.4, { solid: 1 }); if (!lot && n % 12 === 0) addSprite(n, 'palm', 1.3 + hash(n, 6) * 0.5, { solid: 1 }); }
-    if (n % 9 === 2) addSprite(n, pick(['deco1', 'deco2', 'deco3', 'deco4']), -1.9 - hash(n, 7) * 1.2, { solid: 1 });
-    if (n % 14 === 5 && !lot) addSprite(n, pick(['guard1', 'guard2', 'guard3']), 1.9 + hash(n, 8) * 1.2, { solid: 1 });
-    if (n % 7 === 3 && !lot && h < 0.7) addSprite(n, h < 0.35 ? 'umb1' : 'umb2', 1.5 + hash(n, 9) * 1.6);
-    if (n % 31 === 9 && !lot) addSprite(n, 'flamingo', 1.4 + hash(n, 10) * 0.8, { moo: 1 });
-    if (n === from + 4) addSprite(n, 'welcomeMIA', -1.6, { solid: 1 });
-    if (n % 170 === 95) addSprite(n, 'billMIA', -2.2, { solid: 1 });
-  } else if (stage === 1) {
+  if (stage === 0) { // downtown: glass towers on both sides, palms on the sidewalk, the elevated rail crossing overhead
+    if (n % 7 === 0) addSprite(n, pick(['tw1', 'tw2', 'tw3', 'tw4']), -1.9 - hash(n, 7) * 1.3, { solid: 1 });
+    if (n % 7 === 3 && !lot) addSprite(n, pick(['tw1', 'tw2', 'tw3', 'tw4']), 1.9 + hash(n, 8) * 1.3, { solid: 1 });
+    if (n % 9 === 5) { addSprite(n, 'palm', -1.35, { solid: 1 }); if (!lot) addSprite(n, 'palm', 1.35, { solid: 1 }); }
+    if (n % 12 === 8) { addSprite(n, 'lamp', -1.2, { solid: 1 }); if (!lot) addSprite(n, 'lamp', 1.2, { solid: 1 }); }
+    if ((n - from) % 420 === 200) addSprite(n, 'arch', 0, { arch: 1 });
+    if (n === from + 60) addSprite(n, 'welcomeMIA', -1.6, { solid: 1 });
+    if (n - from === 330 || n - from === 1100) addSprite(n, 'freedomTower', -2.7, { solid: 1 });
+    if (n % 150 === 75) addSprite(n, 'billMIA', side * 2.4, { solid: 1 });
+    if (n % 45 === 20 && !lot) addSprite(n, 'cone', pick([-0.9, 0.9]), { solid: 1 });
+  } else if (stage === 1) { // the causeway: cruise ships at the port on the right, the palm islands on the left
     if (n % 10 === 0) { addSprite(n, 'lamp', -1.2, { solid: 1 }); addSprite(n, 'lamp', 1.2, { solid: 1 }); }
     if (n % 19 === 4) addSprite(n, 'pelican', side * 1.5, { solid: 1, moo: 1 });
     if (n % 17 === 8) addSprite(n, 'yacht', side * rnd(2.6, 6));
-    if (n % 150 === 60) addSprite(n, 'cruise', 5.5 + hash(n, 11) * 2);
+    if (n % 90 === 60) addSprite(n, 'cruise', 5.5 + hash(n, 11) * 2);
+    if (n % 11 === 3) addSprite(n, 'palm', -(4.2 + hash(n, 12) * 4));
+    if (n % 29 === 7) addSprite(n, pick(['deco1', 'deco2', 'deco3', 'deco4']), -(5.2 + hash(n, 13) * 3));
     if (n % 13 === 6) addSprite(n, 'buoy', side * rnd(1.8, 3.2));
-  } else {
-    if (n % 7 === 0) addSprite(n, pick(['n1', 'n2', 'n3', 'n4']), side * rnd(1.9, 3.4), { solid: 1 });
-    if (n % 7 === 3) addSprite(n, pick(['n1', 'n2', 'n3', 'n4']), -side * rnd(1.9, 3.4), { solid: 1 });
-    if (n % 9 === 5) { addSprite(n, 'palmLit', -1.35, { solid: 1 }); if (!lot) addSprite(n, 'palmLit', 1.35, { solid: 1 }); }
-    if (n % 45 === 20 && !lot) addSprite(n, 'cone', pick([-0.9, 0.9]), { solid: 1 });
-    if (n % 150 === 75) addSprite(n, 'billMIA', side * 2.4, { solid: 1 });
+    if (n === stageStarts[2] - 40) addSprite(n, 'welcomeBeach', -1.7, { solid: 1 });
+  } else { // Ocean Drive at night: neon hotels on the left, the beach on the right
+    if (n % 6 === 0) { addSprite(n, 'palmLit', -1.3 - hash(n, 5) * 0.3, { solid: 1 }); if (!lot && n % 12 === 0) addSprite(n, 'palmLit', 1.3 + hash(n, 6) * 0.4, { solid: 1 }); }
+    if (n % 8 === 2) addSprite(n, pick(['nd1', 'nd2', 'nd3', 'n2', 'n4']), -1.95 - hash(n, 7) * 1.2, { solid: 1 });
+    if (n % 14 === 5 && !lot) addSprite(n, pick(['guard1', 'guard2', 'guard3']), 1.9 + hash(n, 8) * 1.2, { solid: 1 });
+    if (n % 7 === 3 && !lot && h < 0.7) addSprite(n, h < 0.35 ? 'umb1' : 'umb2', 1.5 + hash(n, 9) * 1.6);
+    if (n % 31 === 9 && !lot) addSprite(n, 'flamingo', 1.4 + hash(n, 10) * 0.8, { moo: 1 });
+    if (n % 150 === 75) addSprite(n, 'billMIA', -2.3, { solid: 1 });
   }
   if (n % 37 === 10) { const lane = pick([-0.66, 0, 0.66]), red = h < 0.3; for (let k = 0; k < 5; k++) addSprite(n + k * 3, red ? 'ballR' : 'ballG', lane, { pickup: red ? 'red' : 'green' }); }
   if (n % 97 === 50) addSprite(n, 'bone', pick([-0.66, 0, 0.66]), { pickup: 'bone' });
@@ -1626,7 +1690,7 @@ function addCars(from, to, count) {
 }
 function findSegment(z) { return segments[Math.floor(z / TUNE.segLen) % segments.length]; }
 function buildTrack() {
-  segments = []; cars = []; stageStarts = [0, 0, 0]; stops = []; swaps = []; events = []; forks = []; pendingShops = []; forceStartY = null; marinaFork = null; LAKE = {}; airportFork = null; AIR = {}; WORK = []; POLICE = []; STAGES = route.stages; backdrops = backdropSets[route.id] || backdrops;
+  segments = []; cars = []; stageStarts = [0, 0, 0]; stops = []; swaps = []; events = []; forks = []; pendingShops = []; forceStartY = null; marinaFork = null; LAKE = {}; airportFork = null; AIR = {}; WORK = []; POLICE = []; TUNNELS = []; tunnelSaid = -1; STAGES = route.stages; backdrops = backdropSets[route.id] || backdrops;
   if (route.id === 1) { buildMiami(); return; }
   if (route.id === 2) { buildStory(); return; }
   /* ---------------- TRACK SCRIPT (edit me) ----------------
@@ -1641,23 +1705,28 @@ function buildTrack() {
   curStage = 2; stageStarts[2] = segments.length;
   straight(LEN.med); curve(LEN.med, CURVE.med);
   fork('DOWNTOWN', 'TRINITY TRAIL', () => { sCurves(); curve(LEN.med, -CURVE.hard); }, () => { bumps(); curve(LEN.med, -CURVE.easy); bumps(); }, 'R');
-  straight(LEN.med); pendShop(); lowRolling(); curve(LEN.med, CURVE.med, HILL.low); sCurves(); straight(LEN.med); curve(LEN.med, -CURVE.easy); downhillToEnd(60); straight(LEN.med); straight(LEN.med);
+  straight(LEN.med); pendShop(); lowRolling(); curve(LEN.med, CURVE.med, HILL.low); straight(LEN.short); tunnel('DOWNTOWN TUNNEL'); sCurves(); straight(LEN.med); curve(LEN.med, -CURVE.easy); downhillToEnd(60); straight(LEN.med); straight(LEN.med);
   /* ---------------- END TRACK SCRIPT ---------------- */
   finishTrack();
 }
 function buildMiami() {
-  /* ---------------- MIAMI TRACK SCRIPT ---------------- */
+  /* ---------------- MIAMI TRACK SCRIPT ----------------
+     Stage 0: out of the airport and through downtown, then down into the port tunnel ·
+     Stage 1: up onto the MacArthur Causeway across the bay · Stage 2: Ocean Drive on South Beach at night */
   curStage = 0; stageStarts[0] = 0;
   straight(LEN.short); curve(LEN.short, CURVE.easy); straight(LEN.med);
-  fork('OCEAN DRIVE', 'BEACH TRAIL', () => { sCurves(); curve(LEN.med, -CURVE.easy); }, () => { bumps(); lowRolling(15, 10); bumps(); }, 'R');
+  fork('BISCAYNE BLVD', 'BAYWALK', () => { sCurves(); curve(LEN.med, CURVE.easy); }, () => { bumps(); curve(LEN.med, CURVE.easy); bumps(); }, 'R');
   pendShop(); lowRolling(15, 10); straight(LEN.med); curve(LEN.short, CURVE.med); straight(LEN.med); curve(LEN.med, -CURVE.easy); sCurves(); straight(LEN.short);
+  tunnel('PORTMIAMI TUNNEL');
   curStage = 1; stageStarts[1] = segments.length;
   straight(LEN.med); hill(LEN.med, HILL.high); curve(LEN.long, -CURVE.easy); straight(LEN.med); curve(LEN.med, CURVE.easy, -HILL.med); hill(LEN.med, -HILL.low); curve(LEN.med, CURVE.med, HILL.low); straight(LEN.med); hill(LEN.med, HILL.med); curve(LEN.med, -CURVE.easy, -HILL.med); straight(LEN.short);
   curStage = 2; stageStarts[2] = segments.length;
   straight(LEN.med); curve(LEN.med, -CURVE.med);
-  fork('BRICKELL AVE', 'BAYWALK', () => { sCurves(); curve(LEN.med, CURVE.hard); }, () => { bumps(); curve(LEN.med, CURVE.easy); bumps(); }, 'R');
+  fork('OCEAN DRIVE', 'BEACH TRAIL', () => { sCurves(); curve(LEN.med, CURVE.hard); }, () => { bumps(); lowRolling(15, 10); bumps(); curve(LEN.short, CURVE.easy); }, 'R');
   straight(LEN.med); pendShop(); lowRolling(); curve(LEN.med, -CURVE.med, HILL.low); sCurves(); straight(LEN.med); curve(LEN.med, CURVE.easy); downhillToEnd(60); straight(LEN.med); straight(LEN.med);
+  for (let k = 0; k < 80; k++) segments[k].lot = true; // the airport apron at the start
   finishTrack();
+  addSprite(44, 'terminalMIA', 2.45, { solid: 1 });
 }
 function buildStory() {
   /* ---------------- STORY TRACK SCRIPT: home → Oak Point Elementary → Tinman Social → home ---------------- */
@@ -1672,7 +1741,7 @@ function buildStory() {
   straight(LEN.med); curve(LEN.short, CURVE.easy); straight(LEN.med); curve(LEN.med, -CURVE.easy); straight(LEN.med);
   straight(LEN.long); curve(LEN.med, CURVE.med); straight(LEN.med); lowRolling(15, 10); curve(LEN.med, -CURVE.easy); straight(LEN.med);
   // optional detour: keep right at the AIRPORT exit and the trip turns into a flight over Little Elm
-  airportFork = fork('TINMAN SOCIAL', 'AIRPORT', () => { straight(LEN.med); curve(LEN.short, -CURVE.easy); straight(LEN.short); }, buildAirport, null); airportFork.airport = true;
+  airportFork = fork('TINMAN SOCIAL', 'FLY TO MIAMI', () => { straight(LEN.med); curve(LEN.short, -CURVE.easy); straight(LEN.short); }, buildAirport, null); airportFork.airport = true;
   lowRolling(15, 10); straight(LEN.med); straight(LEN.short);
   curStage = 2; stageStarts[2] = segments.length;
   straight(LEN.short); curve(LEN.med, -CURVE.easy); straight(LEN.short);
@@ -1714,7 +1783,7 @@ function workZone() {
 let POLICE = [];
 function placePolice() {
   const N = segments.length;
-  const plain = k => { const sg = segments[k]; return sg && !sg.fork && !sg.merge && !sg.branch && !sg.buffer && sg.forkApproach === undefined && !sg.offroad && !sg.lot && sg.stop === undefined && sg.swap === undefined && !sg.event && !sg.water && !sg.finishLine && !sg.lake && !sg.boat && !sg.airport && !sg.sky && !sg.work; };
+  const plain = k => { const sg = segments[k]; return sg && !sg.fork && !sg.merge && !sg.branch && !sg.buffer && sg.forkApproach === undefined && !sg.offroad && !sg.lot && sg.stop === undefined && sg.swap === undefined && !sg.event && !sg.water && !sg.finishLine && !sg.lake && !sg.boat && !sg.airport && !sg.sky && !sg.work && !sg.tun; };
   for (let st = 0; st < 3; st++) {
     if (!route.story && st === 1) continue; // the lake bridge and the causeway have no shoulder to park on
     const from = stageStarts[st] + 120, to = (st < 2 ? stageStarts[st + 1] : N) - 260, count = route.story ? 3 : 2;
@@ -1767,16 +1836,19 @@ function decorateAirport() {
   if (AIR.from === undefined) return;
   for (let k = AIR.road; k < AIR.end; k++) segments[k].airport = true;
   for (let k = AIR.from; k < AIR.to; k++) segments[k].sky = true;
+  // the flight leaves Texas behind: farms first, then open ocean, then the beach and the runway at Miami
+  AIR.sea = Math.floor(lerp(AIR.from, AIR.to, 0.4)); AIR.shore = Math.floor(lerp(AIR.from, AIR.to, 0.82));
+  for (let k = AIR.sea; k < AIR.end; k++) segments[k].sea = k < AIR.shore ? 1 : 2;
   for (let k = AIR.terminal - 80; k < AIR.from; k++) segments[k].lot = true;
   for (let k = AIR.to; k < AIR.hangar + 25; k++) segments[k].lot = true;
   segments[AIR.terminal - 10].event = 'airport'; events.push({ kind: 'airport', n: AIR.terminal, done: false });
   events.push({ kind: 'landing', n: AIR.to + 20, done: false });
-  addSprite(AIR.road + 6, 'signAirport', 1.5, { solid: 1 }); addSprite(AIR.terminal + 2, 'terminal', 2.45, { solid: 1 }); addSprite(AIR.hangar + 2, 'terminal', 2.45, { solid: 1 });
+  addSprite(AIR.road + 6, 'signAirport', 1.5, { solid: 1 }); addSprite(AIR.terminal + 2, 'terminal', 2.45, { solid: 1 }); addSprite(AIR.hangar + 2, 'terminalMIA', 2.45, { solid: 1 }); for (let k = AIR.to - 50; k < AIR.end; k += 8) addSprite(k, 'palm', -1.6 - hash(k, 3) * 0.8);
   for (let k = AIR.road; k < AIR.terminal - 80; k += 9) { addSprite(k, pick(['oak', 'sapling']), -1.9 - hash(k, 3) * 0.8, { solid: 1 }); if (k % 18 === 0) addSprite(k + 4, 'lamp', 1.2, { solid: 1 }); }
   // runway edge lights on the takeoff roll and the landing
   for (const [a, b] of [[AIR.from, AIR.from + 90], [AIR.to - 60, AIR.hangar]]) for (let k = a; k < b; k += 5) { addSprite(k, 'runwayLight', -1.15); addSprite(k, 'runwayLight', 1.15); }
   // far below: farms, barns and water towers slide by
-  for (let k = AIR.from + 90; k < AIR.to - 60; k += 6) addSprite(k, pick(['oak', 'oak', 'barn', 'windmill', 'cow', 'hay', 'tower', 'house1', 'house2']), (hash(k, 51) < 0.5 ? -1 : 1) * (1.6 + hash(k, 52) * 5));
+  for (let k = AIR.from + 90; k < AIR.to - 60; k += 6) addSprite(k, pick(k < AIR.sea ? ['oak', 'oak', 'barn', 'windmill', 'cow', 'hay', 'tower', 'house1', 'house2'] : k < AIR.shore ? ['yacht', 'yacht', 'buoy', 'buoy', 'boat1', 'cruise'] : ['palm', 'palm', 'deco1', 'deco2', 'deco3', 'umb1', 'guard1']), (hash(k, 51) < 0.5 ? -1 : 1) * (1.6 + hash(k, 52) * 5));
   // up here: rings at three heights, lines of tennis balls, geese and balloons to dodge, clouds
   for (let n = AIR.from + 110, j = 0; n < AIR.to - 90; n += 26, j++) {
     const h = hash(n, 61), alt = [0.15, 0.5, 0.85][Math.floor(hash(n, 62) * 3)], lane = [-0.66, 0, 0.66][Math.floor(hash(n, 66) * 3)];
@@ -1883,7 +1955,7 @@ function finishTrack() {
   const N = segments.length; trackLength = N * TUNE.segLen; placeForkSigns();
   pendingShops.forEach((n, i) => addShop(n, i));
   placeSwaps([stageStarts[0] + 0.55 * (stageStarts[1] - stageStarts[0]), stageStarts[2] + 0.45 * (N - 150 - stageStarts[2])]);
-  decorate(stageStarts[0] + 10, stageStarts[1], 0); decorate(stageStarts[1], stageStarts[2], 1); decorate(stageStarts[2], N - 150, 2); decorateWork(); placePolice();
+  decorate(stageStarts[0] + 10, stageStarts[1], 0); decorate(stageStarts[1], stageStarts[2], 1); decorate(stageStarts[2], N - 150, 2); decorateWork(); decorateTunnels(); placePolice();
   addSprite(N - 150, 'finish', 0, { finish: 1 }); for (let k = 0; k < 6; k++) { addSprite(N - 148 + k * 2, 'ballG', -0.66, { pickup: 'green' }); addSprite(N - 148 + k * 2, 'ballR', 0.66, { pickup: 'red' }); }
   for (let k = N - 140; k < N; k += 6) { addSprite(k, route.park, -2.2 - hash(k, 3), {}); addSprite(k + 3, route.park, 2.2 + hash(k, 4), {}); }
   addCars(30, stageStarts[1], 120); addCars(stageStarts[1], stageStarts[2], 100); addCars(stageStarts[2], N - 170, 135);
@@ -2074,7 +2146,7 @@ function planeLift() { return plane ? flyLiftAt(findSegment(position + playerZ).
 try { best = +localStorage.getItem('brt_best') || 0; } catch (e) { }
 
 function setMenu(items) { menu = { items, idx: 0 }; }
-function goTitle() { Music.play(route.id === 2 ? 0 : route.id); Music.duck(0.7); state = 'title'; setMenu(['Start Road Trip', 'Controller Setup', 'Sound: ' + (Audio_.on ? 'On' : 'Off'), 'Radio: Off']); titleT = 0; position = 0; playerX = 0; speed = 0; Audio_.engineSet(0, false); }
+function goTitle() { homeRoute(); Music.play(route.id === 2 ? 0 : route.id); Music.duck(0.7); state = 'title'; setMenu(['Start Road Trip', 'Controller Setup', 'Sound: ' + (Audio_.on ? 'On' : 'Off'), 'Radio: Off']); titleT = 0; position = 0; playerX = 0; speed = 0; Audio_.engineSet(0, false); }
 /* ---- WEATHER: in the story, a shower rolls in on the road home (after the marina fork, or after the boat ride) and clears up ---- */
 // rainTrip counts the segments driven since the last stage began; the shower builds, holds, then thins out
 const RAIN = { build: 90, hold: 1500, fade: 1100, bow: 1400 };
@@ -2122,7 +2194,16 @@ function drawRain() {
   ctx.fillStyle = 'rgba(220,235,255,' + (0.5 * rain).toFixed(3) + ')';
   for (let i = 0; i < 18 * rain; i++) { const d = DROPS[i + 100], ph = (time * 3 + d.v * 7) % 1; ell(ctx, d.x * W, H * 0.62 + d.y * H * 0.36, 4 + ph * 8, 1.5 + ph * 2); ctx.fill(); }
 }
-function startGame() { Music.play(route.id === 2 ? 0 : route.id); Music.duck(1); Radio.show(); ride = 'jeep'; swapScene = null; pupCups = 0; pup = null; storyKids = false; scene = null; slush = null; slushScore = 0; tin = null; hoops = null; hoopsScore = 0; tinGame = null; boat = false; skiers = 0; air = null; airJumps = 0; skisGot = 0; marinaNoticed = false; bannerOverride = null; rain = 0; rainTrip = 0; rainSaid = 0; rainOn = false; bridgeJumps = 0; workYelled = 0; onRamp = null; rampLift = 0; plane = false; flyAlt = 0.5; rings = 0; airportNoticed = false; buildTrack(); position = 0; speed = 0; playerX = 0; steer = 0; score = 0; balls = 0; timer = route.time || TUNE.startTime; timerAcc = 0; stage = 0; stageBanner = 150; boostMeter = 0; boosting = 0; dizzy = 0; bubble = null; titaBubble = { text: route.story ? 'School\'s out in 10 minutes. ¡Vamos!' : '¡Vamos, Bernard!', life: 180 }; passes = 0; particles = []; texts = []; state = 'intro'; introTimer = 0; }
+// The flight lands at Miami International: from here on the trip is the Miami road (downtown, the tunnel,
+// the causeway, the beach). Score, balls, pup cups and the kids in the back all come along.
+let flewFrom = null, seaSaid = false;
+function homeRoute() { if (flewFrom) { route = flewFrom; STAGES = route.stages; flewFrom = null; } }
+function arriveMiami() {
+  flewFrom = route; route = ROUTES[1]; STAGES = route.stages; plane = false; boat = false; air = null; onRamp = null; rampLift = 0; rain = 0; rainOn = false; scene = null;
+  buildTrack(); position = 0; playerX = 0; steer = 0; speed = TUNE.maxSpeed * 0.3; stage = 0; timer = Math.max(timer, TUNE.startTime); timerAcc = 0;
+  stageBanner = 170; bannerOverride = ['BIENVENIDOS A MIAMI', STAGES[0].name]; state = 'playing'; Music.play(1); Music.duck(1);
+}
+function startGame() { homeRoute(); seaSaid = false; Music.play(route.id === 2 ? 0 : route.id); Music.duck(1); Radio.show(); ride = 'jeep'; swapScene = null; pupCups = 0; pup = null; storyKids = false; scene = null; slush = null; slushScore = 0; tin = null; hoops = null; hoopsScore = 0; tinGame = null; boat = false; skiers = 0; air = null; airJumps = 0; skisGot = 0; marinaNoticed = false; bannerOverride = null; rain = 0; rainTrip = 0; rainSaid = 0; rainOn = false; bridgeJumps = 0; workYelled = 0; onRamp = null; rampLift = 0; plane = false; flyAlt = 0.5; rings = 0; airportNoticed = false; buildTrack(); position = 0; speed = 0; playerX = 0; steer = 0; score = 0; balls = 0; timer = route.time || TUNE.startTime; timerAcc = 0; stage = 0; stageBanner = 150; boostMeter = 0; boosting = 0; dizzy = 0; bubble = null; titaBubble = { text: route.story ? 'School\'s out in 10 minutes. ¡Vamos!' : '¡Vamos, Bernard!', life: 180 }; passes = 0; particles = []; texts = []; state = 'intro'; introTimer = 0; }
 function quitToArcade() { if (typeof window.BRT.onQuit === 'function') { stop(); window.BRT.onQuit(); } else goTitle(); }
 function say(text, who = 'b') { if (who === 'b') bubble = { text, life: 90 }; else titaBubble = { text, life: 110 }; }
 function floatText(x, y, str, color = C.cream) { texts.push({ x, y, str, color, life: 50 }); }
@@ -2189,6 +2270,8 @@ function updatePlaying(dt) {
   if ((Math.abs(rx) > roadEdge || (fkT > 0.2 && Math.abs(playerX) < island)) && !onLot && !plane) { const grassFloor = TUNE.maxSpeed * (boat ? 0.25 : segNow.offroad ? 0.5 : 0.36) * (ride === 'cyber' ? 1.15 : 1); if (speed > grassFloor && boosting <= 0) speed -= (TUNE.maxSpeed / 2) * dt; if (frame % 3 === 0) dust(W / 2 + (rx > 0 ? 120 : -120), H - 40, 2, boat ? 'rgba(255,255,255,.85)' : stage === 1 ? 'rgba(180,220,255,.8)' : 'rgba(190,160,110,.8)'); bounce = rnd(-1, 1) * 2.5 * speedPct; }
   else bounce *= 0.8;
   speed = clamp(speed, 0, maxNow); playerX = clamp(playerX, -2.4 - fkT + mSh, 2.4 + fkT + mSh);
+  if (segNow.wall && !plane) { const lim = TUN_K - 0.2; if (Math.abs(playerX) > lim) { playerX = clamp(playerX, -lim, lim); if (speed > TUNE.maxSpeed * 0.3) speed -= TUNE.maxSpeed * 0.5 * dt; bounce = rnd(-1, 1) * 2 * speedPct; if (frame % 3 === 0 && speedPct > 0.1) particles.push({ x: W / 2 + Math.sign(playerX) * 130, y: H - 70 + rnd(-20, 20), vx: -Math.sign(playerX) * rnd(1, 4), vy: rnd(-4, -1), life: 18, max: 18, r: 2 + rnd(0, 2), color: pick(['#FFE680', '#FFB53A', '#FFFFFF']), type: 'drop' }); } }
+  if (segNow.tunnel && tunnelSaid !== segNow.tunId) { tunnelSaid = segNow.tunId; sfx.bark(); say(pick(['TUNNEL!! AWOOOO!!', 'IT\'S DARK!! AWOOOO!!', 'ECHO!! ECHO!! ECHO!!'])); titaBubble = { text: route.id === 1 ? 'Under the bay we go. Lights on!' : 'Lights on, everybody!', life: 170 }; }
   if (segNow.forkId !== undefined) { const f = forks[segNow.forkId]; if (f && !f.chosen) { f.chosen = playerX >= 0 ? 'R' : 'L'; const name = f.chosen === 'R' ? f.rightName : f.leftName, dirtPick = f.offroadSide === f.chosen; if (f.chosen === 'R') position += (f.R0 - f.L0) * TUNE.segLen; if (f.marina && f.chosen === 'L') rainOn = true; floatText(W / 2, 230, (f.chosen === 'R' ? '▶ ' : '◀ ') + name, C.gold); say(dirtPick ? pick(['OFF-ROAD!! BUMPY!!', 'DIRT!! YES!!', 'ZOOM ZOOM!!']) : pick(['This way!', 'Smooth road!'])); titaBubble = { text: dirtPick ? 'Hold on, everybody!' : name + ', here we go.', life: 130 }; sfx.check(); } }
   if (segNow.jumpDelta) position += segNow.jumpDelta * TUNE.segLen;
   for (const w of WORK) if (segNow.index > w.from + 200 && segNow.index < w.ramp && playerX > 0.42 && workYelled !== w.from) { workYelled = w.from; floatText(W / 2 + 170, 200, 'HEY!! STOP!! LANE CLOSED!!', '#FF9A3A'); sfx.whistle(); titaBubble = { text: '¡Bernard, NO! The lane is closed!', life: 150 }; say(pick(['Ooh, a RAMP!!', 'Faster, Tita!!'])); }
@@ -2278,7 +2361,8 @@ function updatePlaying(dt) {
   skyOff = increase(skyOff, 0.001 * playerSeg.curve * speedPct, 1); hillOff = increase(hillOff, 0.002 * playerSeg.curve * speedPct, 1);
   updateCars(dt, playerSeg);
   if (marinaFork && !marinaFork.chosen && !marinaNoticed && marinaFork.decision - playerSeg.index < 260 && marinaFork.decision - playerSeg.index > 0) { marinaNoticed = true; sfx.ding(); say('BOAT?! BOAT!! BOAT!!'); titaBubble = { text: 'Marina exit coming up. Boat ride, anyone?', life: 220 }; }
-  if (airportFork && !airportFork.chosen && !airportNoticed && airportFork.decision - playerSeg.index < 260 && airportFork.decision - playerSeg.index > 0) { airportNoticed = true; sfx.ding(); say('PLANES!! I SEE PLANES!!'); titaBubble = { text: 'Airport exit coming up. Who wants to fly?', life: 220 }; }
+  if (plane && AIR.sea && !seaSaid && playerSeg.index >= AIR.sea) { seaSaid = true; sfx.bark(); say('THE OCEAN!! SO MUCH WATER!!'); titaBubble = { text: 'Next stop: Miami!', life: 200 }; }
+  if (airportFork && !airportFork.chosen && !airportNoticed && airportFork.decision - playerSeg.index < 260 && airportFork.decision - playerSeg.index > 0) { airportNoticed = true; sfx.ding(); say('PLANES!! I SEE PLANES!!'); titaBubble = { text: 'Airport exit coming up. Who wants to fly to Miami?', life: 220 }; }
   if (plane && flyLiftAt(playerSeg.index) > 0.5 && speed > 0 && frame % 2 === 0) for (const sx of [-1, 1]) particles.push({ x: W / 2 + sx * (150 + rnd(0, 12)), y: H - 150 + rnd(-4, 4), vx: sx * rnd(0.2, 1), vy: rnd(0.5, 2), life: 30, max: 30, r: 4 + rnd(0, 4), color: 'rgba(255,255,255,.55)', type: 'dust' });
   if (boat && speed > 0 && frame % 2 === 0) for (const sx of [-1, 1]) particles.push({ x: W / 2 + sx * (70 + rnd(0, 30)), y: H - 12, vx: sx * rnd(1, 3), vy: rnd(0.5, 2), life: 26, max: 26, r: 5 + rnd(0, 6), color: 'rgba(255,255,255,.5)', type: 'dust' });
   if (boat && skiers > 0 && speed > TUNE.maxSpeed * 0.2 && frame % 2 === 0) for (let i = 0; i < skiers; i++) { const slot = skiSlot(i), sx = Math.sign(slot), kx = W / 2 + slot + Math.sin(time * 1.6 + i * 1.3) * 40; particles.push({ x: kx + sx * 20, y: H - 30, vx: sx * rnd(1, 4), vy: rnd(-1, 1), life: 22, max: 22, r: 4 + rnd(0, 5), color: 'rgba(255,255,255,.6)', type: 'dust' }); }
@@ -2358,16 +2442,17 @@ function updateTinPick(dt) {
   if (hit.gas || hit.start || hit.horn) startTinGame(T.idx);
 }
 // HOOPS: 30 seconds on the basketball machine. The hoop slides side to side; the kid whose turn it is runs left / right
-// along the bottom and shoots straight up. The ball takes half a second to get there, so aim a little ahead of the hoop.
-const HOOPS_TIME = 30, HOOP_AMP = 190, HOOP_Y = 196, BALL_FLY = 0.5, AIM_MAX = 232, AIM_SPEED = 430, SHOOT_Y = 372;
+// along the bottom and shoots straight up. The ball leaves the moment the button goes down and gets there fast.
+// A press that lands just before the next ball is ready is remembered, so no press is ever lost.
+const HOOPS_TIME = 30, HOOP_AMP = 190, HOOP_Y = 196, BALL_FLY = 0.3, HOOP_COOL = 0.12, HOOP_BUFFER = 0.25, AIM_MAX = 232, AIM_SPEED = 430, SHOOT_Y = 372;
 let hoopsBest = 0; try { hoopsBest = +localStorage.getItem('brt_hoops_best') || 0; } catch (e) { }
 function hoopXAt(ph) { return Math.sin(ph) * HOOP_AMP; }
 function hoopSpeed(left) { return 1.25 + (1 - left / HOOPS_TIME) * 1.15; }
-function newHoops() { return { phase: 'intro', t: 0, left: HOOPS_TIME, x: 0, ph: 0, aim: 0, balls: [], pops: [], total: 0, streak: 0, best: 0, made: 0, shots: 0, who: 'nic', cool: 0, flash: 0, net: 0, shake: 0, cheer: 0, msg: null, lastTick: 99, newBest: false, said10: false }; }
+function newHoops() { return { phase: 'intro', t: 0, left: HOOPS_TIME, x: 0, ph: 0, aim: 0, balls: [], pops: [], total: 0, streak: 0, best: 0, made: 0, shots: 0, who: 'nic', cool: 0, flash: 0, net: 0, shake: 0, cheer: 0, msg: null, buf: 0, bufTap: null, lastTick: 99, newBest: false, said10: false }; }
 function hoopsShoot(S) {
   S.shots++; const money = S.shots % 5 === 0;
   S.balls.push({ t: 0, who: S.who, state: 'fly', x: S.aim, money, fire: S.streak >= 3, vx: 0 });
-  S.cool = 0.36; Audio_.tone(300, 620, 0.16, 'triangle', 0.1);
+  S.cool = HOOP_COOL; S.buf = 0; Audio_.tone(300, 620, 0.1, 'triangle', 0.1);
   // they swap after every money ball (every 5 shots)
   if (money && S.left > 0.5) { S.who = S.who === 'nic' ? 'giulia' : 'nic'; S.pops.push({ x: S.aim, y: SHOOT_Y - 96, text: (S.who === 'nic' ? 'NICK' : 'GIULIA') + "'S TURN!", col: '#9EE8FF', life: 1.1 }); }
 }
@@ -2399,10 +2484,10 @@ function updateHoops(dt) {
   if (S.phase !== 'play') return;
   S.ph += dt * hoopSpeed(S.left) * (S.left <= 10 ? 1.12 : 1); S.x = hoopXAt(S.ph);
   S.cool = Math.max(0, S.cool - dt);
-  if (S.left > 0 && S.cool <= 0) {
-    if (hit.tap) { S.aim = clamp((touch.tapX - 0.5) * W, -AIM_MAX, AIM_MAX); hoopsShoot(S); }
-    else if (hit.gas || hit.brake || hit.horn || hit.boost || hit.start || hit.up || hoopsPadPress()) hoopsShoot(S);
-  }
+  if (hit.tap) { S.buf = HOOP_BUFFER; S.bufTap = touch.tapX; }
+  else if (hit.gas || hit.brake || hit.horn || hit.boost || hit.start || hit.up || hoopsPadPress()) { S.buf = HOOP_BUFFER; S.bufTap = null; }
+  if (S.left > 0 && S.cool <= 0 && S.buf > 0) { if (S.bufTap !== null && S.bufTap !== undefined) S.aim = clamp((S.bufTap - 0.5) * W, -AIM_MAX, AIM_MAX); hoopsShoot(S); }
+  if (S.buf > 0) S.buf -= dt;
   for (const b of S.balls) { b.t += dt; if (b.state === 'fly' && b.t >= BALL_FLY) hoopsLand(S, b); }
   S.balls = S.balls.filter(b => b.state === 'fly' || b.t < 0.7);
   if (S.left > 0) { S.left = Math.max(0, S.left - dt); const sec = Math.ceil(S.left);
@@ -2483,7 +2568,7 @@ function drawHoops() {
   if (S.msg) { ctx.globalAlpha = clamp(S.msg.life * 3, 0, 1); textO(ctx, S.msg.text, cx, 150, 24, S.msg.col, C.out, 'center', 6); ctx.globalAlpha = 1; }
   if (S.phase === 'intro') { panel(cx - 250, 262, 500, 150, 16); textO(ctx, 'HOOPS', cx, 292, 34, C.gold, C.out, 'center', 7);
     textO(ctx, '◀ ▶  run under the hoop     ·     any button shoots', cx, 328, 16, C.cream, null, 'center', 0, 600);
-    textO(ctx, 'The ball takes a moment: shoot when the ring turns GREEN', cx, 352, 15, '#8CFF8C', null, 'center', 0, 600);
+    textO(ctx, 'Shoot when the ring turns GREEN', cx, 352, 15, '#8CFF8C', null, 'center', 0, 600);
     textO(ctx, 'Gold MONEY BALL = double   ·   3 in a row = ON FIRE   ·   last 10 seconds = double', cx, 376, 12, '#FFE680', null, 'center', 0, 600);
     textO(ctx, 'Nick and Giulia take turns', cx, 396, 12, 'rgba(255,244,214,.7)', null, 'center', 0, 600); }
   if (S.phase === 'count') { const n = 3 - Math.floor(S.t), f = S.t % 1; ctx.globalAlpha = clamp(1.4 - f, 0, 1); textO(ctx, String(Math.max(1, n)), cx, 300, 110 + f * 40, C.gold, C.out, 'center', 12); ctx.globalAlpha = 1; }
@@ -2562,10 +2647,10 @@ function update(dt) {
         if (scene.t > 5.2) { state = 'playing'; boat = false; rainOn = true; const bonus = 100 * skiers; skiers = 0; air = null; position = (LAKE.dock + 30) * TUNE.segLen; playerX = 0; steer = 0; speed = TUNE.maxSpeed * 0.3; score += bonus; Music.duck(1); floatText(W / 2, 250, 'BACK IN THE JEEP' + (bonus ? '  +' + bonus : ''), C.gold); say('THAT WAS THE BEST!!'); titaBubble = { text: 'Home stretch. Everybody buckled?', life: 170 }; }
       } else if (scene.kind === 'airport') { // pull up at the airfield, everybody into the plane
         if (scene.t > 1.6 && !scene.b1) { scene.b1 = 1; sfx.bark(); } if (scene.t > 4.2 && !scene.b2) { scene.b2 = 1; sfx.boost(); }
-        if (scene.t > 6.6) { state = 'playing'; plane = true; flyAlt = 0.5; position = (AIR.from + 2) * TUNE.segLen; playerX = 0; steer = 0; speed = TUNE.maxSpeed * 0.35; timer += 75; stageBanner = 170; bannerOverride = ['BONUS STAGE', 'FLYING OVER LITTLE ELM']; Music.duck(1); sfx.check(); floatText(W / 2, 290, 'WHEELS UP  +75s', C.gold); say('I CAN SEE OUR HOUSE!!'); titaBubble = { text: '▲ climb, ▼ dive. Fly through the rings!', life: 240 }; }
+        if (scene.t > 6.6) { state = 'playing'; plane = true; flyAlt = 0.5; position = (AIR.from + 2) * TUNE.segLen; playerX = 0; steer = 0; speed = TUNE.maxSpeed * 0.35; timer += 75; stageBanner = 170; bannerOverride = ['BONUS STAGE', 'FLYING TO MIAMI']; Music.duck(1); sfx.check(); floatText(W / 2, 290, 'WHEELS UP  +75s', C.gold); say('I CAN SEE OUR HOUSE!!'); titaBubble = { text: '▲ climb, ▼ dive. Fly through the rings!', life: 240 }; }
       } else if (scene.kind === 'landing') { // taxi in, everybody back into the Jeep
         if (scene.t > 0.8 && !scene.b1) { scene.b1 = 1; sfx.bump(); } if (scene.t > 3.6 && !scene.b2) { scene.b2 = 1; sfx.check(); }
-        if (scene.t > 5.2) { state = 'playing'; plane = false; const bonus = 50 * rings; position = (AIR.hangar + 12) * TUNE.segLen; playerX = 0; steer = 0; speed = TUNE.maxSpeed * 0.3; score += bonus; Music.duck(1); floatText(W / 2, 250, 'BACK IN THE JEEP' + (bonus ? '  +' + bonus : ''), C.gold); say('AGAIN!! AGAIN!!'); titaBubble = { text: 'Okay, now slushies. Tinman Social!', life: 170 }; }
+        if (scene.t > 5.2) { const bonus = 50 * rings; score += bonus; arriveMiami(); floatText(W / 2, 250, 'BACK IN THE JEEP' + (bonus ? '  +' + bonus : ''), C.gold); say('I SMELL THE OCEAN!!'); titaBubble = { text: '¡Bienvenidos a Miami! To the beach!', life: 190 }; }
       } else { // tinman: stop, then choose Slush Rush or Hoops
         if (scene.t > 1.6) { state = 'tinpick'; tin = { idx: 0, t: 0 }; sfx.ding(); }
       }
@@ -2640,6 +2725,7 @@ function drawBackdrop(pal, playerY) {
   const draw = (L, alpha, off) => { if (alpha <= 0) return; ctx.globalAlpha = alpha; const sx = off * L.w; const slice = Math.min(L.w - sx, W); ctx.drawImage(L.c, sx * RS, 0, slice * RS, L.h * RS, 0, y, slice, L.h); if (slice < W) ctx.drawImage(L.c, 0, 0, (W - slice) * RS, L.h * RS, slice, y, W - slice, L.h); ctx.globalAlpha = 1; };
   const si = STAGES.indexOf(pal.a), sj = STAGES.indexOf(pal.b);
   draw(backdrops[si], 1 - pal.t, hillOff); if (pal.t > 0) draw(backdrops[sj], pal.t, hillOff);
+  if (plane && AIR.sea && seaLayer) draw(seaLayer, clamp((findSegment(position + playerZ).index - AIR.sea + 60) / 80, 0, 1), hillOff); // the ocean rolls in under the flight
 }
 const drawList = [];
 function drawWater(x1, y1, w1, x2, y2, w2, fog, alt) { // open lake with grassy shores, no lane paint
@@ -2687,6 +2773,21 @@ function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, f
 }
 // under the flight: a patchwork of fields with a thin country road, instead of the highway
 function drawFields(x1, y1, w1, x2, y2, w2, fog, idx, pal) {
+  const sea = segments[idx].sea;
+  if (sea) {
+    const fogCol = () => { if (fog < 1) { ctx.globalAlpha = 1 - fog; ctx.fillStyle = sea === 1 ? '#CFEAFB' : mixHex(pal.a.fog, pal.b.fog, pal.t); ctx.fillRect(0, y1, W, y2 - y1); ctx.globalAlpha = 1; } };
+    if (sea === 1) { // open ocean, with a whitecap here and there
+      ctx.fillStyle = (idx & 1) ? '#1F86D2' : '#1C80CC'; ctx.fillRect(0, y2, W, y1 - y2);
+      if (hash(idx, 75) < 0.4) { const o = (hash(idx, 76) - 0.5) * 9; poly(ctx, x1 + w1 * o, y1, x1 + w1 * (o + 0.5), y1, x2 + w2 * (o + 0.5), y2, x2 + w2 * o, y2, 'rgba(255,255,255,.55)'); }
+      fogCol(); return;
+    }
+    // the shore: turquoise water on the right, sand, then the runway road
+    ctx.fillStyle = (idx & 1) ? '#F0DDAA' : '#E6D29B'; ctx.fillRect(0, y2, W, y1 - y2);
+    poly(ctx, x1 + w1 * 2.2, y1, W + 4000, y1, W + 4000, y2, x2 + w2 * 2.2, y2, (idx & 1) ? '#33B9CF' : '#2CAEC4');
+    poly(ctx, x1 + w1 * 2.05, y1, x1 + w1 * 2.2, y1, x2 + w2 * 2.2, y2, x2 + w2 * 2.05, y2, 'rgba(255,255,255,.8)');
+    poly(ctx, x1 - w1 * 0.2, y1, x1 + w1 * 0.2, y1, x2 + w2 * 0.2, y2, x2 - w2 * 0.2, y2, (idx & 1) ? '#9A9AA0' : '#8E8E94');
+    fogCol(); return;
+  }
   const cols = ['#7DB55A', '#93C46B', '#C8B36B', '#6DA34C', '#AFC26A', '#88B860', '#9C8A58'];
   const band = Math.floor(idx / 14), cl = cols[Math.floor(hash(band, 71) * cols.length)], cr = cols[Math.floor(hash(band, 72) * cols.length)];
   ctx.fillStyle = cl; ctx.fillRect(0, y2, W, y1 - y2);
@@ -2694,6 +2795,40 @@ function drawFields(x1, y1, w1, x2, y2, w2, fog, idx, pal) {
   if (hash(band, 73) < 0.35) poly(ctx, x1 - w1 * 3.2, y1, x1 - w1 * 2.5, y1, x2 - w2 * 2.5, y2, x2 - w2 * 3.2, y2, (idx & 1) ? '#3F94DE' : '#3A8CD6');
   poly(ctx, x1 - w1 * 0.2, y1, x1 + w1 * 0.2, y1, x2 + w2 * 0.2, y2, x2 - w2 * 0.2, y2, (idx & 1) ? '#9A9AA0' : '#8E8E94');
   if (fog < 1) { ctx.globalAlpha = 1 - fog; ctx.fillStyle = mixHex(pal.a.fog, pal.b.fog, pal.t); ctx.fillRect(0, y1, W, y2 - y1); ctx.globalAlpha = 1; }
+}
+// The cut and the tunnel, drawn far to near with the sprites: side walls up to ground level, and (inside) the roof.
+// At the mouth, the ground itself is drawn across the screen with the opening left in it, so the road really goes under.
+function drawTunnelWalls(seg, camY, pal) {
+  const a = seg.p1.screen, b = seg.p2.screen, hh = H / 2;
+  const g1 = hh - a.scale * (seg.cutY - camY) * hh, g2 = hh - b.scale * (seg.cutY - camY) * hh; // ground level on screen at each end
+  const t1 = Math.min(g1, a.y), t2 = Math.min(g2, b.y);
+  if (!seg.tunnel && t1 >= a.y - 0.5 && t2 >= b.y - 0.5) return;
+  const xl1 = a.x - a.w * TUN_K, xr1 = a.x + a.w * TUN_K, xl2 = b.x - b.w * TUN_K, xr2 = b.x + b.w * TUN_K, f = 1 - seg.fog;
+  const clipped = seg.clip < a.y; if (clipped) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
+  if (seg.tunnel) {
+    const dark = TUN_PAL.fog, shade = c => f > 0.02 ? mixCol(c, dark, f) : c;
+    if (seg.portal) { // the mouth: ground on both sides and above, a concrete frame around the opening
+      const lip = a.w * 0.3, ground = mixHex(pal.a.grassL, pal.b.grassL, pal.t), top = g1 - lip;
+      if (top > hh) { ctx.fillStyle = ground; ctx.fillRect(0, hh, W, top - hh + 1); }
+      ctx.fillStyle = '#A9A59B'; ctx.fillRect(0, top, xl1, a.y - top); ctx.fillRect(xr1, top, W - xr1, a.y - top); ctx.fillRect(xl1 - 1, top, xr1 - xl1 + 2, lip + 1);
+      ctx.fillStyle = '#8B877E'; ctx.fillRect(xl1 - a.w * 0.12, g1 - lip * 0.5, a.w * 0.12, a.y - g1 + lip * 0.5); ctx.fillRect(xr1, g1 - lip * 0.5, a.w * 0.12, a.y - g1 + lip * 0.5); ctx.fillRect(xl1 - a.w * 0.12, g1 - lip * 0.5, xr1 - xl1 + a.w * 0.24, lip * 0.5);
+      ctx.fillStyle = '#F2C14E'; ctx.fillRect(xl1, g1 - lip * 0.16, xr1 - xl1, Math.max(1, lip * 0.1));
+    }
+    poly(ctx, xl1, t1, xr1, t1, xr2, t2, xl2, t2, shade(seg.alt ? '#2A2C38' : '#262833')); // roof
+    const wall = shade(seg.alt ? '#7C8190' : '#747988');
+    poly(ctx, xl1, a.y, xl1, t1, xl2, t2, xl2, b.y, wall); poly(ctx, xr1, a.y, xr1, t1, xr2, t2, xr2, b.y, wall);
+    // a tiled stripe along each wall, and a strip of lights down the middle of the roof
+    const s1a = lerp(a.y, t1, 0.34), s1b = lerp(a.y, t1, 0.46), s2a = lerp(b.y, t2, 0.34), s2b = lerp(b.y, t2, 0.46), stripe = shade('#2EC4B6');
+    poly(ctx, xl1, s1a, xl1, s1b, xl2, s2b, xl2, s2a, stripe); poly(ctx, xr1, s1a, xr1, s1b, xr2, s2b, xr2, s2a, stripe);
+    if (seg.index % 4 < 2) { const lamp = shade('#FFF3C4'); poly(ctx, a.x - a.w * 0.2, t1, a.x + a.w * 0.2, t1, b.x + b.w * 0.2, t2, b.x - b.w * 0.2, t2, lamp);
+      const l1a = lerp(a.y, t1, 0.8), l1b = lerp(a.y, t1, 0.86), l2a = lerp(b.y, t2, 0.8), l2b = lerp(b.y, t2, 0.86); poly(ctx, xl1, l1a, xl1, l1b, xl2, l2b, xl2, l2a, lamp); poly(ctx, xr1, l1a, xr1, l1b, xr2, l2b, xr2, l2a, lamp); }
+  } else { // the open cut: concrete walls that grow as the road sinks
+    const fogc = mixHex(pal.a.fog, pal.b.fog, pal.t), wall = f > 0.02 ? mixCol(seg.alt ? '#BDB8AD' : '#B2ADA2', fogc, f) : (seg.alt ? '#BDB8AD' : '#B2ADA2'), cap = f > 0.02 ? mixCol('#8B877E', fogc, f) : '#8B877E';
+    poly(ctx, xl1, a.y, xl1, t1, xl2, t2, xl2, b.y, wall); poly(ctx, xr1, a.y, xr1, t1, xr2, t2, xr2, b.y, wall);
+    const c1 = Math.max(1, a.w * 0.03), c2 = Math.max(1, b.w * 0.03);
+    poly(ctx, xl1, t1 + c1, xl1, t1, xl2, t2, xl2, t2 + c2, cap); poly(ctx, xr1, t1 + c1, xr1, t1, xr2, t2, xr2, t2 + c2, cap);
+  }
+  if (clipped) ctx.restore();
 }
 function drawRoad() {
   const pal = stagePal();
@@ -2706,6 +2841,7 @@ function drawRoad() {
   // Walk the track the way the player will actually drive it: at an undecided fork look down the branch they are
   // steering toward, and hop over the other branch at a jump point. Keeps the view continuous through route choices.
   const view = drawList; view.length = 0;
+  const tunPal = { a: TUN_PAL, b: TUN_PAL, t: 0 }, miaPal = { a: MIA_STAGES[0], b: MIA_STAGES[0], t: 0 }, cutPal = TUNNELS.length ? { a: Object.assign({}, pal.a, CUT_GROUND), b: Object.assign({}, pal.b, CUT_GROUND), t: pal.t } : pal, camY = playerY + TUNE.camH + camLift;
   for (let n = 0, vi = base.index, zOff = 0; n < TUNE.drawDist; n++) {
     const seg = segments[vi % N]; view.push(seg);
     seg.looped = vi >= N; seg.fog = Math.exp(-(n / TUNE.drawDist) * (n / TUNE.drawDist) * TUNE.fog * 0.6); seg.clip = maxy;
@@ -2728,12 +2864,13 @@ function drawRoad() {
       if (seg.mp1 < 0.7) { const g1 = -side * (SPLIT + 2.6 * seg.mp1), g2 = -side * (SPLIT + 2.6 * seg.mp2); ctx.globalAlpha = clamp((0.7 - seg.mp1) / 0.35, 0, 1); drawSegment(X1 + g1 * W1, Y1, W1 * SPLIT_W, X2 + g2 * W2, Y2, W2 * SPLIT_W, 1, seg.alt, pal, false, false, false, 0, seg.ghostDirt ? clamp(seg.mp1 * MERGE_LEN / DIRT_RAMP, 0, 1) : 0, true); ctx.globalAlpha = 1; }
       seg.sx1 = s1; seg.sx2 = s2;
     } else if (seg.sky) drawFields(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.index, pal);
-    else drawSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.alt, pal, seg.lot, seg.water, seg.brick, seg.fork, dirtAmt(seg), false, seg.boat);
+    else drawSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.alt, seg.tunnel ? tunPal : seg.tun ? cutPal : seg.sea ? miaPal : pal, seg.lot, seg.water, seg.brick, seg.fork, dirtAmt(seg), false, seg.boat);
     maxy = seg.p1.screen.y;
   }
   for (let n = view.length - 1; n > 0; n--) {
     const seg = view[n];
     if (seg.p1.camera.z <= camDepth) continue;
+    if (seg.tun) drawTunnelWalls(seg, camY, pal);
     if (!boat) for (const car of seg.cars) { const pct = (car.z % TUNE.segLen) / TUNE.segLen; const scale = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct), sx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + scale * (car.offset + (seg.merge ? lerp(seg.sx1 || 0, seg.sx2 || 0, pct) : 0)) * TUNE.roadW * W / 2, sy = lerp(seg.p1.screen.y, seg.p2.screen.y, pct); drawCar(car, scale, sx, sy, seg.clip); }
     for (const sp of seg.sprites) {
       const scale = seg.p1.screen.scale, sx = seg.p1.screen.x + scale * sp.offset * TUNE.roadW * W / 2, sy = seg.p1.screen.y - (sp.air ? scale * (ALT_BASE + AIR_PAD + sp.alt * ALT_RANGE) * H / 2 : 0);
@@ -2748,7 +2885,7 @@ function drawRoad() {
   const steerIdx = steer < -0.3 ? 0 : steer > 0.3 ? 2 : 1; const earFrame = Math.floor(time * (6 + speed / TUNE.maxSpeed * 14)) % 3;
   const docking = state === 'scene' && scene && scene.kind === 'dock';
   const sceneOut = state === 'scene' && scene && (scene.kind === 'marina' || scene.kind === 'dock' || scene.kind === 'airport' || scene.kind === 'landing') && scene.t > 1.4;
-  const js = plane ? planeSprite(steerIdx, earFrame, boosting > 0 ? 1 : 0, storyKids, sceneOut) : boat ? boatSprite(steerIdx, earFrame, dizzy > 0 ? 1 : 0, docking ? 0 : Math.max(0, 2 - skiers), boosting > 0 ? 1 : 0, sceneOut || (!docking && skiers >= 3), sceneOut) : rideSprite(steerIdx, earFrame, inp.brake && speed > 0, boosting > 0, dizzy > 0, 0, 0, !!(route.story && storyKids) && !docking, sceneOut);
+  const js = plane ? planeSprite(steerIdx, earFrame, boosting > 0 ? 1 : 0, storyKids, sceneOut) : boat ? boatSprite(steerIdx, earFrame, dizzy > 0 ? 1 : 0, docking ? 0 : Math.max(0, 2 - skiers), boosting > 0 ? 1 : 0, sceneOut || (!docking && skiers >= 3), sceneOut) : rideSprite(steerIdx, earFrame, inp.brake && speed > 0, boosting > 0, dizzy > 0, 0, 0, storyKids && !docking, sceneOut);
   const scale = camDepth / playerZ; const destW = js.ww * scale * (W / 2), destH = destW * js.h / js.w;
   const airH = air ? air.h : 0, jx = W / 2 - destW / 2, jy = H - destH - 8 + bounce - airH - (state === 'playing' ? rampLift : 0);
   if (airH > 0) { ell(ctx, W / 2, H - 20, destW * 0.42 * Math.max(0.25, 1 - airH / 500), 10); fs(ctx, 'rgba(0,40,80,.28)', null); }
@@ -2827,7 +2964,7 @@ function drawHUD() {
     const bob = Math.sin(time * 6) * 6, blink = Math.sin(time * 8) > -0.3; panel(W - 14 - 170, 150, 170, 62, 12);
     textO(ctx, 'AIRPORT EXIT', W - 14 - 105, 170, 15, '#9EE8FF', null, 'center', 0); textO(ctx, d < 70 ? 'NOW!' : 'coming up', W - 14 - 105, 192, 12, blink ? C.cream : 'rgba(255,244,214,.4)', null, 'center', 0, 600);
     textO(ctx, '➜', W - 14 - 30 + bob, 182, 34, blink ? '#FFE680' : '#9EE8FF', C.out, 'center', 4);
-    textO(ctx, 'keep RIGHT to fly', W - 14 - 85, 226, 11, C.cream, C.out, 'center', 3, 600); } }
+    textO(ctx, 'keep RIGHT to fly to Miami', W - 14 - 85, 226, 11, C.cream, C.out, 'center', 3, 600); } }
   if (plane) { panel(14, 150, 290, 30, 10); textO(ctx, 'RINGS  ' + rings + '      ▲▼ climb / dive', 24, 165, 13, rings ? '#FFE680' : C.cream, null, 'left', 0, 600);
     // altimeter: where the plane sits between the low, middle and high lanes of the sky
     panel(14, 186, 40, 120, 10); for (const a of [0.15, 0.5, 0.85]) { ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(22, 296 - a * 100, 24, 2); }
@@ -2996,7 +3133,7 @@ function drawSceneAirport(t) { // pull up at the airfield; everybody out of the 
 function drawSceneLanding(t) { // taxi back to the airfield; everybody out of the plane and back into the Jeep
   const a = clamp(t / 0.4, 0, 1); ctx.globalAlpha = a; dim(0.45);
   panel(W / 2 - 360, 100, 720, 330, 22);
-  textO(ctx, 'SMOOTH LANDING', W / 2, 140, 36, C.gold, C.out, 'center', 7);
+  textO(ctx, 'WELCOME TO MIAMI!', W / 2, 140, 36, C.gold, C.out, 'center', 7);
   ctx.save(); ctx.beginPath(); rr(ctx, W / 2 - 330, 166, 660, 190, 14); ctx.clip();
   airfieldBackdrop(W / 2 - 330, 166, 660, 190);
   ctx.fillStyle = '#8E8E94'; ctx.fillRect(W / 2 - 330, 296, 660, 40); ctx.fillStyle = '#F4F4F2'; for (let x = W / 2 - 320; x < W / 2 + 330; x += 46) ctx.fillRect(x, 314, 24, 4);
@@ -3005,7 +3142,7 @@ function drawSceneLanding(t) { // taxi back to the airfield; everybody out of th
   const js = rideSprite(0, Math.floor(t * 6) % 3, 0, 0, 0, 0, 0, storyKids, !home); ctx.drawImage(js.c, W / 2 + 110, 196, 176, 152);
   if (out && !home) walkers(lerp(W / 2 - 20, W / 2 + 200, walk), 300, t, storyKids);
   ctx.restore();
-  const line = t < 1.4 ? 'Wheels down. Tita taxis to the hangar.' : !home ? 'Everybody out of the plane and into the Jeep.' : 'Back on the road to Tinman Social!';
+  const line = t < 1.4 ? 'Wheels down at Miami International.' : !home ? 'Everybody out of the plane and into the Jeep.' : 'Next: downtown, the tunnel, and the causeway to the beach!';
   textO(ctx, line, W / 2, 392, 18, home ? '#FFE680' : C.cream, null, 'center', 0, 600);
   ctx.globalAlpha = 1;
 }
@@ -3158,7 +3295,7 @@ function renderScene() {
   else if (state === 'paused') { dim(); textO(ctx, 'PAUSED', W / 2, 150, 48, C.gold, C.out, 'center', 9); drawMenu(240); }
   else if (state === 'quitconfirm') { dim(); textO(ctx, 'Quit to arcade?', W / 2, 170, 40, C.gold, C.out, 'center', 8); textO(ctx, 'Your trip will be lost.', W / 2, 220, 16, C.cream, null, 'center', 0, 600); drawMenu(280); }
   else if (state === 'gameover') { dim(0.7); textO(ctx, 'OUT OF TIME!', W / 2, 150, 56, '#FF8A8A', C.out, 'center', 9); textO(ctx, 'The sun went down on ' + STAGES[stage].name.toLowerCase() + '.', W / 2, 200, 18, C.cream, null, 'center', 0, 600); textO(ctx, 'Score ' + score, W / 2, 240, 24, C.cream, C.out, 'center', 5); drawMenu(300); }
-  else if (state === 'finish' && finishTimer > (route.story ? 4.2 : 0.8)) { const ft = finishTimer - (route.story ? 3.4 : 0); dim(Math.min(0.55, (ft - 0.8) / 1.5)); textO(ctx, route.story ? 'HOME SWEET HOME!' : 'YOU MADE IT!', W / 2, 120, 60, C.gold, C.out, 'center', 10); textO(ctx, route.story ? 'Nick & Giulia: "Best day ever!"  Bernard: zoomies in the backyard.' : 'Bernard is already running for the balls.', W / 2, 168, 18, C.cream, null, 'center', 0, 600); if (ft > 1.2) { textO(ctx, 'Time bonus', W / 2 - 40, 212, 22, C.cream, C.out, 'right', 4); textO(ctx, '+' + tally.timeTotal, W / 2, 212, 22, '#8ED8FF', C.out, 'left', 4); textO(ctx, 'Balls bonus', W / 2 - 40, 248, 22, C.cream, C.out, 'right', 4); textO(ctx, '+' + tally.ballsTotal, W / 2, 248, 22, '#DDFF8A', C.out, 'left', 4); textO(ctx, 'Cars passed: ' + passes + '   ·   Pup cups: ' + pupCups + ' (+' + tally.cupsTotal + ')' + (route.story ? '   ·   ' + (tinGame === 'hoops' ? 'Hoops: +' + hoopsScore : 'Slush Rush: +' + slushScore) + (airJumps || skisGot ? '   ·   Boat jumps: ' + airJumps + '  Skis: ' + skisGot : '') + (rings ? '   ·   Rings: ' + rings : '') : ''), W / 2, 284, 16, C.cream, null, 'center', 0, 600); textO(ctx, 'SCORE  ' + score, W / 2, 326, 34, C.gold, C.out, 'center', 7); } if (tally.shown === 2) drawMenu(390); }
+  else if (state === 'finish' && finishTimer > (route.story ? 4.2 : 0.8)) { const ft = finishTimer - (route.story ? 3.4 : 0); dim(Math.min(0.55, (ft - 0.8) / 1.5)); textO(ctx, route.story ? 'HOME SWEET HOME!' : 'YOU MADE IT!', W / 2, 120, 60, C.gold, C.out, 'center', 10); textO(ctx, route.story ? 'Nick & Giulia: "Best day ever!"  Bernard: zoomies in the backyard.' : 'Bernard is already running for the balls.', W / 2, 168, 18, C.cream, null, 'center', 0, 600); if (ft > 1.2) { textO(ctx, 'Time bonus', W / 2 - 40, 212, 22, C.cream, C.out, 'right', 4); textO(ctx, '+' + tally.timeTotal, W / 2, 212, 22, '#8ED8FF', C.out, 'left', 4); textO(ctx, 'Balls bonus', W / 2 - 40, 248, 22, C.cream, C.out, 'right', 4); textO(ctx, '+' + tally.ballsTotal, W / 2, 248, 22, '#DDFF8A', C.out, 'left', 4); textO(ctx, 'Cars passed: ' + passes + '   ·   Pup cups: ' + pupCups + ' (+' + tally.cupsTotal + ')' + (route.story ? '   ·   ' + (tinGame === 'hoops' ? 'Hoops: +' + hoopsScore : 'Slush Rush: +' + slushScore) + (airJumps || skisGot ? '   ·   Boat jumps: ' + airJumps + '  Skis: ' + skisGot : '') + (rings ? '   ·   Rings: ' + rings : '') : rings ? '   ·   Rings: ' + rings : ''), W / 2, 284, 16, C.cream, null, 'center', 0, 600); textO(ctx, 'SCORE  ' + score, W / 2, 326, 34, C.gold, C.out, 'center', 7); } if (tally.shown === 2) drawMenu(390); }
 }
 
 /* =====================================================================
@@ -3172,7 +3309,7 @@ function loop(ts) {
   render();
 }
 function start() {
-  if (running) return; running = true; buildSprites(); buildBackdrops(); buildTrack(); goTitle();
+  if (running) return; running = true; homeRoute(); buildSprites(); buildBackdrops(); buildTrack(); goTitle();
   window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp); window.addEventListener('blur', onBlur);
   document.addEventListener('visibilitychange', onVis); window.addEventListener('gamepadconnected', onGpc);
   setupTouch(); last = 0; raf = requestAnimationFrame(loop);
@@ -3180,7 +3317,7 @@ function start() {
 function stop() { running = false; cancelAnimationFrame(raf); Music.stop(); Audio_.engineSet(0, false); Audio_.sirenSet(0, 0); window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlur); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('gamepadconnected', onGpc); }
 const onVis = () => { if (document.hidden && state === 'playing') { state = 'paused'; setMenu(['Resume', 'Restart Trip', 'Quit to Arcade']); Audio_.engineSet(0, false); } };
 const onGpc = () => { Audio_.init(); Audio_.engineOn(); };
-window.BRT = { start, stop, onQuit: null, get state() { return state; }, teleport(segIndex) { position = segIndex * TUNE.segLen; playerX = 0; }, cheat(v) { speed = v; }, stageStarts() { return stageStarts.concat([segments.length]); }, stops() { return stops.map(q => q.n); }, swaps() { return swaps.map(q => q.n); }, ride() { return ride; }, events() { return events.map(q => ({ kind: q.kind, n: q.n })); }, forks() { return forks.map(f => ({ decision: f.decision, L0: f.L0, Lb: f.Lb, L1: f.L1, R0: f.R0, Rb: f.Rb, R1: f.R1, off: f.offroadSide, chosen: f.chosen })); }, routeId() { return route.id; }, setRoute(i) { route = ROUTES[i]; STAGES = route.stages; }, setX(x) { playerX = x; }, lake() { return Object.assign({ boat, skiers, air: !!air, airJumps, skisGot, fork: marinaFork && { decision: marinaFork.decision, chosen: marinaFork.chosen } }, LAKE); }, skipScene() { if (state === 'scene') scene.t = 99; if (state === 'tinpick') startTinGame(0); if (state === 'slush' && slush) { slush.phase = 'done'; slush.t = 99; } if (state === 'hoops' && hoops) { hoops.phase = 'done'; hoops.t = 99; hoops.left = 0; } }, lakeItems() { const out = []; if (LAKE.from === undefined) return out; for (let n = LAKE.from; n < LAKE.to; n++) for (const sp of segments[n].sprites) if (sp.ramp || sp.pickup === 'skis' || sp.obstacle) out.push({ n, key: sp.key, offset: sp.offset }); return out; }, setBoat(v) { boat = v; }, airport() { return Object.assign({ plane, flyAlt, rings, lift: flyLiftAt(findSegment(position + playerZ).index), fork: airportFork && { decision: airportFork.decision, chosen: airportFork.chosen } }, AIR); }, setPlane(v) { plane = v; }, weather() { return { rain: +rain.toFixed(2), rainTrip: Math.round(rainTrip), bow: +rainbowAmt().toFixed(2) }; }, setRainTrip(v) { rainTrip = v; }, police() { return { stops: POLICE, vol: +sirenVol.toFixed(3), gain: Audio_.sirenGain ? +Audio_.sirenGain.gain.value.toFixed(4) : null, freq: Audio_.siren ? Math.round(Audio_.siren.frequency.value) : null }; }, hoopAhead(sec) { if (!hoops) return 999; let ph = hoops.ph, left = hoops.left; for (let t = 0; t < sec; t += 1 / 60) { ph += (1 / 60) * hoopSpeed(left) * (left <= 10 ? 1.12 : 1); left = Math.max(0, left - 1 / 60); } return hoopXAt(ph); }, fast(n) { dbgFast = n; }, clock(v) { if (v !== undefined) timer = v; return timer; }, carKinds() { const c = {}; for (const q of cars) c[q.kind] = (c[q.kind] || 0) + 1; return c; }, cars(a, b) { const out = []; for (const c of cars) { const i = Math.floor(c.z / TUNE.segLen); if (i >= a && i <= b && !c.wreck) out.push({ i, x: +c.offset.toFixed(2), v: Math.round(c.speed) }); } return out; }, info() { return { state, stage, score, timer, seg: findSegment(position + playerZ).index, N: segments.length, x: +playerX.toFixed(2), speed: Math.round(speed), boat, plane, rain: +rain.toFixed(2), scene: scene && scene.kind, passes, balls, bridgeJumps, rings, airJumps }; }, tin() { return { state, pick: tin && tin.idx, game: tinGame, hoopsScore, slushScore, score, hoops: hoops && { aim: Math.round(hoops.aim), phase: hoops.phase, left: +hoops.left.toFixed(1), x: Math.round(hoops.x), total: hoops.total, streak: hoops.streak, made: hoops.made, shots: hoops.shots, who: hoops.who, balls: hoops.balls.length } }; }, radio() { return { idx: Radio.idx, title: Radio.st().title, wanted: Radio.wanted, chip: Music.on, duck: Radio.duckV, chipT: Radio.chipT, el: Radio.el ? { src: Radio.el.src.split('/').pop(), paused: Radio.el.paused, t: +Radio.el.currentTime.toFixed(2), vol: +Radio.el.volume.toFixed(2), muted: Radio.el.muted, dur: Radio.el.duration } : null }; }, radioEl() { return Radio.el; }, sound(v) { Audio_.on = v; }, rainOn() { return rainOn; }, work() { return { zones: WORK, bridgeJumps, air: !!air, airH: air ? Math.round(air.h) : 0, onRamp: !!onRamp, lift: Math.round(rampLift), rampLen: RAMP_LEN }; }, setAlt(v) { flyAlt = v; }, setSkiers(v) { skiers = v; }, setSpeed(v) { speed = v; }, dbg() { const sg = findSegment(position + playerZ); return { playerX: +playerX.toFixed(3), seg: sg.index, merge: sg.merge || null, mp: sg.mp1, mergeShift: mergeShift(sg, ((position + playerZ) % TUNE.segLen) / TUNE.segLen), speed: Math.round(speed), state, dizzy: +dizzy.toFixed(2), boat, skiers, airJumps }; }, wrecks() { return cars.filter(c => c.wreck).map(c => ({ seg: Math.floor(c.z / TUNE.segLen), offset: +c.offset.toFixed(2), t: +c.wreck.t.toFixed(2), speed: Math.round(c.speed) })); }, firstCar() { let b = null; for (const c of cars) if (!b || c.z < b.z) b = c; return { seg: Math.floor(b.z / TUNE.segLen), offset: b.offset, kind: b.kind }; } };
+window.BRT = { start, stop, onQuit: null, get state() { return state; }, teleport(segIndex) { position = segIndex * TUNE.segLen; playerX = 0; }, cheat(v) { speed = v; }, stageStarts() { return stageStarts.concat([segments.length]); }, stops() { return stops.map(q => q.n); }, swaps() { return swaps.map(q => q.n); }, ride() { return ride; }, events() { return events.map(q => ({ kind: q.kind, n: q.n })); }, forks() { return forks.map(f => ({ decision: f.decision, L0: f.L0, Lb: f.Lb, L1: f.L1, R0: f.R0, Rb: f.Rb, R1: f.R1, off: f.offroadSide, chosen: f.chosen })); }, routeId() { return route.id; }, tunnels() { return TUNNELS; }, hoopsState() { return hoops; }, arriveMiami() { arriveMiami(); }, setRoute(i) { route = ROUTES[i]; STAGES = route.stages; }, setX(x) { playerX = x; }, lake() { return Object.assign({ boat, skiers, air: !!air, airJumps, skisGot, fork: marinaFork && { decision: marinaFork.decision, chosen: marinaFork.chosen } }, LAKE); }, skipScene() { if (state === 'scene') scene.t = 99; if (state === 'tinpick') startTinGame(0); if (state === 'slush' && slush) { slush.phase = 'done'; slush.t = 99; } if (state === 'hoops' && hoops) { hoops.phase = 'done'; hoops.t = 99; hoops.left = 0; } }, lakeItems() { const out = []; if (LAKE.from === undefined) return out; for (let n = LAKE.from; n < LAKE.to; n++) for (const sp of segments[n].sprites) if (sp.ramp || sp.pickup === 'skis' || sp.obstacle) out.push({ n, key: sp.key, offset: sp.offset }); return out; }, setBoat(v) { boat = v; }, airport() { return Object.assign({ plane, flyAlt, rings, lift: flyLiftAt(findSegment(position + playerZ).index), fork: airportFork && { decision: airportFork.decision, chosen: airportFork.chosen } }, AIR); }, setPlane(v) { plane = v; }, weather() { return { rain: +rain.toFixed(2), rainTrip: Math.round(rainTrip), bow: +rainbowAmt().toFixed(2) }; }, setRainTrip(v) { rainTrip = v; }, police() { return { stops: POLICE, vol: +sirenVol.toFixed(3), gain: Audio_.sirenGain ? +Audio_.sirenGain.gain.value.toFixed(4) : null, freq: Audio_.siren ? Math.round(Audio_.siren.frequency.value) : null }; }, hoopAhead(sec) { if (!hoops) return 999; let ph = hoops.ph, left = hoops.left; for (let t = 0; t < sec; t += 1 / 60) { ph += (1 / 60) * hoopSpeed(left) * (left <= 10 ? 1.12 : 1); left = Math.max(0, left - 1 / 60); } return hoopXAt(ph); }, fast(n) { dbgFast = n; }, clock(v) { if (v !== undefined) timer = v; return timer; }, carKinds() { const c = {}; for (const q of cars) c[q.kind] = (c[q.kind] || 0) + 1; return c; }, cars(a, b) { const out = []; for (const c of cars) { const i = Math.floor(c.z / TUNE.segLen); if (i >= a && i <= b && !c.wreck) out.push({ i, x: +c.offset.toFixed(2), v: Math.round(c.speed) }); } return out; }, info() { return { state, stage, score, timer, seg: findSegment(position + playerZ).index, N: segments.length, x: +playerX.toFixed(2), speed: Math.round(speed), boat, plane, rain: +rain.toFixed(2), scene: scene && scene.kind, passes, balls, bridgeJumps, rings, airJumps }; }, tin() { return { state, pick: tin && tin.idx, game: tinGame, hoopsScore, slushScore, score, hoops: hoops && { aim: Math.round(hoops.aim), phase: hoops.phase, left: +hoops.left.toFixed(1), x: Math.round(hoops.x), total: hoops.total, streak: hoops.streak, made: hoops.made, shots: hoops.shots, who: hoops.who, balls: hoops.balls.length } }; }, radio() { return { idx: Radio.idx, title: Radio.st().title, wanted: Radio.wanted, chip: Music.on, duck: Radio.duckV, chipT: Radio.chipT, el: Radio.el ? { src: Radio.el.src.split('/').pop(), paused: Radio.el.paused, t: +Radio.el.currentTime.toFixed(2), vol: +Radio.el.volume.toFixed(2), muted: Radio.el.muted, dur: Radio.el.duration } : null }; }, radioEl() { return Radio.el; }, sound(v) { Audio_.on = v; }, rainOn() { return rainOn; }, work() { return { zones: WORK, bridgeJumps, air: !!air, airH: air ? Math.round(air.h) : 0, onRamp: !!onRamp, lift: Math.round(rampLift), rampLen: RAMP_LEN }; }, setAlt(v) { flyAlt = v; }, setSkiers(v) { skiers = v; }, setSpeed(v) { speed = v; }, dbg() { const sg = findSegment(position + playerZ); return { playerX: +playerX.toFixed(3), seg: sg.index, merge: sg.merge || null, mp: sg.mp1, mergeShift: mergeShift(sg, ((position + playerZ) % TUNE.segLen) / TUNE.segLen), speed: Math.round(speed), state, dizzy: +dizzy.toFixed(2), boat, skiers, airJumps }; }, wrecks() { return cars.filter(c => c.wreck).map(c => ({ seg: Math.floor(c.z / TUNE.segLen), offset: +c.offset.toFixed(2), t: +c.wreck.t.toFixed(2), speed: Math.round(c.speed) })); }, firstCar() { let b = null; for (const c of cars) if (!b || c.z < b.z) b = c; return { seg: Math.floor(b.z / TUNE.segLen), offset: b.offset, kind: b.kind }; } };
 
 if (location.hash === '#sprites') {
   buildSprites(); ctx.fillStyle = '#9fd'; ctx.fillRect(0, 0, W, H);
