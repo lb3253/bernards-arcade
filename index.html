@@ -1418,6 +1418,7 @@ function buildSprites() {
   SPR.flamingo = sprite('flamingo', 100, 120, 320, flamingo);
   SPR.cruise = sprite('cruise', 480, 220, 5200, cruiseShip);
   SPR.yacht = sprite('yacht', 200, 110, 1200, yacht);
+  SPR.cruiseBig = sprite('cruiseBig', 480, 220, 9500, cruiseShip); SPR.yachtBig = sprite('yachtBig', 200, 110, 2300, yacht); // docked right beside the causeway
   SPR.pelican = sprite('pelican', 100, 160, 360, pelicanPost);
   SPR.n1 = sprite('n1', 160, 420, 1500, g => neonBuilding(g, 160, 420, '#5CF2FF'));
   SPR.n2 = sprite('n2', 200, 300, 1900, g => neonBuilding(g, 200, 300, '#FF6AD5'));
@@ -1677,8 +1678,12 @@ function decorateMiami(n, stage, h, h2, side, lot) {
   } else if (stage === 1) { // the causeway: cruise ships at the port on the right, the palm islands on the left
     if (n % 10 === 0) { addSprite(n, 'lamp', -1.2, { solid: 1 }); addSprite(n, 'lamp', 1.2, { solid: 1 }); }
     if (n % 19 === 4) addSprite(n, 'pelican', side * 1.5, { solid: 1, moo: 1 });
+    // the port: big cruise ships tied up close on the right, one after another, and yachts and sailboats all over the bay
+    if (n % 55 === 30) addSprite(n, 'cruiseBig', 2.5 + hash(n, 11) * 0.9);
+    if (n % 130 === 95) addSprite(n, 'cruise', -(7 + hash(n, 14) * 3));
+    if (n % 9 === 4) addSprite(n, 'yachtBig', -(1.9 + hash(n, 15) * 2.4));
     if (n % 17 === 8) addSprite(n, 'yacht', side * rnd(2.6, 6));
-    if (n % 90 === 60) addSprite(n, 'cruise', 5.5 + hash(n, 11) * 2);
+    if (n % 23 === 12) addSprite(n, h < 0.5 ? 'boat1' : 'boat2', -(2.4 + hash(n, 16) * 3));
     if (n % 11 === 3) addSprite(n, 'palm', -(4.2 + hash(n, 12) * 4));
     if (n % 29 === 7) addSprite(n, pick(['deco1', 'deco2', 'deco3', 'deco4']), -(5.2 + hash(n, 13) * 3));
     if (n % 13 === 6) addSprite(n, 'buoy', side * rnd(1.8, 3.2));
