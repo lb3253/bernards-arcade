@@ -60,7 +60,7 @@ In Bernard Says the d-pad and A, B, X, Y are the game. On a keyboard use the arr
 ## Road Trip routes
 
 - **Little Elm, Texas**: backroads, the lake bridge, then Dallas at sunset, with a tunnel under downtown.
-- **Miami, Florida**: out of the airport into downtown Miami, down through the port tunnel, over the MacArthur Causeway, and onto Ocean Drive in South Beach at night.
+- **Miami, Florida**: out of the airport into downtown Miami, down through the port tunnel, over the MacArthur Causeway, and onto Ocean Drive in South Beach at night. Keep right at the ATV rentals there and the family rides a four-wheeler down the sand, then swaps back into the truck.
 - **Story: The School Run**: pick up Nick and Giulia, then Slush Rush or Hoops at Tinman Social. Keep right at the airport exit and the family flies to Miami; the plane lands there and the trip carries on down the Miami road.
 
 ## Road Trip radio

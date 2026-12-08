@@ -759,7 +759,8 @@ function drawSignMarina(g) { // green highway sign: MARINA, next exit, with an a
 }
 const jeepSprite = (steer, ear, brake, boost, dizzy, hairAmp, hairFrame, kids, empty) => sprite(`jeep_${steer}_${ear}_${brake}_${boost}_${dizzy}_${hairAmp}_${hairFrame}_${kids ? 1 : 0}_${empty ? 1 : 0}`, 220, 190, 560, g => drawJeep(g, steer, ear, brake, boost, dizzy, { amp: hairAmp, frame: hairFrame }, kids, empty));
 /* ---- THE CYBERTRUCK: the other ride, waiting in a driveway on the route ---- */
-let ride = 'jeep'; // 'jeep' or 'cyber'
+let ride = 'jeep'; // 'jeep' or 'cyber', and 'atv' on the Miami beach trail
+let atvFrom = null; // the truck waiting at the far end of the beach while the family is on the ATV
 function drawCyber(g, steer, earFrame, braking, boost, dizzy, kids, empty) {
   // design box 220 x 190 like the Jeep, rear view: flat steel tailgate, a red light bar across the whole back,
   // the roof sloping up to a peak, Tita + the kids through the rear glass, Bernard's head out the passenger window
@@ -793,7 +794,39 @@ function drawCyber(g, steer, earFrame, braking, boost, dizzy, kids, empty) {
   g.restore();
 }
 const cyberSprite = (steer, ear, brake, boost, dizzy, kids, empty) => sprite(`cyber_${steer}_${ear}_${brake ? 1 : 0}_${boost ? 1 : 0}_${dizzy ? 1 : 0}_${kids ? 1 : 0}_${empty ? 1 : 0}`, 220, 190, 560, g => drawCyber(g, steer, ear, brake, boost, dizzy, kids, empty));
-const rideSprite = (steer, ear, brake, boost, dizzy, hairAmp, hairFrame, kids, empty) => ride === 'cyber' ? cyberSprite(steer, ear, brake, boost, dizzy, kids, empty) : jeepSprite(steer, ear, brake, boost, dizzy, hairAmp, hairFrame, kids, empty);
+function drawAtv(g, steer, earFrame, braking, boost, dizzy, kids, empty) {
+  // design box 220 x 190 like the Jeep, rear view: four fat sand tires, Tita at the handlebars, Bernard beside her,
+  // the kids on the back rack, and a whip flag so the lifeguards can see them coming
+  const sh = steer * 0.07, lean = steer * 4, flap = [-1, 0, 1][earFrame], BODY = '#2EC4B6', BODY_L = '#7FE3D8', TRIM = '#FF7FB1';
+  g.save(); g.translate(110, 190); g.transform(1, 0, sh, 1, 0, 0); g.translate(-110, -190);
+  ell(g, 110, 182, 104, 10); fs(g, 'rgba(0,0,0,.3)', null);
+  // whip flag
+  g.beginPath(); g.moveTo(198, 104); g.quadraticCurveTo(204 - lean, 60, 200 - lean * 2, 14); g.strokeStyle = C.out; g.lineWidth = 3; g.stroke();
+  g.beginPath(); g.moveTo(200 - lean * 2, 14); g.lineTo(176 - lean * 2 + flap * 3, 22); g.lineTo(200 - lean * 2, 32); g.closePath(); fs(g, '#FF7A1A', C.out, 2);
+  // front tires peeking out wide, then the handlebars
+  for (const tx of [20, 200]) { rr(g, tx - 14, 86, 28, 40, 8); fs(g, '#1A1A1C', C.out, 2.2); }
+  g.beginPath(); g.moveTo(52 - lean, 66); g.lineTo(168 - lean, 66); g.strokeStyle = C.out; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#8A9098'; g.lineWidth = 5; g.stroke();
+  for (const hx of [50, 170]) { rr(g, hx - lean - 9, 60, 18, 12, 5); fs(g, '#2A2C30', C.out, 2); }
+  // riders: kids on the rack at the sides, Tita driving, Bernard with his ears in the wind
+  if (!empty) {
+    if (kids) { kidHead(g, 62 - lean * 0.5, 84, 1.05, 'nic'); kidHead(g, 160 - lean * 0.5, 86, 1.0, 'giulia'); }
+    rr(g, 82 - lean * 0.6, 66, 30, 40, 10); fs(g, '#E86AA0', C.out, 2.2); titaHead(g, 97 - lean * 0.7, 50);
+    bernardHead(g, 134 - lean * 0.8, 50 + Math.abs(flap) * 1.5, 0.95, flap * (boost ? 1.5 : 1.1), boost || earFrame !== 1, dizzy);
+  }
+  // rear tires: big and knobby
+  for (const tx of [36, 184]) { rr(g, tx - 30, 108, 60, 72, 14); fs(g, '#1A1A1C', C.out, 2.6); for (let y = 114; y < 176; y += 10) { g.fillStyle = '#34343A'; g.fillRect(tx - 26, y, 52, 4); } }
+  // body: fenders, seat back, rack, tail light, plate
+  for (const fx of [6, 154]) { rr(g, fx, 98, 60, 20, 9); fs(g, BODY, C.out, 2.4); rr(g, fx + 6, 101, 48, 5, 2.5); fs(g, BODY_L, null); }
+  rr(g, 60, 98, 100, 56, 10); fs(g, BODY, C.out, 2.6); rr(g, 66, 102, 88, 8, 4); fs(g, BODY_L, null);
+  rr(g, 70, 90, 80, 14, 5); fs(g, '#2A2C30', C.out, 2.2); for (let x = 78; x < 146; x += 12) { g.fillStyle = '#55585F'; g.fillRect(x, 93, 4, 8); }
+  rr(g, 74, 114, 72, 9, 4); fs(g, braking ? '#FF3A2E' : '#C92A22', C.out, 1.6); if (braking) { rr(g, 64, 106, 92, 24, 10); fs(g, 'rgba(255,60,40,.2)', null); }
+  rr(g, 86, 128, 48, 16, 3); fs(g, '#FFFFFF', C.out, 1.6); textO(g, 'BRNRD', 110, 136.5, 10, '#2B3A8A', null, 'center', 0);
+  rr(g, 66, 148, 88, 8, 4); fs(g, TRIM, C.out, 1.8); rr(g, 98, 154, 24, 18, 4); fs(g, '#55585F', C.out, 2);
+  if (boost) { for (const fx of [96, 124]) { ell(g, fx, 174, 9, 6); fs(g, 'rgba(255,180,60,.9)', null); ell(g, fx, 180, 5, 9); fs(g, 'rgba(255,240,180,.9)', null); } }
+  g.restore();
+}
+const atvSprite = (steer, ear, brake, boost, dizzy, kids, empty) => sprite(`atv_${steer}_${ear}_${brake ? 1 : 0}_${boost ? 1 : 0}_${dizzy ? 1 : 0}_${kids ? 1 : 0}_${empty ? 1 : 0}`, 220, 190, 520, g => drawAtv(g, steer, ear, brake, boost, dizzy, kids, empty));
+const rideSprite = (steer, ear, brake, boost, dizzy, hairAmp, hairFrame, kids, empty) => ride === 'atv' ? atvSprite(steer, ear, brake, boost, dizzy, kids, empty) : ride === 'cyber' ? cyberSprite(steer, ear, brake, boost, dizzy, kids, empty) : jeepSprite(steer, ear, brake, boost, dizzy, hairAmp, hairFrame, kids, empty);
 /* ---- ROAD WORK: Texas highway construction, a closed lane and an unfinished bridge ramp ---- */
 const ORANGE = '#FF7A1A', ORANGE_D = '#C9550A';
 function signRoadWork(g) { // orange diamond on a post
@@ -1399,6 +1432,7 @@ function buildSprites() {
   SPR.nd2 = sprite('nd2', 220, 260, 1900, g => artDeco(g, '#1F2F52', '#5CF2FF', 'CAFÉ'));
   SPR.nd3 = sprite('nd3', 220, 260, 1900, g => artDeco(g, '#3A2450', '#FFE066', 'OCEAN'));
   SPR.terminalMIA = sprite('terminalMIA', 430, 240, 3400, g => drawTerminal(g, 'MIAMI INTL · MIA'));
+  SPR.signAtv = sprite('signAtv', 120, 240, 520, g => streetSign(g, ['ATV', 'RENTALS'], '#FF7A1A'));
   SPR.welcomeBeach = sprite('welcomeBeach', 260, 200, 1300, g => welcomeSign(g, 'WELCOME TO', 'SOUTH BEACH', '#2EC4B6', '#FFE066'));
   SPR.welcomeMIA = sprite('welcomeMIA', 260, 200, 1300, g => welcomeSign(g, 'BIENVENIDOS A', 'MIAMI', '#FF5FA2', '#2EC4B6'));
   SPR.shopMIA = sprite('shopMIA', 300, 230, 2600, g => coffeeShop(g, 'cao', 'CAO Coffee'));
@@ -1522,7 +1556,7 @@ const bumps = () => { for (const h of [5, -2, -5, 8, 5, -7, 5, -2]) addRoad(10, 
 const lowRolling = (n, h) => { n = n || 15; h = h || HILL.low; addRoad(n, n, n, 0, h / 2); addRoad(n, n, n, 0, -h); addRoad(n, n, n, CURVE.easy, h); addRoad(n, n, n, 0, 0); addRoad(n, n, n, -CURVE.easy, h / 2); addRoad(n, n, n, 0, 0); };
 // TUNNEL: the road dips down an open concrete cut, runs under the ground, and climbs back out the far side.
 // cutY is ground level (where the tunnel roof sits); the walls stand TUN_K road half-widths from the centre line.
-let TUNNELS = [], tunnelSaid = -1;
+let TUNNELS = [], tunnelSaid = -1, atvFork = null;
 const TUN_DEPTH = 13, TUN_K = 1.32;
 function tunnel(name, inside) {
   const a = segments.length, g = lastY(); addRoad(20, 20, 20, 0, -TUN_DEPTH);
@@ -1690,7 +1724,7 @@ function addCars(from, to, count) {
 }
 function findSegment(z) { return segments[Math.floor(z / TUNE.segLen) % segments.length]; }
 function buildTrack() {
-  segments = []; cars = []; stageStarts = [0, 0, 0]; stops = []; swaps = []; events = []; forks = []; pendingShops = []; forceStartY = null; marinaFork = null; LAKE = {}; airportFork = null; AIR = {}; WORK = []; POLICE = []; TUNNELS = []; tunnelSaid = -1; STAGES = route.stages; backdrops = backdropSets[route.id] || backdrops;
+  segments = []; cars = []; stageStarts = [0, 0, 0]; stops = []; swaps = []; events = []; forks = []; pendingShops = []; forceStartY = null; marinaFork = null; LAKE = {}; airportFork = null; AIR = {}; WORK = []; POLICE = []; TUNNELS = []; tunnelSaid = -1; atvFork = null; if (atvFrom) { ride = atvFrom; atvFrom = null; } STAGES = route.stages; backdrops = backdropSets[route.id] || backdrops;
   if (route.id === 1) { buildMiami(); return; }
   if (route.id === 2) { buildStory(); return; }
   /* ---------------- TRACK SCRIPT (edit me) ----------------
@@ -1722,11 +1756,13 @@ function buildMiami() {
   straight(LEN.med); hill(LEN.med, HILL.high); curve(LEN.long, -CURVE.easy); straight(LEN.med); curve(LEN.med, CURVE.easy, -HILL.med); hill(LEN.med, -HILL.low); curve(LEN.med, CURVE.med, HILL.low); straight(LEN.med); hill(LEN.med, HILL.med); curve(LEN.med, -CURVE.easy, -HILL.med); straight(LEN.short);
   curStage = 2; stageStarts[2] = segments.length;
   straight(LEN.med); curve(LEN.med, -CURVE.med);
-  fork('OCEAN DRIVE', 'BEACH TRAIL', () => { sCurves(); curve(LEN.med, CURVE.hard); }, () => { bumps(); lowRolling(15, 10); bumps(); curve(LEN.short, CURVE.easy); }, 'R');
+  // optional: keep right at the ATV rentals and the family rides a four-wheeler down the sand, then swaps back into the truck
+  atvFork = fork('OCEAN DRIVE', 'ATV BEACH RIDE', () => { sCurves(); curve(LEN.med, CURVE.hard); }, () => { bumps(); lowRolling(15, 10); bumps(); curve(LEN.short, CURVE.easy); lowRolling(15, 8); bumps(); }, 'R'); atvFork.atv = true;
   straight(LEN.med); pendShop(); lowRolling(); curve(LEN.med, -CURVE.med, HILL.low); sCurves(); straight(LEN.med); curve(LEN.med, CURVE.easy); downhillToEnd(60); straight(LEN.med); straight(LEN.med);
   for (let k = 0; k < 80; k++) segments[k].lot = true; // the airport apron at the start
   finishTrack();
   addSprite(44, 'terminalMIA', 2.45, { solid: 1 });
+  addSprite(atvFork.Rb + 6, 'signAtv', 1.5, { solid: 1 }); addSprite(atvFork.signAt - 60, 'signAtv', 1.5, { solid: 1 });
 }
 function buildStory() {
   /* ---------------- STORY TRACK SCRIPT: home → Oak Point Elementary → Tinman Social → home ---------------- */
@@ -2228,6 +2264,7 @@ function updateCars(dt, playerSeg) {
     car.z = increase(car.z, dt * car.speed, trackLength);
     const wasAhead = car.ahead, aheadNow = car.z > position + playerZ; car.ahead = aheadNow; // remembered from the last frame, so the Jeep's own move counts
     if (!car.wreck && !plane && wasAhead && !aheadNow && car.z > position - 2000 && speed > car.speed) { passes++; score += 20; sfx.pass(); floatText(W / 2 + rnd(-80, 80), 330, 'Pass!', '#CFE8FF'); }
+    if (atvFork) { const ci = Math.floor(car.z / TUNE.segLen); if (ci >= atvFork.R0 - 6 && ci < atvFork.R1) car.z = atvFork.R1 * TUNE.segLen + 10; } // road traffic stays off the ATV beach
     const newSeg = findSegment(car.z);
     if (oldSeg !== newSeg) { const i = oldSeg.cars.indexOf(car); if (i >= 0) oldSeg.cars.splice(i, 1); newSeg.cars.push(car); }
   }
@@ -2259,7 +2296,7 @@ function updatePlaying(dt) {
     if (flyLiftAt(playerSeg.index) > 0.3) { if (inp.up) flyAlt += dt * 0.75; if (inp.down) flyAlt -= dt * 0.75; flyAlt = clamp(flyAlt, 0, 1); }
   }
   else if (boosting > 0) speed += (TUNE.maxSpeed / 2.5) * dt;
-  else if (inp.gas) speed += (TUNE.maxSpeed / 5) * dt * (ride === 'cyber' ? 1.35 : 1);
+  else if (inp.gas) speed += (TUNE.maxSpeed / 5) * dt * (ride === 'cyber' ? 1.35 : ride === 'atv' ? 1.5 : 1);
   else if (inp.brake) speed -= (TUNE.maxSpeed / 2.2) * dt;
   else speed -= (TUNE.maxSpeed / 5) * dt;
   const segNow = findSegment(position + playerZ);
@@ -2273,6 +2310,11 @@ function updatePlaying(dt) {
   if (segNow.wall && !plane) { const lim = TUN_K - 0.2; if (Math.abs(playerX) > lim) { playerX = clamp(playerX, -lim, lim); if (speed > TUNE.maxSpeed * 0.3) speed -= TUNE.maxSpeed * 0.5 * dt; bounce = rnd(-1, 1) * 2 * speedPct; if (frame % 3 === 0 && speedPct > 0.1) particles.push({ x: W / 2 + Math.sign(playerX) * 130, y: H - 70 + rnd(-20, 20), vx: -Math.sign(playerX) * rnd(1, 4), vy: rnd(-4, -1), life: 18, max: 18, r: 2 + rnd(0, 2), color: pick(['#FFE680', '#FFB53A', '#FFFFFF']), type: 'drop' }); } }
   if (segNow.tunnel && tunnelSaid !== segNow.tunId) { tunnelSaid = segNow.tunId; sfx.bark(); say(pick(['TUNNEL!! AWOOOO!!', 'IT\'S DARK!! AWOOOO!!', 'ECHO!! ECHO!! ECHO!!'])); titaBubble = { text: route.id === 1 ? 'Under the bay we go. Lights on!' : 'Lights on, everybody!', life: 170 }; }
   if (segNow.forkId !== undefined) { const f = forks[segNow.forkId]; if (f && !f.chosen) { f.chosen = playerX >= 0 ? 'R' : 'L'; const name = f.chosen === 'R' ? f.rightName : f.leftName, dirtPick = f.offroadSide === f.chosen; if (f.chosen === 'R') position += (f.R0 - f.L0) * TUNE.segLen; if (f.marina && f.chosen === 'L') rainOn = true; floatText(W / 2, 230, (f.chosen === 'R' ? '▶ ' : '◀ ') + name, C.gold); say(dirtPick ? pick(['OFF-ROAD!! BUMPY!!', 'DIRT!! YES!!', 'ZOOM ZOOM!!']) : pick(['This way!', 'Smooth road!'])); titaBubble = { text: dirtPick ? 'Hold on, everybody!' : name + ', here we go.', life: 130 }; sfx.check(); } }
+  if (atvFork && atvFork.chosen === 'R' && !atvFork.rode) { atvFork.rode = true; atvFrom = ride; ride = 'atv'; score += 250; timer += 10; boostMeter = 100; sfx.boost(); sfx.bark(); floatText(W / 2, 270, 'ATV TIME!  +250 · +10s', C.gold); say(pick(['FOUR WHEELS!! SAND!!', 'VROOM VROOM!! BEACH!!', 'SAND IN MY EARS!!'])); titaBubble = { text: 'Helmets on! Hold tight, kids!', life: 170 }; }
+  if (atvFrom && segNow.offroad) atvFork.onSand = true;
+  if (atvFrom && atvFork.onSand && !segNow.offroad) { ride = atvFrom; atvFrom = null; sfx.check(); floatText(W / 2, 250, 'BACK IN THE ' + (ride === 'cyber' ? 'CYBERTRUCK' : 'JEEP'), C.gold); say(pick(['AGAIN!! AGAIN!!', 'Sandy paws!!'])); titaBubble = { text: 'Okay, shake off the sand.', life: 150 }; }
+  if (ride === 'atv' && speed > TUNE.maxSpeed * 0.2) { score += 1; if (frame % 2 === 0) for (const sx of [-1, 1]) particles.push({ x: W / 2 + sx * (70 + rnd(0, 20)), y: H - 20, vx: sx * rnd(1, 4), vy: rnd(-5, -1), life: 22, max: 22, r: 4 + rnd(0, 5), color: 'rgba(240,222,170,.85)', type: 'dust' }); }
+  if (atvFork && !atvFork.chosen && !atvFork.noticed && atvFork.decision - segNow.index < 260 && atvFork.decision - segNow.index > 0) { atvFork.noticed = true; sfx.ding(); say('ATVs!! CAN WE?? CAN WE??'); titaBubble = { text: 'ATV rentals on the right. Beach ride, anyone?', life: 220 }; }
   if (segNow.jumpDelta) position += segNow.jumpDelta * TUNE.segLen;
   for (const w of WORK) if (segNow.index > w.from + 200 && segNow.index < w.ramp && playerX > 0.42 && workYelled !== w.from) { workYelled = w.from; floatText(W / 2 + 170, 200, 'HEY!! STOP!! LANE CLOSED!!', '#FF9A3A'); sfx.whistle(); titaBubble = { text: '¡Bernard, NO! The lane is closed!', life: 150 }; say(pick(['Ooh, a RAMP!!', 'Faster, Tita!!'])); }
   // the bridge ramp: enter at the bottom of the closed lane, climb it, and fly off the top. Jump height depends on speed.
@@ -2374,7 +2416,7 @@ function updatePlaying(dt) {
 // 'tumble' bounces and rolls off, 'run' is an animal that trots out of the way (nobody gets hurt).
 const KNOCK = { oak: 'fall', sapling: 'fall', cactus: 'fall', palm: 'fall', palmLit: 'fall', lamp: 'fall', lamp2: 'fall',
   bill1: 'fall', bill2: 'fall', billMIA: 'fall', sign380: 'fall', sign423: 'fall', signShahan: 'fall', signLobo: 'fall', signEldorado: 'fall',
-  signJewel: 'fall', signAirport: 'fall', signOffroad: 'fall', schoolzone: 'fall', pupsignTX: 'fall', pupsignMIA: 'fall', umb1: 'fall', umb2: 'fall',
+  signJewel: 'fall', signAirport: 'fall', signOffroad: 'fall', signAtv: 'fall', schoolzone: 'fall', pupsignTX: 'fall', pupsignMIA: 'fall', umb1: 'fall', umb2: 'fall',
   fence: 'tumble', hay: 'tumble', cone: 'tumble', buoy: 'tumble', flowers: 'tumble',
   cow: 'run', flamingo: 'run', pelican: 'run' };
 const KNOCK_SAY = { oak: ['TIMBER!!', 'BYE TREE!!', 'Oops, tree!'], sapling: ['TIMBER!!', 'Little tree!!'], cactus: ['OUCH! Pokey!', 'Cactus down!'],
@@ -2739,7 +2781,8 @@ function drawWater(x1, y1, w1, x2, y2, w2, fog, alt) { // open lake with grassy 
 }
 function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, fk, dirt, ghost, lake) {
   if (lake) { drawWater(x1, y1, w1, x2, y2, w2, fog, alt); return; }
-  const DIRT = { roadL: '#A8794A', roadD: '#9D6E42', rumbleL: '#7FAA55', rumbleD: '#6F9A48', lane: '#8F6238' };
+  const sand = route.id === 1; // the Miami trail is beach sand, not Texas dirt
+  const DIRT = sand ? { roadL: '#D6C79C', roadD: '#CDBE93', rumbleL: '#B3A57E', rumbleD: '#A99B76', lane: '#A89A72' } : { roadL: '#A8794A', roadD: '#9D6E42', rumbleL: '#7FAA55', rumbleD: '#6F9A48', lane: '#8F6238' };
   dirt = +dirt || 0; // 0 = paved, 1 = full dirt trail; in between blends so the trail fades in and out instead of switching at a hard line
   const base = k => brick && (k === 'roadL' || k === 'roadD') ? '#A2503E' : mixHex(pal.a[k], pal.b[k], pal.t);
   const col = k => dirt > 0 && DIRT[k] ? (dirt >= 1 ? DIRT[k] : mixCol(base(k), DIRT[k], dirt)) : base(k);
@@ -2763,7 +2806,7 @@ function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, f
   poly(ctx, x1 + w1 + r1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + r2, y2, col(alt ? 'rumbleL' : 'rumbleD'));
   poly(ctx, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, col(alt ? 'roadL' : 'roadD'));
   const a0 = ctx.globalAlpha;
-  if (dirt > 0) { ctx.globalAlpha = a0 * dirt; for (const sg of [-0.42, 0.42]) poly(ctx, x1 + w1 * (sg - 0.07), y1, x1 + w1 * (sg + 0.07), y1, x2 + w2 * (sg + 0.07), y2, x2 + w2 * (sg - 0.07), y2, alt ? '#8F6238' : '#875C33'); }
+  if (dirt > 0) { ctx.globalAlpha = a0 * dirt; for (const sg of [-0.42, 0.42]) poly(ctx, x1 + w1 * (sg - 0.07), y1, x1 + w1 * (sg + 0.07), y1, x2 + w2 * (sg + 0.07), y2, x2 + w2 * (sg - 0.07), y2, sand ? (alt ? '#B3A57E' : '#AA9C76') : (alt ? '#8F6238' : '#875C33')); }
   if (dirt < 1) { const lane = mixHex(pal.a.lane, pal.b.lane, pal.t); ctx.globalAlpha = a0 * (1 - dirt);
     poly(ctx, x1 - w1 - l1 * 0.9, y1, x1 - w1 + l1 * 0.9, y1, x2 - w2 + l2 * 0.9, y2, x2 - w2 - l2 * 0.9, y2, lane);
     poly(ctx, x1 + w1 - l1 * 0.9, y1, x1 + w1 + l1 * 0.9, y1, x2 + w2 + l2 * 0.9, y2, x2 + w2 - l2 * 0.9, y2, lane);
@@ -2951,7 +2994,7 @@ function drawHUD() {
   ctx.beginPath(); ctx.arc(cx, cy, 60, Math.PI, Math.PI + Math.PI * clamp(mph / 95, 0, 1)); ctx.strokeStyle = boosting > 0 ? '#FFC24A' : mph > 70 ? '#FF8A6A' : '#9CFF9C'; ctx.lineWidth = 10; ctx.stroke();
   textO(ctx, String(mph), cx, 72, 30, C.cream, null, 'center', 0); textO(ctx, 'MPH', cx, 94, 11, C.gold, null, 'center', 0, 600);
   // stage name chip
-  panel(W - 14 - 170, 114, 170, 28, 10); textO(ctx, plane ? 'SKY HIGH · BONUS' : boat ? 'LAKE LEWISVILLE · BONUS' : STAGES[stage].name, W - 14 - 85, 128, 11, plane || boat ? '#9EE8FF' : C.cream, null, 'center', 0, 600);
+  panel(W - 14 - 170, 114, 170, 28, 10); textO(ctx, plane ? 'SKY HIGH · BONUS' : boat ? 'LAKE LEWISVILLE · BONUS' : ride === 'atv' ? 'ATV · SOUTH BEACH' : STAGES[stage].name, W - 14 - 85, 128, 11, plane || boat || ride === 'atv' ? '#9EE8FF' : C.cream, null, 'center', 0, 600);
   { const ps = findSegment(position + playerZ); if (ps.forkApproach !== undefined && state === 'playing') { const f = forks[ps.forkApproach]; if (!f.chosen) { panel(W / 2 - 230, 150, 460, 46, 14); textO(ctx, '◀ ' + f.leftName + '      ·      ' + f.rightName + ' ▶', W / 2, 173, 18, '#FFE680', null, 'center', 0); textO(ctx, 'FORK AHEAD · steer to pick', W / 2, 206, 12, C.cream, C.out, 'center', 3, 600); } } }
   if (stageBanner > 0 && state === 'playing') { const a = clamp(Math.min(stageBanner, 170 - stageBanner) / 25, 0, 1); ctx.globalAlpha = a; textO(ctx, bannerOverride ? bannerOverride[0] : 'STAGE ' + (stage + 1), W / 2, 170, 26, C.gold, C.out, 'center', 6); textO(ctx, bannerOverride ? bannerOverride[1] : STAGES[stage].name, W / 2, 206, 36, bannerOverride ? '#9EE8FF' : C.cream, C.out, 'center', 7); ctx.globalAlpha = 1; }
   // MARINA EXIT heads-up: a bouncing arrow on the right while the exit is coming up (it's optional)
@@ -3317,7 +3360,7 @@ function start() {
 function stop() { running = false; cancelAnimationFrame(raf); Music.stop(); Audio_.engineSet(0, false); Audio_.sirenSet(0, 0); window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlur); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('gamepadconnected', onGpc); }
 const onVis = () => { if (document.hidden && state === 'playing') { state = 'paused'; setMenu(['Resume', 'Restart Trip', 'Quit to Arcade']); Audio_.engineSet(0, false); } };
 const onGpc = () => { Audio_.init(); Audio_.engineOn(); };
-window.BRT = { start, stop, onQuit: null, get state() { return state; }, teleport(segIndex) { position = segIndex * TUNE.segLen; playerX = 0; }, cheat(v) { speed = v; }, stageStarts() { return stageStarts.concat([segments.length]); }, stops() { return stops.map(q => q.n); }, swaps() { return swaps.map(q => q.n); }, ride() { return ride; }, events() { return events.map(q => ({ kind: q.kind, n: q.n })); }, forks() { return forks.map(f => ({ decision: f.decision, L0: f.L0, Lb: f.Lb, L1: f.L1, R0: f.R0, Rb: f.Rb, R1: f.R1, off: f.offroadSide, chosen: f.chosen })); }, routeId() { return route.id; }, tunnels() { return TUNNELS; }, hoopsState() { return hoops; }, arriveMiami() { arriveMiami(); }, setRoute(i) { route = ROUTES[i]; STAGES = route.stages; }, setX(x) { playerX = x; }, lake() { return Object.assign({ boat, skiers, air: !!air, airJumps, skisGot, fork: marinaFork && { decision: marinaFork.decision, chosen: marinaFork.chosen } }, LAKE); }, skipScene() { if (state === 'scene') scene.t = 99; if (state === 'tinpick') startTinGame(0); if (state === 'slush' && slush) { slush.phase = 'done'; slush.t = 99; } if (state === 'hoops' && hoops) { hoops.phase = 'done'; hoops.t = 99; hoops.left = 0; } }, lakeItems() { const out = []; if (LAKE.from === undefined) return out; for (let n = LAKE.from; n < LAKE.to; n++) for (const sp of segments[n].sprites) if (sp.ramp || sp.pickup === 'skis' || sp.obstacle) out.push({ n, key: sp.key, offset: sp.offset }); return out; }, setBoat(v) { boat = v; }, airport() { return Object.assign({ plane, flyAlt, rings, lift: flyLiftAt(findSegment(position + playerZ).index), fork: airportFork && { decision: airportFork.decision, chosen: airportFork.chosen } }, AIR); }, setPlane(v) { plane = v; }, weather() { return { rain: +rain.toFixed(2), rainTrip: Math.round(rainTrip), bow: +rainbowAmt().toFixed(2) }; }, setRainTrip(v) { rainTrip = v; }, police() { return { stops: POLICE, vol: +sirenVol.toFixed(3), gain: Audio_.sirenGain ? +Audio_.sirenGain.gain.value.toFixed(4) : null, freq: Audio_.siren ? Math.round(Audio_.siren.frequency.value) : null }; }, hoopAhead(sec) { if (!hoops) return 999; let ph = hoops.ph, left = hoops.left; for (let t = 0; t < sec; t += 1 / 60) { ph += (1 / 60) * hoopSpeed(left) * (left <= 10 ? 1.12 : 1); left = Math.max(0, left - 1 / 60); } return hoopXAt(ph); }, fast(n) { dbgFast = n; }, clock(v) { if (v !== undefined) timer = v; return timer; }, carKinds() { const c = {}; for (const q of cars) c[q.kind] = (c[q.kind] || 0) + 1; return c; }, cars(a, b) { const out = []; for (const c of cars) { const i = Math.floor(c.z / TUNE.segLen); if (i >= a && i <= b && !c.wreck) out.push({ i, x: +c.offset.toFixed(2), v: Math.round(c.speed) }); } return out; }, info() { return { state, stage, score, timer, seg: findSegment(position + playerZ).index, N: segments.length, x: +playerX.toFixed(2), speed: Math.round(speed), boat, plane, rain: +rain.toFixed(2), scene: scene && scene.kind, passes, balls, bridgeJumps, rings, airJumps }; }, tin() { return { state, pick: tin && tin.idx, game: tinGame, hoopsScore, slushScore, score, hoops: hoops && { aim: Math.round(hoops.aim), phase: hoops.phase, left: +hoops.left.toFixed(1), x: Math.round(hoops.x), total: hoops.total, streak: hoops.streak, made: hoops.made, shots: hoops.shots, who: hoops.who, balls: hoops.balls.length } }; }, radio() { return { idx: Radio.idx, title: Radio.st().title, wanted: Radio.wanted, chip: Music.on, duck: Radio.duckV, chipT: Radio.chipT, el: Radio.el ? { src: Radio.el.src.split('/').pop(), paused: Radio.el.paused, t: +Radio.el.currentTime.toFixed(2), vol: +Radio.el.volume.toFixed(2), muted: Radio.el.muted, dur: Radio.el.duration } : null }; }, radioEl() { return Radio.el; }, sound(v) { Audio_.on = v; }, rainOn() { return rainOn; }, work() { return { zones: WORK, bridgeJumps, air: !!air, airH: air ? Math.round(air.h) : 0, onRamp: !!onRamp, lift: Math.round(rampLift), rampLen: RAMP_LEN }; }, setAlt(v) { flyAlt = v; }, setSkiers(v) { skiers = v; }, setSpeed(v) { speed = v; }, dbg() { const sg = findSegment(position + playerZ); return { playerX: +playerX.toFixed(3), seg: sg.index, merge: sg.merge || null, mp: sg.mp1, mergeShift: mergeShift(sg, ((position + playerZ) % TUNE.segLen) / TUNE.segLen), speed: Math.round(speed), state, dizzy: +dizzy.toFixed(2), boat, skiers, airJumps }; }, wrecks() { return cars.filter(c => c.wreck).map(c => ({ seg: Math.floor(c.z / TUNE.segLen), offset: +c.offset.toFixed(2), t: +c.wreck.t.toFixed(2), speed: Math.round(c.speed) })); }, firstCar() { let b = null; for (const c of cars) if (!b || c.z < b.z) b = c; return { seg: Math.floor(b.z / TUNE.segLen), offset: b.offset, kind: b.kind }; } };
+window.BRT = { start, stop, onQuit: null, get state() { return state; }, teleport(segIndex) { position = segIndex * TUNE.segLen; playerX = 0; }, cheat(v) { speed = v; }, stageStarts() { return stageStarts.concat([segments.length]); }, stops() { return stops.map(q => q.n); }, swaps() { return swaps.map(q => q.n); }, ride() { return ride; }, events() { return events.map(q => ({ kind: q.kind, n: q.n })); }, forks() { return forks.map(f => ({ decision: f.decision, L0: f.L0, Lb: f.Lb, L1: f.L1, R0: f.R0, Rb: f.Rb, R1: f.R1, off: f.offroadSide, chosen: f.chosen })); }, routeId() { return route.id; }, atv() { return atvFork && { decision: atvFork.decision, Rb: atvFork.Rb, R1: atvFork.R1, chosen: atvFork.chosen }; }, tunnels() { return TUNNELS; }, hoopsState() { return hoops; }, arriveMiami() { arriveMiami(); }, setRoute(i) { route = ROUTES[i]; STAGES = route.stages; }, setX(x) { playerX = x; }, lake() { return Object.assign({ boat, skiers, air: !!air, airJumps, skisGot, fork: marinaFork && { decision: marinaFork.decision, chosen: marinaFork.chosen } }, LAKE); }, skipScene() { if (state === 'scene') scene.t = 99; if (state === 'tinpick') startTinGame(0); if (state === 'slush' && slush) { slush.phase = 'done'; slush.t = 99; } if (state === 'hoops' && hoops) { hoops.phase = 'done'; hoops.t = 99; hoops.left = 0; } }, lakeItems() { const out = []; if (LAKE.from === undefined) return out; for (let n = LAKE.from; n < LAKE.to; n++) for (const sp of segments[n].sprites) if (sp.ramp || sp.pickup === 'skis' || sp.obstacle) out.push({ n, key: sp.key, offset: sp.offset }); return out; }, setBoat(v) { boat = v; }, airport() { return Object.assign({ plane, flyAlt, rings, lift: flyLiftAt(findSegment(position + playerZ).index), fork: airportFork && { decision: airportFork.decision, chosen: airportFork.chosen } }, AIR); }, setPlane(v) { plane = v; }, weather() { return { rain: +rain.toFixed(2), rainTrip: Math.round(rainTrip), bow: +rainbowAmt().toFixed(2) }; }, setRainTrip(v) { rainTrip = v; }, police() { return { stops: POLICE, vol: +sirenVol.toFixed(3), gain: Audio_.sirenGain ? +Audio_.sirenGain.gain.value.toFixed(4) : null, freq: Audio_.siren ? Math.round(Audio_.siren.frequency.value) : null }; }, hoopAhead(sec) { if (!hoops) return 999; let ph = hoops.ph, left = hoops.left; for (let t = 0; t < sec; t += 1 / 60) { ph += (1 / 60) * hoopSpeed(left) * (left <= 10 ? 1.12 : 1); left = Math.max(0, left - 1 / 60); } return hoopXAt(ph); }, fast(n) { dbgFast = n; }, clock(v) { if (v !== undefined) timer = v; return timer; }, carKinds() { const c = {}; for (const q of cars) c[q.kind] = (c[q.kind] || 0) + 1; return c; }, cars(a, b) { const out = []; for (const c of cars) { const i = Math.floor(c.z / TUNE.segLen); if (i >= a && i <= b && !c.wreck) out.push({ i, x: +c.offset.toFixed(2), v: Math.round(c.speed) }); } return out; }, info() { return { state, stage, score, timer, seg: findSegment(position + playerZ).index, N: segments.length, x: +playerX.toFixed(2), speed: Math.round(speed), boat, plane, rain: +rain.toFixed(2), scene: scene && scene.kind, passes, balls, bridgeJumps, rings, airJumps }; }, tin() { return { state, pick: tin && tin.idx, game: tinGame, hoopsScore, slushScore, score, hoops: hoops && { aim: Math.round(hoops.aim), phase: hoops.phase, left: +hoops.left.toFixed(1), x: Math.round(hoops.x), total: hoops.total, streak: hoops.streak, made: hoops.made, shots: hoops.shots, who: hoops.who, balls: hoops.balls.length } }; }, radio() { return { idx: Radio.idx, title: Radio.st().title, wanted: Radio.wanted, chip: Music.on, duck: Radio.duckV, chipT: Radio.chipT, el: Radio.el ? { src: Radio.el.src.split('/').pop(), paused: Radio.el.paused, t: +Radio.el.currentTime.toFixed(2), vol: +Radio.el.volume.toFixed(2), muted: Radio.el.muted, dur: Radio.el.duration } : null }; }, radioEl() { return Radio.el; }, sound(v) { Audio_.on = v; }, rainOn() { return rainOn; }, work() { return { zones: WORK, bridgeJumps, air: !!air, airH: air ? Math.round(air.h) : 0, onRamp: !!onRamp, lift: Math.round(rampLift), rampLen: RAMP_LEN }; }, setAlt(v) { flyAlt = v; }, setSkiers(v) { skiers = v; }, setSpeed(v) { speed = v; }, dbg() { const sg = findSegment(position + playerZ); return { playerX: +playerX.toFixed(3), seg: sg.index, merge: sg.merge || null, mp: sg.mp1, mergeShift: mergeShift(sg, ((position + playerZ) % TUNE.segLen) / TUNE.segLen), speed: Math.round(speed), state, dizzy: +dizzy.toFixed(2), boat, skiers, airJumps }; }, wrecks() { return cars.filter(c => c.wreck).map(c => ({ seg: Math.floor(c.z / TUNE.segLen), offset: +c.offset.toFixed(2), t: +c.wreck.t.toFixed(2), speed: Math.round(c.speed) })); }, firstCar() { let b = null; for (const c of cars) if (!b || c.z < b.z) b = c; return { seg: Math.floor(b.z / TUNE.segLen), offset: b.offset, kind: b.kind }; } };
 
 if (location.hash === '#sprites') {
   buildSprites(); ctx.fillStyle = '#9fd'; ctx.fillRect(0, 0, W, H);
