@@ -27,7 +27,7 @@
   /* ---- a sheet of paper ---- */
   .sheet { width: 216mm; min-height: 262mm; margin: 14px auto; padding: 8mm; background: #fff; color: var(--ink); border-radius: 4px; display: flex; flex-wrap: wrap; gap: 7mm 6mm; justify-content: center; align-content: center; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
   .card { width: var(--w); border: 1.2mm solid var(--ink); border-radius: 5mm; padding: 2.5mm; break-inside: avoid; background: #fff; }
-  .per1 { --w: 178mm; } .per2 { --w: 101mm; } .per4 { --w: 92mm; }
+  .per1 { --w: 172mm; } .per2 { --w: 95mm; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; } .per4 { --w: 92mm; }
   .hd { display: flex; align-items: center; gap: 2.5mm; padding: 0 1mm 2mm; }
   .hd img { width: calc(var(--w) * .11); height: calc(var(--w) * .11); border-radius: 50%; border: .6mm solid var(--ink); image-rendering: pixelated; background: #F4E9D8; }
   .hd .ttl { flex: 1; font-weight: 700; font-size: calc(var(--w) * .064); letter-spacing: .02em; line-height: 1; }
@@ -36,15 +36,14 @@
   .letters { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-weight: 700; font-size: calc(var(--w) * .085); line-height: 1.15; color: #D03A2C; }
   .grid { display: grid; border: .5mm solid var(--ink); border-radius: 2mm; overflow: hidden; }
   .cell { aspect-ratio: 1; border: .3mm solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  .cell img { width: 72%; height: 72%; object-fit: contain; margin-top: 2%; }
   .cell span { font-weight: 700; line-height: 1; padding: 0 1mm 4%; text-align: center; white-space: nowrap; }
-  .n3 .cell span { font-size: calc(var(--w) * .036); } .n4 .cell span { font-size: calc(var(--w) * .028); } .n5 .cell span { font-size: calc(var(--w) * .021); }
+  .n5 .cell span { font-size: calc(var(--w) * .021); }
   .cell.num b { font-size: calc(var(--w) * .095); font-weight: 700; }
   .cell.free img { width: 64%; height: 64%; border-radius: 50%; image-rendering: pixelated; } .cell.free span { color: #D03A2C; }
   .ft { display: flex; justify-content: space-between; font-size: calc(var(--w) * .024); padding: 1.6mm 1mm 0; color: #6a5a4c; font-weight: 600; }
   /* ---- call cards to cut out ---- */
   .calls { width: 100%; } .calls h2 { margin: 0 0 3mm; font-size: 7mm; text-align: center; } .calls h2 small { display: block; font-size: 3.6mm; font-weight: 600; color: #6a5a4c; }
-  .calls .grid { border: 0; border-radius: 0; } .calls .cell { border: .3mm dashed #777; } .calls .cell span { font-size: 2.9mm; } .calls .cell.num b { font-size: 6.4mm; } .calls .cell.num small { font-size: 3.4mm; font-weight: 700; color: #D03A2C; }
+  .calls .grid { border: 0; border-radius: 0; } .calls .cell { border: .3mm dashed #777; } .calls .cell.num b { font-size: 6.4mm; } .calls .cell.num small { font-size: 3.4mm; font-weight: 700; color: #D03A2C; }
   @page { margin: 8mm; }
   @media print {
     body { background: #fff; } .bar { display: none; } #out { padding: 0; }
@@ -59,17 +58,10 @@
   <h1>BERNARD'S <b>BINGO</b> cards</h1>
   <p>Print a card for every player. Each card has a number, so the game on the TV can check it.</p>
   <div class="row">
-    <label>Game
-      <select id="mode">
-        <option value="p3">Pictures 3 × 3 (little kids)</option>
-        <option value="p4" selected>Pictures 4 × 4</option>
-        <option value="p5">Pictures 5 × 5</option>
-        <option value="n5">Numbers 1 to 75 (classic)</option>
-      </select></label>
-    <label>How many cards <input id="count" type="number" min="1" max="60" value="4"></label>
+    <label>How many cards <input id="count" type="number" min="1" max="60" value="6"></label>
     <label>First card number <input id="first" type="number" min="1" max="9999" value="1"></label>
     <label>Cards on a page
-      <select id="per"><option value="1">1 (biggest)</option><option value="2">2</option><option value="4">4 (smallest)</option></select></label>
+      <select id="per"><option value="1">1 (biggest)</option><option value="2" selected>2</option><option value="4">4 (smallest)</option></select></label>
     <label class="chk"><input id="calls" type="checkbox"> also print call cards to cut out</label>
   </div>
   <div class="row" style="margin-top:14px">
@@ -77,8 +69,8 @@
     <a class="btn" href="/">Back to the arcade</a>
   </div>
   <div class="steps">
-    <b>1.</b> Pick the game and how many cards, then press Print. &nbsp; <b>2.</b> In the arcade open <b>Bernard's Bingo</b> and choose the <b>same game</b>. &nbsp;
-    <b>3.</b> Bernard calls; cover each picture he calls with a coin, a bean or a crayon mark. &nbsp; <b>4.</b> Shout BINGO and check the card by its number.
+    <b>1.</b> Choose how many cards and press Print. &nbsp; <b>2.</b> In the arcade open <b>Bernard's Bingo</b> and start the game. &nbsp;
+    <b>3.</b> The voice calls each number; cover it with a coin, a bean or a crayon mark if it is on your card. &nbsp; <b>4.</b> Shout BINGO and check the card by its number.
     <br>No TV handy? Tick "call cards", cut them out, and pull them from a hat.
   </div>
 </div>
@@ -89,43 +81,36 @@
 (() => {
 'use strict';
 const B = window.BINGO, $ = id => document.getElementById(id), out = $('out');
-const URLS = {}; let headURL = '';
+let headURL = '';
 const blobURL = c => new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : c.toDataURL()), 'image/png'));
-// every picture once, as a file the page can reuse on every card
+// Bernard's face, cut from his sprite sheet, for the card header and the free square
 async function prepare() {
-  for (const it of B.ITEMS) URLS[it.k] = await blobURL(B.icon(it.k, 300));
   headURL = await new Promise(res => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 212; const g = c.getContext('2d'); g.fillStyle = '#F4E9D8'; g.fillRect(0, 0, 212, 212); g.imageSmoothingEnabled = false; g.drawImage(img, 36, 0, 212, 212, 0, 0, 212, 212); blobURL(c).then(res); }; img.onerror = () => res(''); img.src = '/art/spr-ka-bernard.png?v=2'; });
 }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-function cellFor(mode, v) {
+function cellFor(v) {
   if (v === 'FREE') return el('div', 'cell free', (headURL ? '<img alt="Bernard" src="' + headURL + '">' : '') + '<span>FREE</span>');
-  if (B.MODES[mode].numbers) return el('div', 'cell num', '<b>' + v + '</b>');
-  return el('div', 'cell', '<img alt="" src="' + URLS[v] + '"><span>' + B.BY[v].name + '</span>');
+  return el('div', 'cell num', '<b>' + v + '</b>');
 }
-function cardEl(mode, id) {
-  const M = B.MODES[mode], c = B.card(mode, id), card = el('div', 'card n' + c.size);
+function cardEl(id) {
+  const c = B.card(id), card = el('div', 'card n5');
   card.appendChild(el('div', 'hd', (headURL ? '<img alt="" src="' + headURL + '">' : '') + '<div class="ttl">BERNARD\'S <b>BINGO</b></div><div class="num">Card ' + id + '</div>'));
-  if (M.numbers) card.appendChild(el('div', 'letters', B.LETTERS.split('').map(l => '<span>' + l + '</span>').join('')));
-  const grid = el('div', 'grid'); grid.style.gridTemplateColumns = 'repeat(' + c.size + ', 1fr)'; for (const v of c.cells) grid.appendChild(cellFor(mode, v)); card.appendChild(grid);
-  card.appendChild(el('div', 'ft', '<span>' + M.title + '</span><span>' + (M.free ? 'the middle square is free' : 'cover a whole line to win') + '</span>'));
+  card.appendChild(el('div', 'letters', B.LETTERS.split('').map(l => '<span>' + l + '</span>').join('')));
+  const grid = el('div', 'grid'); grid.style.gridTemplateColumns = 'repeat(5, 1fr)'; for (const v of c.cells) grid.appendChild(cellFor(v)); card.appendChild(grid);
+  card.appendChild(el('div', 'ft', '<span>cover a whole line to win</span><span>the middle square is free</span>'));
   return card;
 }
 function build() {
-  const mode = $('mode').value, n = Math.max(1, Math.min(60, +$('count').value || 1)), first = Math.max(1, +$('first').value || 1), per = +$('per').value;
+  const n = Math.max(1, Math.min(60, +$('count').value || 1)), first = Math.max(1, +$('first').value || 1), per = +$('per').value;
   out.innerHTML = ''; let sheet = null;
-  for (let i = 0; i < n; i++) { if (i % per === 0) { sheet = el('div', 'sheet per' + per); out.appendChild(sheet); } sheet.appendChild(cardEl(mode, first + i)); }
-  if ($('calls').checked) { const M = B.MODES[mode], pool = B.pool(mode), s = el('div', 'sheet flow'), box = el('div', 'calls', '<h2>Call cards: ' + M.title + '<small>cut these out, mix them up in a hat, and pull one at a time</small></h2>'), grid = el('div', 'grid');
-    grid.style.gridTemplateColumns = 'repeat(' + (M.numbers ? 10 : 6) + ', 1fr)';
-    for (const v of pool) grid.appendChild(M.numbers ? el('div', 'cell num', '<small>' + B.LETTERS[Math.floor((v - 1) / 15)] + '</small><b>' + v + '</b>') : cellFor(mode, v));
+  for (let i = 0; i < n; i++) { if (i % per === 0) { sheet = el('div', 'sheet per' + per); out.appendChild(sheet); } sheet.appendChild(cardEl(first + i)); }
+  if ($('calls').checked) { const s = el('div', 'sheet flow'), box = el('div', 'calls', '<h2>Call cards<small>cut these out, mix them up in a hat, and pull one at a time</small></h2>'), grid = el('div', 'grid');
+    grid.style.gridTemplateColumns = 'repeat(10, 1fr)';
+    for (const v of B.pool()) grid.appendChild(el('div', 'cell num', '<small>' + B.LETTERS[B.col(v)] + '</small><b>' + v + '</b>'));
     box.appendChild(grid); s.appendChild(box); out.appendChild(s); }
 }
-const BEST = { p3: '4', p4: '2', p5: '1', n5: '1' };
-$('mode').addEventListener('change', () => { $('per').value = BEST[$('mode').value]; build(); });
 for (const id of ['count', 'first', 'per', 'calls']) $(id).addEventListener('input', build);
 $('go').addEventListener('click', () => window.print());
-// the game can send people here with the game already chosen: bingo-print.html?game=p3
-const q = new URLSearchParams(location.search).get('game'); if (q && B.MODES[q]) $('mode').value = q;
-$('per').value = BEST[$('mode').value];
 prepare().then(build);
 window.BINGO_PRINT = { build, ready: () => !!out.firstChild };
 })();
