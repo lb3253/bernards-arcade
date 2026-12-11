@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b2131">
+<title>Bernard's Mystery: secret cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; background: #1b2131; color: #f4ead8; font-family: Fredoka, "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  .screen { display: none; min-height: 100%; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
+  .screen.on { display: flex; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.05; } h1 b { color: #ffd23f; display: block; font-size: 44px; }
+  p { margin: 0; font-size: 19px; line-height: 1.4; color: #b4c2e2; max-width: 440px; }
+  .big { font-size: 30px; font-weight: 700; color: #fff; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 18px; cursor: pointer; color: #16210a; background: #c6ff3d; font-size: 26px; padding: 18px 26px; width: 100%; max-width: 440px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  button.plain { background: #2a3350; color: #fff; font-size: 19px; padding: 12px 18px; }
+  /* the settings rows: minus, value, plus */
+  .set { width: 100%; max-width: 440px; background: #0f1422; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .set span { font-size: 16px; color: #b4c2e2; text-align: left; } .set strong { display: block; font-size: 28px; color: #fff; }
+  .set div { display: flex; gap: 10px; }
+  .set button { width: 58px; height: 58px; padding: 0; font-size: 34px; border-radius: 16px; background: #2a3350; color: #fff; }
+  /* the cover between players, so nobody sees the next card by accident */
+  #cover { background: #2B1A10; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px), repeating-linear-gradient(-45deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px); }
+  #cover .q { font-size: 110px; font-weight: 700; color: #ffd23f; line-height: 1; }
+  /* the card itself */
+  .card { width: 100%; max-width: 440px; background: #fff; color: #2B1A10; border-radius: 26px; padding: 26px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .role { font-weight: 700; font-size: 38px; letter-spacing: .04em; line-height: 1; padding: 10px 24px; border: 4px solid #2B1A10; border-radius: 18px; color: #fff; }
+  .role.inn { background: #2E9B45; } .role.imp { background: #D03A2C; }
+  .sub { font-size: 19px; font-weight: 600; color: #6a5a4c; }
+  .word { font-weight: 700; font-size: 58px; line-height: 1.02; overflow-wrap: anywhere; }
+  .word.long { font-size: 42px; }
+  .tip { font-size: 17px; font-weight: 600; color: #6a5a4c; line-height: 1.35; }
+  .who { font-size: 20px; font-weight: 700; color: #ffd23f; }
+</style>
+</head>
+<body>
+
+<!-- 1. set up -->
+<div class="screen on" id="setup">
+  <h1>Bernard's <b>MYSTERY</b></h1>
+  <p>Secret cards on this phone. Pass it around: each player looks at their own card, then taps NEXT.</p>
+  <div class="set"><span>Players<strong id="vPlayers">6</strong></span><div><button data-d="p-1" aria-label="fewer players">&minus;</button><button data-d="p1" aria-label="more players">+</button></div></div>
+  <div class="set"><span>Case number (same as the TV)<strong id="vCase">Case 1</strong></span><div><button data-d="c-1" aria-label="case down">&minus;</button><button data-d="c1" aria-label="case up">+</button></div></div>
+  <button id="bStart">DEAL THE CARDS</button>
+</div>
+
+<!-- 2. the cover: hand the phone to the next player -->
+<div class="screen" id="cover">
+  <div class="who" id="coverCase">Case 1</div>
+  <div class="q">?</div>
+  <div class="big" id="coverWho">Player 1</div>
+  <p id="coverTip">Hold the phone so only you can see it.</p>
+  <button id="bShow">SHOW MY CARD</button>
+</div>
+
+<!-- 3. the card -->
+<div class="screen" id="card">
+  <div class="who" id="cardWho">Player 1 of 6</div>
+  <div class="card">
+    <div class="role" id="cRole">INNOCENT</div>
+    <div class="sub" id="cSub">The secret item is:</div>
+    <div class="word" id="cWord">CORN</div>
+    <div class="tip" id="cTip"></div>
+  </div>
+  <button id="bNext">NEXT</button>
+</div>
+
+<!-- 4. everybody has seen a card -->
+<div class="screen" id="done">
+  <div class="q" style="font-size:80px">&#128269;</div>
+  <div class="big">Everyone has a card!</div>
+  <p>Now play <b id="doneCase" style="color:#ffd23f">Case 1</b> on the TV: give your clues, then vote for the imposter.</p>
+  <button id="bNextCase">NEXT CASE</button>
+  <button class="plain" id="bAgain">Deal this case again</button>
+  <button class="plain" id="bSetup">Change players</button>
+</div>
+
+<script src="mystery-data.js"></script>
+<script>
+(function () {
+  const M = window.MYSTERY, $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const num = (v, lo, hi, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  let players = num(q.get('players') || store('mystery_players'), 3, 10, 6);
+  let caseNo = num(q.get('case') || store('mystery_case'), 1, M.MAX_CASE, 1);
+  let turn = 0, imposter = 0;
+
+  function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+  function paintSetup() { $('vPlayers').textContent = players; $('vCase').textContent = 'Case ' + caseNo; store('mystery_players', players); store('mystery_case', caseNo); }
+
+  // The imposter is picked fresh on every deal, so dealing a case again moves it.
+  function deal() { imposter = Math.floor(Math.random() * players); turn = 0; cover(); }
+  function cover() {
+    $('coverCase').textContent = 'Case ' + caseNo;
+    $('coverWho').textContent = 'Player ' + (turn + 1);
+    $('coverTip').textContent = turn ? 'Pass the phone to Player ' + (turn + 1) + '. Hold it so only you can see it.' : 'Player 1 goes first. Hold the phone so only you can see it.';
+    show('cover');
+  }
+  function card() {
+    const c = M.caseOf(caseNo), imp = turn === imposter, w = imp ? c.hint.toUpperCase() : c.item;
+    $('cardWho').textContent = 'Player ' + (turn + 1) + ' of ' + players;
+    $('cRole').textContent = imp ? 'IMPOSTER' : 'INNOCENT'; $('cRole').className = 'role ' + (imp ? 'imp' : 'inn');
+    $('cSub').textContent = imp ? 'You do not know the item. Your hint:' : 'The secret item is:';
+    $('cWord').textContent = w; $('cWord').className = 'word' + (w.length > 9 ? ' long' : '');
+    $('cTip').textContent = imp ? 'Listen to the others and blend in. If you get caught, you get one guess at the item.' : 'Never say it out loud. Give a clue that shows you know it, without giving it away.';
+    $('bNext').textContent = turn + 1 < players ? 'NEXT' : 'DONE';
+    show('card');
+  }
+  function next() {
+    // wipe the card before anything else, so it can never be seen by the next player
+    $('cWord').textContent = ''; $('cRole').textContent = ''; $('cTip').textContent = '';
+    turn++;
+    if (turn < players) cover(); else { $('doneCase').textContent = 'Case ' + caseNo; show('done'); }
+  }
+
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    const d = b.dataset.d, n = parseInt(d.slice(1), 10);
+    if (d[0] === 'p') players = Math.max(3, Math.min(10, players + n));
+    else caseNo = ((caseNo - 1 + n + M.MAX_CASE) % M.MAX_CASE) + 1;
+    paintSetup();
+  });
+  $('bStart').onclick = deal; $('bShow').onclick = card; $('bNext').onclick = next; $('bAgain').onclick = deal;
+  $('bNextCase').onclick = () => { caseNo = caseNo % M.MAX_CASE + 1; paintSetup(); deal(); };
+  $('bSetup').onclick = () => show('setup');
+  paintSetup();
+})();
+</script>
+</body>
+</html>
