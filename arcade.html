@@ -47,6 +47,12 @@
   #bg-root:not(.on){display:none !important}
   #bg-root.on{z-index:30}
   #bg-stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px #1b2131, 0 24px 60px rgba(0,0,0,.6); background:#000; }
+  /* Bernard's Mystery: same stage again */
+  #my-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b0f1c; }
+  #my-root:not(.on){display:none !important}
+  #my-root.on{z-index:30}
+  #my-stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px #1b2131, 0 24px 60px rgba(0,0,0,.6); background:#000; }
+  #my-canvas { display: block; width: 100% !important; height: 100% !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; touch-action: none; cursor: pointer; }
   #bg-canvas { display: block; width: 100% !important; height: 100% !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; touch-action: none; cursor: pointer; }
   /* Bernard in the Park: same stage again */
   #bp-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b0f1c; }
@@ -94,8 +100,18 @@
             </figure>
             <div class="carousel" id="carousel">
               <div class="car-track" id="carTrack">
+                <button class="pick cab" id="pickMystery" type="button">
+                  <span class="badge">NEW &middot; PRINT</span><span class="best" id="bestMystery"></span>
+                  <span class="ribbon" aria-hidden="true">NEW HIGH SCORE!</span>
+                  <span class="thumb"></span>
+                  <span class="cab-bezel"></span>
+                  <span class="cap">
+                    <span class="nm">Bernard's Mystery</span>
+                    <span class="sub">Print the secret cards. Everyone knows the item except the imposter. Give clues, then vote!</span>
+                  </span>
+                </button>
                 <button class="pick cab" id="pickBingo" type="button">
-                  <span class="badge">NEW &middot; PRINT</span><span class="best" id="bestBingo"></span>
+                  <span class="badge">PRINT</span><span class="best" id="bestBingo"></span>
                   <span class="ribbon" aria-hidden="true">NEW HIGH SCORE!</span>
                   <span class="thumb"></span>
                   <span class="cab-bezel"></span>
@@ -418,6 +434,12 @@
   </footer>
 </div>
 
+<div id="my-root">
+  <div id="my-stage">
+    <canvas id="my-canvas" width="960" height="540" aria-label="Bernard's Mystery host"></canvas>
+  </div>
+</div>
+
 <div id="bg-root">
   <div id="bg-stage">
     <canvas id="bg-canvas" width="960" height="540" aria-label="Bernard's Bingo caller"></canvas>
@@ -459,6 +481,8 @@
 <script src="park.js"></script>
 <script src="bingo-data.js"></script>
 <script src="bingo.js"></script>
+<script src="mystery-data.js"></script>
+<script src="mystery.js"></script>
 <script>
 /* =====================================================================
    BERNARD'S ROAD TRIP — an OutRun-style pseudo-3D driving game
