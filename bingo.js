@@ -100,13 +100,13 @@ const sfx = {
 };
 // the voice: one recorded clip for each number (voice/bingo/1.mp3 to 75.mp3) and a few phrases.
 // If a clip will not play, the browser's own speech is tried instead.
-const VOX = {}, PHRASE = { start: 'Eyes down! Here we go.', bingo: 'Bingo! We have a winner!', notyet: 'Not yet. Keep playing!', done: 'That was the last number.' };
+const VOX = {}, PHRASE = { start: 'Eyes down! Here we go. Woof!', bingo: 'Bingo! We have a winner! Woof! Woof!', notyet: 'Not yet. Keep playing! Woof!', done: 'That was the last number. Woof!' };
 let voiceOn = true, voxNow = null, voxPlays = [];
-function clip(k) { if (!VOX[k]) { const a = new Audio('voice/bingo/' + k + '.mp3'); a.preload = 'auto'; VOX[k] = a; } return VOX[k]; }
+function clip(k) { if (!VOX[k]) { const a = new Audio('voice/bingo/' + k + '.mp3?v=2'); a.preload = 'auto'; VOX[k] = a; } return VOX[k]; }
 function hush() { try { if (voxNow) voxNow.pause(); } catch (e) { } try { window.speechSynthesis.cancel(); } catch (e) { } }
-function robot(s) { try { const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance(s); u.rate = .9; y.speak(u); } catch (e) { } }
+function robot(s) { try { const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance(s); u.rate = .9; u.pitch = .6; const m = y.getVoices().find(v => /^en/i.test(v.lang) && /\b(male|david|daniel|alex|fred|guy|james|mark|george)\b/i.test(v.name) && !/female/i.test(v.name)); if (m) u.voice = m; y.speak(u); } catch (e) { } }
 function voice(k) { // k: a number 1 to 75, or the name of a phrase
-  if (!soundOn || !voiceOn) return; hush(); const words = PHRASE[k] || B.LETTERS[B.col(k)] + ', number ' + k;
+  if (!soundOn || !voiceOn) return; hush(); const words = PHRASE[k] || B.LETTERS[B.col(k)] + ', number ' + k + '. Woof!';
   voxPlays.push(k); try { const a = clip(k); voxNow = a; a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => robot(words)); } catch (e) { robot(words); }
 }
 function loadVoice() { for (let n = 1; n <= 75; n++) clip(n); for (const k in PHRASE) clip(k); }

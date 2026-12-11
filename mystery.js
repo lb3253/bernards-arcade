@@ -1,13 +1,13 @@
 /* =====================================================================
    BERNARD'S MYSTERY: the host
    ---------------------------------------------------------------------
-   A party game for about six players with printed cards
-   (mystery-print.html). Every case has one secret item. The innocents'
+   A party game for about six players. The secret cards are shown on
+   a phone that is passed around (cards.html). Every case has one secret item. The innocents'
    cards show the item. One card says IMPOSTER and shows only a hint.
    Everyone gives clues about the item, then the table votes on who the
    imposter is. The TV is the host: Bernard runs the clock, calls the
    vote, and only shows the item at the very end. The cases themselves
-   are made in mystery-data.js, shared with the print page.
+   are made in mystery-data.js, shared with the phone page.
 
    Pad: B go on / yes · A the other answer · d-pad moves through menus
    Keys: Space go on · X or C the other answer · arrows · P pause · M sound
@@ -167,7 +167,7 @@ function finish(who) {
 }
 function nextCase() { caseNo = caseNo >= M.MAX_CASE ? 1 : caseNo + 1; startCase(); }
 function toTitle() { confetti = []; menuIdx = 3; go('title'); }
-function openPrint() { const u = 'mystery-print.html?players=' + players + '&first=' + caseNo; try { const w = window.open(u, '_blank'); if (!w) location.href = u; } catch (e) { location.href = u; } }
+function openPrint() { const u = 'cards.html?players=' + players + '&case=' + caseNo; try { const w = window.open(u, '_blank'); if (!w) location.href = u; } catch (e) { location.href = u; } }
 function turnRow(i, d) { sfx.menu(); if (i === 0) players = clamp(players + d, 3, 10); else if (i === 1) talkIdx = (talkIdx + d + TALKS.length) % TALKS.length; else caseNo = clamp(caseNo + d, 1, M.MAX_CASE); }
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const talkName = () => TALKS[talkIdx] ? TALKS[talkIdx] / 60 + ' minutes' : 'no clock';
@@ -220,7 +220,7 @@ function drawDeal() {
   backdrop(.2); caseTag();
   text(ctx, 'CASE ' + caseNo, W / 2, 128, 76, '#FFD23F', INK, 'center', 12);
   panel(150, 186, 660, 230);
-  steps(['1.  Find the cards that say  Case ' + caseNo + '.  There are ' + players + '.', '2.  Mix them up face down. Everybody takes one.', '3.  Peek at your own card. Keep it secret!', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'], 216, 19);
+  steps(['1.  On a phone open  ' + location.host + '/cards', '2.  Choose  Case ' + caseNo + '  and  ' + players + ' players,  then DEAL.', '3.  Pass the phone around. Look at your card, tap NEXT.', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'], 216, 19);
   button(W / 2 - 220, 436, 440, 52, 'B  ·  EVERYBODY HAS LOOKED', startClues, { on: true, size: 21 });
 }
 function drawClues() {
@@ -268,14 +268,14 @@ function drawTitle() {
   text(ctx, "BERNARD'S", W / 2, 66, 40, '#FFFFFF', INK, 'center', 9); text(ctx, 'MYSTERY', W / 2, 128, 88, '#FFD23F', INK, 'center', 14);
   detective(150, 112 + Math.sin(time * 2) * 4, 44); magnifier(800, 96 + Math.sin(time * 2 + 1) * 5, 34, Math.sin(time * 1.4) * .25);
   text(ctx, 'One of you is the IMPOSTER. Everyone else knows the secret item. Can you find them?', W / 2, 186, 16, '#FFE680', INK, 'center', 4);
-  const rows = [['Players', String(players)], ['Clue time', talkName()], ['Case number', 'Case ' + caseNo + '  (it is printed on the cards)']];
+  const rows = [['Players', String(players)], ['Clue time', talkName()], ['Case number', 'Case ' + caseNo + '  (pick the same on the phone)']];
   panel(170, 206, 620, 150);
   rows.forEach(([k, v], i) => { const y = 232 + i * 46, on = menuIdx === i; if (on) { rr(ctx, 178, y - 20, 604, 40, 10); fs(ctx, 'rgba(198,255,61,.16)', '#C6FF3D', 2.5); }
     text(ctx, k, 200, y, 15, '#B4C2E2', null, 'left'); text(ctx, v, 534, y, 18, on ? '#C6FF3D' : '#FFFFFF');
     button(320, y - 15, 30, 30, '◀', () => { menuIdx = i; turnRow(i, -1); }, { size: 14 }); button(742, y - 15, 30, 30, '▶', () => { menuIdx = i; turnRow(i, 1); }, { size: 14 }); });
   button(170, 372, 300, 52, 'START THE CASE', startCase, { on: menuIdx === 3, size: 22 });
-  button(490, 372, 300, 52, 'PRINT THE CARDS', openPrint, { on: menuIdx === 4, size: 22, fill: '#D03A2C', edge: INK });
-  text(ctx, 'Print the cards first: choose PRINT THE CARDS, or open  ' + location.host + '/mystery-print.html  on a phone or computer.', W / 2, 450, 13, '#FFFFFF', INK, 'center', 3);
+  button(490, 372, 300, 52, 'CARDS ON THIS SCREEN', openPrint, { on: menuIdx === 4, size: 22, fill: '#D03A2C', edge: INK });
+  text(ctx, 'The secret cards are on a phone: open  ' + location.host + '/cards  and pass the phone around.', W / 2, 450, 13, '#FFFFFF', INK, 'center', 3);
   text(ctx, 'Up and down choose  ·  left and right change  ·  B picks', W / 2, 476, 14, '#FFE680', INK, 'center', 3);
   text(ctx, 'SELECT: back to the arcade', 24, H - 16, 13, 'rgba(255,255,255,.85)', 'rgba(0,0,0,.5)', 'left', 3);
   if (score.innocents + score.imposter) text(ctx, 'Tonight:  Innocents ' + score.innocents + '  ·  Imposter ' + score.imposter, W - 24, H - 16, 13, '#FFFFFF', 'rgba(0,0,0,.5)', 'right', 3);
