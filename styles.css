@@ -920,7 +920,7 @@ body{
 .star figcaption{ font:400 8px/1 var(--ar-label) !important; letter-spacing:.18em !important; color:#9fb0d6 !important; margin-top:10px !important; text-shadow:none !important; }
 
 /* ---- cards: per-game accent */
-#pickMystery{--acc:#a66bff} #pickBingo{--acc:#ffd23f} #pickPark{--acc:#5fd35f} #pickKeep{--acc:#c6ff3d} #pickFlap{--acc:#3ab8ff} #pickHop{--acc:#8be24a} #pickAir{--acc:#ff4d6d}
+#pickBman{--acc:#5fd35f} #pickMystery{--acc:#a66bff} #pickBingo{--acc:#ffd23f} #pickPark{--acc:#5fd35f} #pickKeep{--acc:#c6ff3d} #pickFlap{--acc:#3ab8ff} #pickHop{--acc:#8be24a} #pickAir{--acc:#ff4d6d}
 #pickMemo{--acc:#a66bff} #pickCups{--acc:#ffa53a} #pickBrt{--acc:#ffd23f}
 .lobby > .carousel .pick.cab{
   border-radius:18px !important; background:#0b0f1c !important;
@@ -1005,7 +1005,8 @@ footer, .snesfoot{ color:#8f9bb8 !important; }
 @media (prefers-reduced-motion:reduce){ #home .scrim::before, #home .scrim::after, .star::before, .pick.cab.is-center .cab-bezel, .marquee .bulbs i{ animation:none !important } }
 
 #pickKeep .thumb{background-image:url("/art/card-keep.jpg?v=3") !important;background-size:cover !important;background-position:50% 60% !important}
+#pickBman .thumb{background-image:url("/art/card-bernardman.jpg?v=1") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickMystery .thumb{background-image:url("/art/card-mystery.jpg?v=1") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickBingo .thumb{background-image:url("/art/card-bingo.jpg?v=2") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickPark .thumb{background-image:url("/art/card-park.jpg?v=2") !important;background-size:cover !important;background-position:50% 60% !important}
-body[data-screen="keep"] .fs-btn, body[data-screen="park"] .fs-btn, body[data-screen="bingo"] .fs-btn, body[data-screen="mystery"] .fs-btn, body[data-screen="brt"] .fs-btn{ top:auto !important; bottom:10px; }
+body[data-screen="keep"] .fs-btn, body[data-screen="park"] .fs-btn, body[data-screen="bingo"] .fs-btn, body[data-screen="mystery"] .fs-btn, body[data-screen="bman"] .fs-btn, body[data-screen="brt"] .fs-btn{ top:auto !important; bottom:10px; }

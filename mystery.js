@@ -31,7 +31,12 @@ const out = canvas.getContext('2d');
 const page = document.createElement('canvas'); page.width = PW; page.height = PH;
 const ctx = page.getContext('2d');
 ctx.setTransform(SX, 0, 0, SY, 0, 0);
-function present() { out.imageSmoothingEnabled = false; out.drawImage(page, 0, 0, canvas.width, canvas.height); }
+// QR codes are stamped on afterwards at full size, in whole pixels, so they stay sharp and square enough to scan.
+// The page is shown stretched a little taller than it is drawn, so each square is drawn a little wider than tall.
+let stamps = [];
+const QMW = PXS === 3 ? 9 : 6, QMH = PXS === 3 ? 8 : 5;
+function present() { out.imageSmoothingEnabled = false; out.drawImage(page, 0, 0, canvas.width, canvas.height);
+  for (const q of stamps) { const w = q.c.width * QMW, h = q.c.height * QMH; out.drawImage(q.c, Math.round(q.cx * SX * PXS - w / 2), Math.round(q.top * SY * PXS), w, h); } stamps = []; }
 const snapX = x => Math.round(x * SX) / SX, snapY = y => Math.round(y * SY) / SY;
 function fitStage() {
   const stage = document.getElementById('my-stage'); if (!stage) return;
@@ -217,13 +222,28 @@ function update(dt) {
 /* ---------------- drawing ---------------- */
 function caseTag(dim) { detective(46, 60, 22); text(ctx, "BERNARD'S MYSTERY", 78, 48, 20, '#FFFFFF', INK, 'left', 5); text(ctx, 'Case ' + caseNo + '  ·  ' + players + ' players', 78, 72, 13, '#FFE680', INK, 'left', 3);
   text(ctx, 'Innocents ' + score.innocents + '   ·   Imposter ' + score.imposter, W - 24, 48, 15, '#FFFFFF', INK, 'right', 4); if (!dim) button(W - 140, 492, 120, 36, 'START · MENU', () => { back = state; state = 'pause'; pauseIdx = 0; }, { size: 12 }); }
+// A QR code that opens the phone cards page already set to this case and this many players.
+const qrMemo = { key: '', c: null };
+function cardsUrl() { const local = location.protocol === 'file:' || /^(localhost$|127\.|10\.|192\.168\.)/.test(location.hostname); return location.origin + (local ? '/cards.html' : '/cards') + '?case=' + caseNo + '&players=' + players; }
+function qrCanvas() {
+  const url = cardsUrl(); if (qrMemo.key === url) return qrMemo.c; qrMemo.key = url; qrMemo.c = null;
+  try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), px = 1, pad = 4, c = document.createElement('canvas'); c.width = c.height = (n + pad * 2) * px;
+    const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000000';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + pad) * px, (r + pad) * px, px, px); qrMemo.c = c; } catch (e) { }
+  return qrMemo.c;
+}
+function drawQR(cx, top) { const c = qrCanvas(); if (!c || state === 'pause') return !!c; stamps.push({ c, cx, top }); return true; }
 function steps(lines, y0, size) { lines.forEach((s, i) => text(ctx, s, W / 2, y0 + i * (size * 1.7), size, '#FFFFFF', INK, 'center', 4)); }
 function secretBox(y, label, value, col) { rr(ctx, W / 2 - 300, y, 600, 96, 18); fs(ctx, '#FFF8E8', INK, 4); text(ctx, label, W / 2, y + 22, 15, '#6A5A4C'); ctx.font = font(46); const tw = ctx.measureText(value).width; text(ctx, value, W / 2, y + 62, tw > 560 ? 46 * 560 / tw : 46, col || INK); }
 function drawDeal() {
   backdrop(.2); caseTag();
   text(ctx, 'CASE ' + caseNo, W / 2, 128, 76, '#FFD23F', INK, 'center', 12);
-  panel(150, 186, 660, 230);
-  steps(['1.  On a phone open  ' + location.host + '/cards', '2.  Choose  Case ' + caseNo + '  and  ' + players + ' players,  then DEAL.', '3.  Pass the phone around. Remember your player number!', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'], 216, 19);
+  panel(84, 186, 792, 236);
+  const qr = drawQR(778, 194);
+  ['1.  ' + (qr ? 'Point a phone camera at the square code.' : 'On a phone open  ' + location.host + '/cards'), '2.  Pass the phone around:  SHOW MY CARD,  then NEXT.', '3.  Remember your player number!', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.']
+    .forEach((t, i) => text(ctx, t, 108, 216 + i * 32, 19, '#FFFFFF', INK, 'left', 4));
+  text(ctx, (qr ? 'No camera?  Open  ' + location.host + '/cards  and choose' : 'Choose') + '  Case ' + caseNo + '  and  ' + players + ' players.', 108, 392, 14, '#FFE680', INK, 'left', 3);
+  if (qr) text(ctx, 'SCAN ME', 778, 398, 15, '#C6FF3D', INK, 'center', 4);
   button(W / 2 - 220, 436, 440, 52, 'B  ·  EVERYBODY HAS LOOKED', startClues, { on: true, size: 21 });
 }
 function drawClues() {
@@ -274,7 +294,7 @@ function drawResult() {
 function drawTitle() {
   backdrop(.25);
   text(ctx, "BERNARD'S", W / 2, 66, 40, '#FFFFFF', INK, 'center', 9); text(ctx, 'MYSTERY', W / 2, 128, 88, '#FFD23F', INK, 'center', 14);
-  detective(150, 112 + Math.sin(time * 2) * 4, 44); magnifier(800, 96 + Math.sin(time * 2 + 1) * 5, 34, Math.sin(time * 1.4) * .25);
+  detective(150, 112 + Math.sin(time * 2) * 4, 44); if (!drawQR(806, 12)) magnifier(800, 96 + Math.sin(time * 2 + 1) * 5, 34, Math.sin(time * 1.4) * .25);
   text(ctx, 'One of you is the IMPOSTER. Everyone else knows the secret item. Can you find them?', W / 2, 186, 16, '#FFE680', INK, 'center', 4);
   const rows = [['Players', String(players)], ['Clue time', talkName()], ['Case number', 'Case ' + caseNo + '  (pick the same on the phone)']];
   panel(170, 206, 620, 150);
@@ -283,7 +303,7 @@ function drawTitle() {
     button(320, y - 15, 30, 30, '◀', () => { menuIdx = i; turnRow(i, -1); }, { size: 14 }); button(742, y - 15, 30, 30, '▶', () => { menuIdx = i; turnRow(i, 1); }, { size: 14 }); });
   button(170, 372, 300, 52, 'START THE CASE', startCase, { on: menuIdx === 3, size: 22 });
   button(490, 372, 300, 52, 'CARDS ON THIS SCREEN', openPrint, { on: menuIdx === 4, size: 22, fill: '#D03A2C', edge: INK });
-  text(ctx, 'The secret cards are on a phone: open  ' + location.host + '/cards  and pass the phone around.', W / 2, 450, 13, '#FFFFFF', INK, 'center', 3);
+  text(ctx, 'Scan the square code with a phone camera to get the secret cards, or open  ' + location.host + '/cards', W / 2, 450, 13, '#FFFFFF', INK, 'center', 3);
   text(ctx, 'Up and down choose  ·  left and right change  ·  B picks', W / 2, 476, 14, '#FFE680', INK, 'center', 3);
   text(ctx, 'SELECT: back to the arcade', 24, H - 16, 13, 'rgba(255,255,255,.85)', 'rgba(0,0,0,.5)', 'left', 3);
   if (score.innocents + score.imposter) text(ctx, 'Tonight:  Innocents ' + score.innocents + '  ·  Imposter ' + score.imposter, W - 24, H - 16, 13, '#FFFFFF', 'rgba(0,0,0,.5)', 'right', 3);
