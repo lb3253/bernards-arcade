@@ -512,7 +512,7 @@ let pointer={down:false,x:0,y:0};
 const GP = { idx:null, id:"", prev:{}, focus:0, lastScreen:"", navHold:0, lastBtn:"" };
 
 const GP_ITEMS = {
-  home:     ["pickMystery","pickBingo","pickPark","pickKeep","pickFlap","pickHop","pickAir","pickMemo","pickCups","pickBrt"],
+  home:     ["pickBman","pickMystery","pickBingo","pickPark","pickKeep","pickFlap","pickHop","pickAir","pickMemo","pickCups","pickBrt"],
   memomenu: ["memoStartBtn","memoBack"],
   cupsmenu: ["cupsStartBtn","cupsBack"],
   catchmenu: ["catchStartBtn","catchBack"],
@@ -618,9 +618,9 @@ function uiBack(){ const sc=gpScreen(); if (sc==="pause") quitToArcade(); else i
 
 // ---------------------------------------------------------------- lobby carousel
 const CAR = {
-  items:["pickMystery","pickBingo","pickPark","pickKeep","pickFlap","pickHop","pickAir","pickMemo","pickCups","pickBrt"],
-  flashKey:{pickMystery:"mystery", pickBingo:"bingo", pickPark:"park", pickKeep:"keep", pickFlap:"flap", pickHop:"hop", pickAir:"air", pickBallies:"ballies", pickMemo:"memo", pickCups:"cups", pickCatch:"catch", pickBba:"bba", pickBrt:"brt"},
-  spill:{pickMystery:"rgba(166,107,255,.36)", pickBingo:"rgba(255,210,63,.36)", pickPark:"rgba(95,211,95,.34)", pickKeep:"rgba(198,255,61,.30)", pickFlap:"rgba(58,184,255,.34)", pickHop:"rgba(139,226,74,.30)", pickAir:"rgba(255,77,109,.32)", pickBallies:"rgba(255,207,58,.30)", pickMemo:"rgba(166,107,255,.36)", pickCups:"rgba(255,165,58,.34)", pickCatch:"rgba(255,140,60,.34)", pickBba:"rgba(90,190,255,.34)", pickBrt:"rgba(255,210,63,.32)"},
+  items:["pickBman","pickMystery","pickBingo","pickPark","pickKeep","pickFlap","pickHop","pickAir","pickMemo","pickCups","pickBrt"],
+  flashKey:{pickBman:"bman", pickMystery:"mystery", pickBingo:"bingo", pickPark:"park", pickKeep:"keep", pickFlap:"flap", pickHop:"hop", pickAir:"air", pickBallies:"ballies", pickMemo:"memo", pickCups:"cups", pickCatch:"catch", pickBba:"bba", pickBrt:"brt"},
+  spill:{pickBman:"rgba(95,211,95,.36)", pickMystery:"rgba(166,107,255,.36)", pickBingo:"rgba(255,210,63,.36)", pickPark:"rgba(95,211,95,.34)", pickKeep:"rgba(198,255,61,.30)", pickFlap:"rgba(58,184,255,.34)", pickHop:"rgba(139,226,74,.30)", pickAir:"rgba(255,77,109,.32)", pickBallies:"rgba(255,207,58,.30)", pickMemo:"rgba(166,107,255,.36)", pickCups:"rgba(255,165,58,.34)", pickCatch:"rgba(255,140,60,.34)", pickBba:"rgba(90,190,255,.34)", pickBrt:"rgba(255,210,63,.32)"},
   index:0, pos:0, vel:0, target:0, bounce:0,
   tiltX:0, tiltY:0, wantTiltX:0, wantTiltY:0,
   drag:null, lastIdx:-1, chaseT:0, ready:false
@@ -672,6 +672,7 @@ function carouselLaunch(){
   else if (id==="pickPark") pkOpen();
   else if (id==="pickBingo") bgOpen();
   else if (id==="pickMystery") myOpen();
+  else if (id==="pickBman") bmOpen();
 }
 function brtOpen(){
   if (!window.BRT || typeof window.BRT.start!=="function") return;
@@ -757,6 +758,20 @@ function myOpen(){ // Bernard's Mystery: the host for the printed imposter cards
   window.MY.start();
 }
 window.myOpen = myOpen;
+function bmOpen(){ // BernardMan: the hedge-maze chase, on its own canvas
+  if (!window.BM || typeof window.BM.start!=="function") return;
+  hideAll(); menuHumStop();
+  try{ if (typeof musicStop==="function") musicStop(true); }catch(e){}
+  setMark("bman"); MODE="bman";
+  const root=document.getElementById("bm-root"); if (root) root.classList.add("on");
+  window.BM.onQuit=function(){
+    const r=document.getElementById("bm-root"); if (r) r.classList.remove("on");
+    for (const n of ["face","confirm","back","startBtn","pausePlay","selPlay"]) GP.prev[n]=true;
+    goHome();
+  };
+  window.BM.start();
+}
+window.bmOpen = bmOpen;
 function carouselOnClick(id){
   const i=CAR.items.indexOf(id);
   if (i<0) return;
@@ -1222,7 +1237,7 @@ function pollGamepad(){
     gpEdge("face", face);
     return;
   }
-  if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery"){ gpEdge("selPlay", selB); gpEdge("pausePlay", startB); gpEdge("face", face); return; } // Keep-Away reads both pads itself
+  if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery" || MODE==="bman"){ gpEdge("selPlay", selB); gpEdge("pausePlay", startB); gpEdge("face", face); return; } // Keep-Away reads both pads itself
   if (MODE==="brt"){
     // Road Trip reads the pad itself. From its title, Select still steps back to the picker.
     const selEdge = gpEdge("selPlay", selB);
@@ -1282,7 +1297,7 @@ addEventListener("keydown",e=>{
   const code=keyName(e);
   lastKeyCode=code||e.code||e.key||""; gpChip();
   if (!code) return;
-  if ((MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery") && gpScreen()==="play") return; // Keep-Away handles its own keys
+  if ((MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery" || MODE==="bman") && gpScreen()==="play") return; // Keep-Away handles its own keys
   if (gpScreen()!=="play"){
     const c=code;
     const home=gpScreen()==="home";
@@ -1443,7 +1458,7 @@ function actionDown(){
   else if (MODE==="catch") catchJump();
   else if (MODE==="bba") return;
   else if (MODE==="brt") return;
-  else if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery") return;
+  else if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery" || MODE==="bman") return;
   else startCharge();
 }
 function actionUp(){
@@ -9225,7 +9240,7 @@ function frame(now){
       else if (MODE==="catch"){ if (C){ if(!PAUSED) updateCatch(d); drawCatch(); } }
       else if (MODE==="bba"){ /* Bernard's Big Adventure draws on its own canvas */ }
       else if (MODE==="brt"){ /* Bernard's Road Trip draws on its own canvas */ }
-      else if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery"){ /* Keep-Away and the Park draw on their own canvases */ }
+      else if (MODE==="keep" || MODE==="park" || MODE==="bingo" || MODE==="mystery" || MODE==="bman"){ /* Keep-Away and the Park draw on their own canvases */ }
       else { if (G){ if(!PAUSED) update(d); draw(); } }
     }
   }catch(err){
@@ -10127,6 +10142,7 @@ const MARKS={
   park:  ["Bernard in","THE PARK"],
   bingo: ["Bernard's","BINGO"],
   mystery: ["Bernard's","MYSTERY"],
+  bman: ["Bernard","MAN"],
   memo:  ["Bernard","SAYS"],
   cups:  ["Bernard Hides","THE BALL"],
   jeep:  ["Bernard Goes","OFF ROAD"]
@@ -10158,6 +10174,7 @@ function refreshBests(){
   set("bestPaddle",get("paddle_best")); set("bestAir",get("air_best")); set("bestHop",get("hop_best")); set("bestJeep",get("jeep_best"));
   set("bestMemo",get("memo_best"));
   set("bestMystery",get("mystery_best"));
+  set("bestBman",get("bman_best"));
   set("bestCups",get("cups_best"));
   set("bestCatch",get("catch_best"));
   set("bestBba",get("bba_best"));
@@ -10177,6 +10194,8 @@ function goHome(){
   const bgRoot=document.getElementById("bg-root"); if (bgRoot) bgRoot.classList.remove("on");
   if (MODE==="mystery" && window.MY && typeof window.MY.stop==="function"){ try{ window.MY.stop(); }catch(e){} }
   const myRoot=document.getElementById("my-root"); if (myRoot) myRoot.classList.remove("on");
+  if (MODE==="bman" && window.BM && typeof window.BM.stop==="function"){ try{ window.BM.stop(); }catch(e){} }
+  const bmRoot=document.getElementById("bm-root"); if (bmRoot) bmRoot.classList.remove("on");
   refreshBests();
   hideAll(); homeEl.classList.add("on"); setMark("home");
   MODE="ballies";

@@ -53,6 +53,12 @@
   #my-root.on{z-index:30}
   #my-stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px #1b2131, 0 24px 60px rgba(0,0,0,.6); background:#000; }
   #my-canvas { display: block; width: 100% !important; height: 100% !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; touch-action: none; cursor: pointer; }
+  /* BernardMan: same stage again */
+  #bm-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b0f1c; }
+  #bm-root:not(.on){display:none !important}
+  #bm-root.on{z-index:30}
+  #bm-stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px #1b2131, 0 24px 60px rgba(0,0,0,.6); background:#000; }
+  #bm-canvas { display: block; width: 100% !important; height: 100% !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; touch-action: none; cursor: pointer; }
   #bg-canvas { display: block; width: 100% !important; height: 100% !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; touch-action: none; cursor: pointer; }
   /* Bernard in the Park: same stage again */
   #bp-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0b0f1c; }
@@ -100,6 +106,16 @@
             </figure>
             <div class="carousel" id="carousel">
               <div class="car-track" id="carTrack">
+                <button class="pick cab" id="pickBman" type="button">
+                  <span class="badge">NEW</span><span class="best" id="bestBman"></span>
+                  <span class="ribbon" aria-hidden="true">NEW HIGH SCORE!</span>
+                  <span class="thumb"></span>
+                  <span class="cab-bezel"></span>
+                  <span class="cap">
+                    <span class="nm">BernardMan</span>
+                    <span class="sub">Run the hedge maze and gobble the ballies. Grab a bone, then chase the rabbits and squirrels!</span>
+                  </span>
+                </button>
                 <button class="pick cab" id="pickMystery" type="button">
                   <span class="badge">NEW</span><span class="best" id="bestMystery"></span>
                   <span class="ribbon" aria-hidden="true">NEW HIGH SCORE!</span>
@@ -481,9 +497,16 @@
 <script src="park.js"></script>
 <script src="bingo-data.js"></script>
 <script src="bingo.js"></script>
+<div id="bm-root">
+  <div id="bm-stage">
+    <canvas id="bm-canvas" width="960" height="540" aria-label="BernardMan maze game"></canvas>
+  </div>
+</div>
+
 <script src="mystery-data.js?v=2"></script>
 <script src="qr.js"></script>
 <script src="mystery.js?v=3"></script>
+<script src="bernardman.js"></script>
 <script>
 /* =====================================================================
    BERNARD'S ROAD TRIP — an OutRun-style pseudo-3D driving game
