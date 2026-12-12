@@ -132,6 +132,7 @@
   $('bNextCase').onclick = () => { caseNo = caseNo % M.MAX_CASE + 1; paintSetup(); deal(); };
   $('bSetup').onclick = () => show('setup');
   paintSetup();
+  if (q.get('case') && q.get('players')) deal();   // opened from the TV's QR code: already set up, so go straight to Player 1
 })();
 </script>
 </body>
