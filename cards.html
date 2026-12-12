@@ -74,9 +74,11 @@
 <div class="screen" id="done">
   <div class="q" style="font-size:80px">&#128269;</div>
   <div class="big">Everyone has a card!</div>
-  <p>Now play <b id="doneCase" style="color:#ffd23f">Case 1</b> on the TV: give your clues, then vote for the imposter.</p>
+  <p>Now play <b id="doneCase" style="color:#ffd23f">Case 1</b> on the TV: give your clues, then vote. The TV tells you who the imposter was at the end, so the TV must be set to the same number of players.</p>
+  <div class="big" id="reveal" style="color:#FF4D6D;min-height:36px"></div>
   <button id="bNextCase">NEXT CASE</button>
-  <button class="plain" id="bAgain">Deal this case again</button>
+  <button class="plain" id="bReveal">Reveal the imposter (after the vote!)</button>
+  <button class="plain" id="bAgain">Show the cards again</button>
   <button class="plain" id="bSetup">Change players</button>
 </div>
 
@@ -94,12 +96,13 @@
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
   function paintSetup() { $('vPlayers').textContent = players; $('vCase').textContent = 'Case ' + caseNo; store('mystery_players', players); store('mystery_case', caseNo); }
 
-  // The imposter is picked fresh on every deal, so dealing a case again moves it.
-  function deal() { imposter = Math.floor(Math.random() * players); turn = 0; cover(); }
+  // The imposter's place comes from the case number and the number of players,
+  // the same sum the TV does, so the TV can say which player it was at the end.
+  function deal() { imposter = M.imposterSlot(caseNo, players); $('reveal').textContent = ''; turn = 0; cover(); }
   function cover() {
     $('coverCase').textContent = 'Case ' + caseNo;
     $('coverWho').textContent = 'Player ' + (turn + 1);
-    $('coverTip').textContent = turn ? 'Pass the phone to Player ' + (turn + 1) + '. Hold it so only you can see it.' : 'Player 1 goes first. Hold the phone so only you can see it.';
+    $('coverTip').textContent = turn ? 'Pass the phone to Player ' + (turn + 1) + '. Remember your player number! Hold it so only you can see it.' : 'Player 1 goes first. Remember your player number! Hold the phone so only you can see it.';
     show('cover');
   }
   function card() {
@@ -125,7 +128,7 @@
     else caseNo = ((caseNo - 1 + n + M.MAX_CASE) % M.MAX_CASE) + 1;
     paintSetup();
   });
-  $('bStart').onclick = deal; $('bShow').onclick = card; $('bNext').onclick = next; $('bAgain').onclick = deal;
+  $('bStart').onclick = deal; $('bShow').onclick = card; $('bNext').onclick = next; $('bAgain').onclick = deal; $('bReveal').onclick = () => { $('reveal').textContent = 'The imposter was Player ' + (imposter + 1) + '!'; };
   $('bNextCase').onclick = () => { caseNo = caseNo % M.MAX_CASE + 1; paintSetup(); deal(); };
   $('bSetup').onclick = () => show('setup');
   paintSetup();

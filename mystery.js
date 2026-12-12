@@ -150,14 +150,16 @@ function button(x, y, w, h, label, fn, o) { // draws a button and makes it click
 // title -> deal -> clues -> vote -> caught? -> (guess) -> result
 const TALKS = [120, 180, 300, 0];   // seconds of clue time; 0 = no clock
 let state = 'title', time = 0, stateT = 0, menuIdx = 3, pauseIdx = 0, back = 'title';
-let players = 6, talkIdx = 1, caseNo = 1, clock = 0, lastTick = 99, caught = false, winner = null, shown = false;
+let players = 6, talkIdx = 1, caseNo = 1, clock = 0, lastTick = 99, caught = false, winner = null, shown = false, unmasked = 0;
 let score = { innocents: 0, imposter: 0 }, solved = 0, confetti = [], dogX = 0;
 try { players = clamp(+localStorage.getItem('mystery_players') || 6, 3, 10); talkIdx = clamp(+localStorage.getItem('mystery_talk') || 1, 0, 3); caseNo = clamp(+localStorage.getItem('mystery_case') || 1, 1, M.MAX_CASE); solved = +localStorage.getItem('mystery_best') || 0; } catch (e) { }
 function save() { try { localStorage.setItem('mystery_players', String(players)); localStorage.setItem('mystery_talk', String(talkIdx)); localStorage.setItem('mystery_case', String(caseNo)); localStorage.setItem('mystery_best', String(solved)); } catch (e) { } }
 function go(s) { state = s; stateT = 0; }
-function startCase() { save(); caught = false; winner = null; shown = false; confetti = []; go('deal'); sfx.bark(); }
+function impNo() { return M.imposterSlot(caseNo, players) + 1; }   // the phone gives the imposter card to this player
+function unmask() { if (unmasked) return; unmasked = stateT; sfx.drum(); }
+function startCase() { save(); caught = false; winner = null; shown = false; unmasked = 0; confetti = []; go('deal'); sfx.bark(); }
 function startClues() { clock = TALKS[talkIdx]; lastTick = 99; go('clues'); sfx.go(); }
-function startVote() { lastTick = 99; go('vote'); sfx.alarm(); }
+function startVote() { lastTick = 99; unmasked = 0; go('vote'); sfx.alarm(); }
 function answerCaught(yes) { caught = yes; if (yes) { go('guess'); sfx.go(); } else finish('imposter'); }
 function reveal() { if (shown) return; shown = true; stateT = 0; sfx.drum(); }
 function finish(who) {
@@ -199,7 +201,8 @@ function update(dt) {
   }
   else if (state === 'vote') {
     const n = 3 - Math.floor(stateT - 1.2); if (stateT > 1.2 && n < lastTick && n > 0) { lastTick = n; sfx.count(); } if (stateT > 4.2 && lastTick > 0) { lastTick = 0; sfx.point(); sfx.bark(); }
-    if (stateT > 5.4) { if (IN.hit.ok) answerCaught(true); else if (IN.hit.alt) answerCaught(false); }
+    if (!unmasked) { if (stateT > 5.4 && IN.hit.ok) unmask(); }
+    else if (stateT > unmasked + 1.6) { if (IN.hit.ok) answerCaught(true); else if (IN.hit.alt) answerCaught(false); }
   }
   else if (state === 'guess') {
     if (!shown) { if (stateT > .6 && IN.hit.ok) reveal(); }
@@ -220,7 +223,7 @@ function drawDeal() {
   backdrop(.2); caseTag();
   text(ctx, 'CASE ' + caseNo, W / 2, 128, 76, '#FFD23F', INK, 'center', 12);
   panel(150, 186, 660, 230);
-  steps(['1.  On a phone open  ' + location.host + '/cards', '2.  Choose  Case ' + caseNo + '  and  ' + players + ' players,  then DEAL.', '3.  Pass the phone around. Look at your card, tap NEXT.', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'], 216, 19);
+  steps(['1.  On a phone open  ' + location.host + '/cards', '2.  Choose  Case ' + caseNo + '  and  ' + players + ' players,  then DEAL.', '3.  Pass the phone around. Remember your player number!', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'], 216, 19);
   button(W / 2 - 220, 436, 440, 52, 'B  ·  EVERYBODY HAS LOOKED', startClues, { on: true, size: 21 });
 }
 function drawClues() {
@@ -238,11 +241,16 @@ function drawVote() {
   const t = stateT - 1.2;
   if (stateT < 1.2) { text(ctx, 'TIME TO VOTE!', W / 2, 200, 84, '#FFD23F', INK, 'center', 13); text(ctx, 'On three, everybody points at the imposter.', W / 2, 290, 24, '#FFFFFF', INK, 'center', 5); }
   else if (t < 3) { const n = 3 - Math.floor(t), f = t % 1; ctx.globalAlpha = clamp(1.4 - f, 0, 1); text(ctx, String(n), W / 2, 230, 200 + f * 60, '#FFD23F', INK, 'center', 18); ctx.globalAlpha = 1; text(ctx, 'Get your pointing finger ready…', W / 2, 400, 22, '#FFFFFF', INK, 'center', 5); }
-  else { text(ctx, 'POINT!', W / 2, 150 + Math.sin(time * 9) * 5, 120, '#FF4D6D', INK, 'center', 16);
-    text(ctx, 'The player with the most fingers pointing at them turns their card over.', W / 2, 256, 20, '#FFFFFF', INK, 'center', 5);
-    if (stateT > 5.4) { text(ctx, 'What does the card say?', W / 2, 316, 26, '#FFE680', INK, 'center', 5);
-      button(W / 2 - 400, 356, 390, 70, 'B  ·  IMPOSTER!  We caught them', () => answerCaught(true), { on: true, size: 20 });
-      button(W / 2 + 10, 356, 390, 70, 'A  ·  INNOCENT!  Wrong player', () => answerCaught(false), { fill: '#D03A2C', edge: INK, size: 20 }); } }
+  else if (!unmasked) { text(ctx, 'POINT!', W / 2, 150 + Math.sin(time * 9) * 5, 120, '#FF4D6D', INK, 'center', 16);
+    text(ctx, 'Who has the most fingers pointing at them? Remember who!', W / 2, 256, 20, '#FFFFFF', INK, 'center', 5);
+    if (stateT > 5.4) { text(ctx, 'Now Bernard will tell you who it really was…', W / 2, 316, 26, '#FFE680', INK, 'center', 5);
+      button(W / 2 - 240, 356, 480, 70, 'B  ·  REVEAL THE IMPOSTER', unmask, { on: true, size: 24 }); } }
+  else { const t2 = stateT - unmasked;
+    text(ctx, 'THE IMPOSTER WAS…', W / 2, 120, 44, '#FFFFFF', INK, 'center', 8);
+    if (t2 > 1) { text(ctx, 'PLAYER ' + impNo(), W / 2, 214 + Math.sin(time * 6) * 4, 110, '#FF4D6D', INK, 'center', 16);
+      if (t2 > 1.6) { text(ctx, 'Did most of you point at Player ' + impNo() + '?', W / 2, 316, 26, '#FFE680', INK, 'center', 5);
+        button(W / 2 - 400, 356, 390, 70, 'B  ·  YES!  We caught them', () => answerCaught(true), { on: true, size: 20 });
+        button(W / 2 + 10, 356, 390, 70, 'A  ·  NO!  They got away', () => answerCaught(false), { fill: '#D03A2C', edge: INK, size: 20 }); } } }
 }
 function drawGuess() {
   backdrop(.3); caseTag(); const c = M.caseOf(caseNo);
@@ -258,7 +266,7 @@ function drawResult() {
   for (const p of confetti) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-p.r, -p.r * .5, p.r * 2, p.r); ctx.restore(); }
   caseTag(true);
   text(ctx, inn ? 'INNOCENTS WIN!' : 'THE IMPOSTER WINS!', W / 2, 124 + Math.sin(time * 5) * 5, inn ? 78 : 68, inn ? '#C6FF3D' : '#FF4D6D', INK, 'center', 13);
-  text(ctx, inn ? 'Case closed. Good detective work!' : caught ? 'Caught, but what a guess!' : 'They fooled the whole table!', W / 2, 184, 22, '#FFFFFF', INK, 'center', 5);
+  text(ctx, inn ? 'Case closed. Player ' + impNo() + ' was the imposter!' : caught ? 'Player ' + impNo() + ' was caught, but what a guess!' : 'Player ' + impNo() + ' was the imposter and fooled the whole table!', W / 2, 184, 22, '#FFFFFF', INK, 'center', 5);
   secretBox(212, 'the secret item was', c.item); text(ctx, 'The imposter\'s hint was:  ' + c.hint, W / 2, 330, 20, '#FFE680', INK, 'center', 5);
   ell(ctx, dogX, 424, 60, 16); fs(ctx, 'rgba(0,0,0,.3)'); bern(12 + Math.floor(time * 26) % 8, dogX, 420 - Math.sin(time * 26) * 4, BU * 1.3, true, Math.sin(time * 13) * .05);
   if (stateT > 1.2) { button(W / 2 - 330, 452, 400, 52, 'B  ·  NEXT: CASE ' + (caseNo >= M.MAX_CASE ? 1 : caseNo + 1), nextCase, { on: true, size: 21 }); button(W / 2 + 90, 452, 240, 52, 'A  ·  MENU', toTitle, { size: 18 }); }
