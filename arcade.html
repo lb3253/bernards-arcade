@@ -1176,13 +1176,13 @@ function drawIceCreamTruck(g) { // 190 x 230
   ell(g, 95, 16, 17, 15); fs(g, '#FF8FC0', C.out, 2.4); ell(g, 88, 6, 9, 8); fs(g, '#FFF6FA', C.out, 2); ell(g, 100, 3, 4, 4); fs(g, '#E8324A', C.out, 1.2);
   tailLights(g, [18, 156], 174, 16, 14); rr(g, 6, 194, 178, 14, 5); fs(g, '#B8BCC2', C.out, 2); rr(g, 76, 176, 38, 13, 2); fs(g, '#fff', C.out, 1.4);
 }
-function drawFireTruck(g) { // 200 x 230
+function drawFireTruck(g, town = 'LITTLE ELM FIRE') { // 200 x 230
   truckBase(g, 200, 230, [34, 66, 134, 166]);
   rr(g, 12, 44, 176, 158, 10); fs(g, '#D8262A', C.out, 3); rr(g, 12, 96, 176, 12, 0); fs(g, '#F4F4F2', null); rr(g, 12, 112, 176, 5, 0); fs(g, '#FFC93C', null);
   // roll-up door + hoses
   rr(g, 40, 122, 120, 62, 4); fs(g, '#B8BCC2', C.out, 2); for (let y = 130; y < 182; y += 9) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(42, y, 116, 2); }
   for (const hx of [26, 174]) { ell(g, hx, 150, 11, 11); fs(g, '#F2C14E', C.out, 2); ell(g, hx, 150, 4, 4); fs(g, '#8A6A1E', null); }
-  textO(g, 'LITTLE ELM FIRE', 100, 78, 13, '#FFE680', C.out, 'center', 3); rr(g, 60, 52, 80, 14, 3); fs(g, '#F4F4F2', C.out, 1.5); textO(g, 'ENGINE 1', 100, 59, 9, '#D8262A', null, 'center', 0);
+  textO(g, town, 100, 78, 13, '#FFE680', C.out, 'center', 3); rr(g, 60, 52, 80, 14, 3); fs(g, '#F4F4F2', C.out, 1.5); textO(g, 'ENGINE 1', 100, 59, 9, '#D8262A', null, 'center', 0);
   // ladder on top, light bar
   rr(g, 30, 26, 140, 8, 3); fs(g, '#C9CDD4', C.out, 2); rr(g, 30, 38, 140, 8, 3); fs(g, '#C9CDD4', C.out, 2); for (let x = 40; x < 168; x += 14) { g.fillStyle = '#8A9098'; g.fillRect(x, 30, 3, 12); }
   rr(g, 70, 8, 60, 14, 5); fs(g, '#2B2B30', C.out, 2); rr(g, 73, 10, 25, 10, 3); fs(g, '#FF3A2E', null); rr(g, 102, 10, 25, 10, 3); fs(g, '#3A7BFF', null);
@@ -1200,13 +1200,13 @@ function drawCamper(g) { // 200 x 236: the family RV, bikes on the back
   g.strokeStyle = C.out; g.lineWidth = 2.5; for (const [bx, c] of [[70, '#E8324A'], [118, '#3C6FD8']]) { for (const dx of [-14, 14]) { ell(g, bx + dx, 172, 13, 13); g.strokeStyle = C.out; g.lineWidth = 4; g.stroke(); } g.beginPath(); g.moveTo(bx - 14, 172); g.lineTo(bx - 2, 154); g.lineTo(bx + 14, 172); g.moveTo(bx - 2, 154); g.lineTo(bx + 8, 154); g.strokeStyle = c; g.lineWidth = 4; g.stroke(); }
   tailLights(g, [20, 164], 150, 16, 22); rr(g, 8, 194, 184, 14, 5); fs(g, '#B8BCC2', C.out, 2); rr(g, 82, 194, 36, 12, 2); fs(g, '#fff', C.out, 1.4);
 }
-function drawMotorcycle(g) { // 90 x 150: rider in a helmet and leather jacket
+function drawMotorcycle(g, plate = 'TX') { // 90 x 150: rider in a helmet and leather jacket
   ell(g, 45, 144, 24, 6); fs(g, 'rgba(0,0,0,.3)', null);
   rr(g, 36, 96, 18, 48, 8); fs(g, '#1A1A1C', C.out, 2);
   rr(g, 30, 84, 30, 22, 6); fs(g, '#C8302A', C.out, 2.2); rr(g, 39, 100, 12, 8, 2); fs(g, '#FF5A4A', C.out, 1.2);
   for (const k of [-1, 1]) { rr(g, 45 + k * 22 - 5, 92, 10, 26, 4); fs(g, '#B8BCC2', C.out, 1.6); }
   for (const k of [-1, 1]) { g.beginPath(); g.moveTo(45 + k * 12, 86); g.lineTo(45 + k * 24, 112); g.strokeStyle = C.out; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#2F4A7A'; g.lineWidth = 8; g.stroke(); }
-  rr(g, 22, 38, 46, 54, 14); fs(g, '#2B2B30', C.out, 2.5); rr(g, 30, 50, 30, 22, 4); fs(g, '#F2C14E', null); textO(g, 'TX', 45, 61, 12, '#2B2B30', null, 'center', 0);
+  rr(g, 22, 38, 46, 54, 14); fs(g, '#2B2B30', C.out, 2.5); rr(g, 30, 50, 30, 22, 4); fs(g, '#F2C14E', null); textO(g, plate, 45, 61, 12, '#2B2B30', null, 'center', 0);
   for (const k of [-1, 1]) { g.beginPath(); g.moveTo(45 + k * 20, 46); g.lineTo(45 + k * 38, 70); g.strokeStyle = C.out; g.lineWidth = 11; g.stroke(); g.strokeStyle = '#2B2B30'; g.lineWidth = 7; g.stroke(); }
   rr(g, 4, 66, 82, 6, 3); fs(g, '#8A9098', C.out, 1.5);
   ell(g, 45, 24, 19, 20); fs(g, '#E8324A', C.out, 2.5); rr(g, 41, 5, 8, 30, 3); fs(g, '#F4F4F2', null);
@@ -1227,8 +1227,11 @@ const carSprites = {
   sedan: ['#D84A3C', '#3C6FD8', '#E8C53C', '#4FA866', '#F2F2F2', '#8A4FB8'].map((col, i) => sprite('sedan' + i, 160, 110, 560, g => drawSedan(g, col))),
   pickup: ['#2F4A7A', '#8B2E2E', '#C9C9C9'].map((col, i) => sprite('pickup' + i, 170, 132, 600, g => drawPickup(g, col))),
   semi: [['#E9E9E9', 'TEXAS MELONS'], ['#4C86C6', 'LONE STAR ICE']].map(([col, lab], i) => sprite('semi' + i, 220, 268, 820, g => drawSemi(g, col, lab))),
+  // Miami has its own trucks, fire engine and bikes, so nothing on the road there says Texas
+  semiMIA: [['#F4F4F2', 'FLORIDA ORANGES'], ['#2EC4B6', 'SOUTH BEACH ICE']].map(([col, lab], i) => sprite('semiMIA' + i, 220, 268, 820, g => drawSemi(g, col, lab))),
+  fireMIA: [sprite('fireMIA0', 200, 230, 800, g => drawFireTruck(g, 'MIAMI FIRE DEPT'))], motoMIA: [sprite('motoMIA0', 90, 150, 260, g => drawMotorcycle(g, 'FL'))],
   cement: [sprite('cement0', 200, 236, 800, drawCementTruck)], bus: [sprite('bus0', 200, 236, 820, drawSchoolBus)], icecream: [sprite('icecream0', 190, 230, 700, drawIceCreamTruck)],
-  fire: [sprite('fire0', 200, 230, 800, drawFireTruck)], camper: [sprite('camper0', 200, 236, 800, drawCamper)], moto: [sprite('moto0', 90, 150, 260, drawMotorcycle)], tractor: [sprite('tractor0', 200, 200, 760, drawTractor)],
+  fire: [sprite('fire0', 200, 230, 800, g => drawFireTruck(g))], camper: [sprite('camper0', 200, 236, 800, drawCamper)], moto: [sprite('moto0', 90, 150, 260, g => drawMotorcycle(g))], tractor: [sprite('tractor0', 200, 200, 760, drawTractor)],
   jetski: ['#2EC4B6', '#F2C14E', '#E8324A', '#8A4FB8'].map((col, i) => sprite('jetski' + i, 120, 100, 420, g => drawJetski(g, col))),
   pontoon: [sprite('pontoon0', 220, 150, 900, drawPontoon)]
 };
@@ -1727,11 +1730,11 @@ function decorateMiami(n, stage, h, h2, side, lot) {
     if (n % 10 === 0) { addSprite(n, 'lamp', -1.2, { solid: 1 }); addSprite(n, 'lamp', 1.2, { solid: 1 }); }
     if (n % 19 === 4) addSprite(n, 'pelican', side * 1.5, { solid: 1, moo: 1 });
     // the port: big cruise ships tied up close on the right, one after another, and yachts and sailboats all over the bay
-    if (n % 55 === 30) addSprite(n, 'cruiseBig', 2.5 + hash(n, 11) * 0.9);
+    if (n % 55 === 30) addSprite(n, 'cruiseBig', 3.3 + hash(n, 11) * 0.9);
     if (n % 130 === 95) addSprite(n, 'cruise', -(7 + hash(n, 14) * 3));
-    if (n % 9 === 4) addSprite(n, 'yachtBig', -(1.9 + hash(n, 15) * 2.4));
-    if (n % 17 === 8) addSprite(n, 'yacht', side * rnd(2.6, 6));
-    if (n % 23 === 12) addSprite(n, h < 0.5 ? 'boat1' : 'boat2', -(2.4 + hash(n, 16) * 3));
+    if (n % 9 === 4) addSprite(n, 'yachtBig', -(2.8 + hash(n, 15) * 2.4));
+    if (n % 17 === 8) addSprite(n, 'yacht', side * rnd(3.2, 6));
+    if (n % 23 === 12) addSprite(n, h < 0.5 ? 'boat1' : 'boat2', -(3 + hash(n, 16) * 3));
     if (n % 11 === 3) addSprite(n, 'palm', -(4.2 + hash(n, 12) * 4));
     if (n % 29 === 7) addSprite(n, pick(['deco1', 'deco2', 'deco3', 'deco4']), -(5.2 + hash(n, 13) * 3));
     if (n % 13 === 6) addSprite(n, 'buoy', side * rnd(1.8, 3.2));
@@ -1771,7 +1774,7 @@ const CAR_SPEED = { semi: [0.26, 0.36], cement: [0.26, 0.34], bus: [0.3, 0.4], i
 function addCars(from, to, count) {
   for (let i = 0; i < count; i++) {
     const lane = pick([-0.66, 0, 0.66]); let zi = Math.floor(rnd(from, to)); for (let tries = 0; tries < 12 && (segments[zi].fork || segments[zi].merge || segments[zi].offroad || segments[zi].buffer || segments[zi].lake || segments[zi].airport); tries++) zi = Math.floor(rnd(from, to)); if (segments[zi].fork || segments[zi].merge || segments[zi].offroad || segments[zi].buffer || segments[zi].lake || segments[zi].airport) continue; const z = zi * TUNE.segLen; const r0 = Math.random(), kind = r0 < 0.1 ? 'semi' : r0 < 0.42 ? pick(route.id === 1 ? CAR_FUN_CITY : CAR_FUN) : Math.random() < 0.4 ? 'pickup' : 'sedan';
-    const s = pick(carSprites[kind]), band = CAR_SPEED[kind] || TUNE.trafficSpeed, sp = TUNE.maxSpeed * rnd(band[0], band[1]);
+    const s = pick(carSprites[route.id === 1 && carSprites[kind + 'MIA'] ? kind + 'MIA' : kind]), band = CAR_SPEED[kind] || TUNE.trafficSpeed, sp = TUNE.maxSpeed * rnd(band[0], band[1]);
     const car = { offset: lane, z, s, speed: sp, kind, w: s.ww / TUNE.roadW, dodge: 0, passed: false }; segments[findSegment(z).index].cars.push(car); cars.push(car);
   }
 }
@@ -1937,7 +1940,7 @@ function decorateAirport() {
   // runway edge lights on the takeoff roll and the landing
   for (const [a, b] of [[AIR.from, AIR.from + 90], [AIR.to - 60, AIR.hangar]]) for (let k = a; k < b; k += 5) { addSprite(k, 'runwayLight', -1.15); addSprite(k, 'runwayLight', 1.15); }
   // far below: farms, barns and water towers slide by
-  for (let k = AIR.from + 90; k < AIR.to - 60; k += 6) addSprite(k, pick(k < AIR.sea ? ['oak', 'oak', 'barn', 'windmill', 'cow', 'hay', 'tower', 'house1', 'house2'] : k < AIR.shore ? ['yacht', 'yacht', 'buoy', 'buoy', 'boat1', 'cruise'] : ['palm', 'palm', 'deco1', 'deco2', 'deco3', 'umb1', 'guard1']), (hash(k, 51) < 0.5 ? -1 : 1) * (1.6 + hash(k, 52) * 5));
+  for (let k = AIR.from + 90; k < AIR.to - 60; k += 6) addSprite(k, pick(k < AIR.sea ? ['oak', 'oak', 'barn', 'windmill', 'cow', 'hay', 'tower', 'house1', 'house2'] : k < AIR.shore ? ['yacht', 'yacht', 'buoy', 'buoy', 'boat1', 'cruise'] : ['palm', 'palm', 'deco1', 'deco2', 'deco3', 'umb1', 'guard1']), (k >= AIR.shore || hash(k, 51) < 0.5 ? -1 : 1) * (1.6 + hash(k, 52) * 5)); // at the shore the sea is on the right, so the hotels and palms all stand on the sand to the left
   // up here: rings at three heights, lines of tennis balls, geese and balloons to dodge, clouds
   for (let n = AIR.from + 110, j = 0; n < AIR.to - 90; n += 26, j++) {
     const h = hash(n, 61), alt = [0.15, 0.5, 0.85][Math.floor(hash(n, 62) * 3)], lane = [-0.66, 0, 0.66][Math.floor(hash(n, 66) * 3)];
@@ -2317,6 +2320,7 @@ function updateCars(dt, playerSeg) {
     car.z = increase(car.z, dt * car.speed, trackLength);
     const wasAhead = car.ahead, aheadNow = car.z > position + playerZ; car.ahead = aheadNow; // remembered from the last frame, so the Jeep's own move counts
     if (!car.wreck && !plane && wasAhead && !aheadNow && car.z > position - 2000 && speed > car.speed) { passes++; score += 20; sfx.pass(); floatText(W / 2 + rnd(-80, 80), 330, 'Pass!', '#CFE8FF'); }
+    if (AIR.sea) { const ci = Math.floor(car.z / TUNE.segLen); if (ci >= AIR.sea - 4 && ci < AIR.end) car.z = (AIR.end % segments.length) * TUNE.segLen + 10; } // no cars out on the ocean under the flight, or on the runway
     if (atvFork) { const ci = Math.floor(car.z / TUNE.segLen); if (ci >= atvFork.R0 - 6 && ci < atvFork.R1) car.z = atvFork.R1 * TUNE.segLen + 10; } // road traffic stays off the ATV beach
     const newSeg = findSegment(car.z);
     if (oldSeg !== newSeg) { const i = oldSeg.cars.indexOf(car); if (i >= 0) oldSeg.cars.splice(i, 1); newSeg.cars.push(car); }
@@ -2832,7 +2836,7 @@ function drawWater(x1, y1, w1, x2, y2, w2, fog, alt) { // open lake with grassy 
   poly(ctx, x1 + w1 * e, y1, x1 + w1 * (e + s), y1, x2 + w2 * (e + s), y2, x2 + w2 * e, y2, '#E4D0A0');
   if (fog < 1) { ctx.globalAlpha = 1 - fog; ctx.fillStyle = '#B7DFFF'; ctx.fillRect(0, y1, W, y2 - y1); ctx.globalAlpha = 1; }
 }
-function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, fk, dirt, ghost, lake) {
+function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, fk, dirt, ghost, lake, deck) {
   if (lake) { drawWater(x1, y1, w1, x2, y2, w2, fog, alt); return; }
   const sand = route.id === 1; // the Miami trail is beach sand, not Texas dirt
   const DIRT = sand ? { roadL: '#D6C79C', roadD: '#CDBE93', rumbleL: '#B3A57E', rumbleD: '#A99B76', lane: '#A89A72' } : { roadL: '#A8794A', roadD: '#9D6E42', rumbleL: '#7FAA55', rumbleD: '#6F9A48', lane: '#8F6238' };
@@ -2853,6 +2857,9 @@ function drawSegment(x1, y1, w1, x2, y2, w2, fog, alt, pal, lot, water, brick, f
     if (fog < 1) { ctx.globalAlpha = 1 - fog; ctx.fillStyle = col('fog'); ctx.fillRect(0, y1, W, y2 - y1); ctx.globalAlpha = 1; }
     return;
   }
+  if (deck) { // the causeway: a wide concrete shoulder and a white rail on each side, so the bay starts well away from the road
+    poly(ctx, x1 - w1 * 2.1, y1, x1 + w1 * 2.1, y1, x2 + w2 * 2.1, y2, x2 - w2 * 2.1, y2, alt ? '#D6D0C0' : '#CCC6B6');
+    for (const sg of [-1, 1]) poly(ctx, x1 + sg * w1 * 2.02, y1, x1 + sg * w1 * 2.14, y1, x2 + sg * w2 * 2.14, y2, x2 + sg * w2 * 2.02, y2, alt ? '#FFFFFF' : '#E4E4E4'); }
   if (water) { poly(ctx, 0, y1, x1 - w1 * 1.9, y1, x2 - w2 * 1.9, y2, 0, y2, alt ? '#3F94DE' : '#3A8CD6'); poly(ctx, x1 - w1 * 1.95, y1, x1 - w1 * 1.75, y1, x2 - w2 * 1.75, y2, x2 - w2 * 1.95, y2, '#EFD9A6'); }
   if (lot) { poly(ctx, x1 + w1, y1, x1 + w1 * 2.5, y1, x2 + w2 * 2.5, y2, x2 + w2, y2, alt ? '#9B9BA2' : '#93939B'); if (alt) poly(ctx, x1 + w1 * 2.4, y1, x1 + w1 * 2.5, y1, x2 + w2 * 2.5, y2, x2 + w2 * 2.4, y2, '#F2C14E'); }
   poly(ctx, x1 - w1 - r1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - r2, y2, col(alt ? 'rumbleL' : 'rumbleD'));
@@ -2960,14 +2967,14 @@ function drawRoad() {
       if (seg.mp1 < 0.7) { const g1 = -side * (SPLIT + 2.6 * seg.mp1), g2 = -side * (SPLIT + 2.6 * seg.mp2); ctx.globalAlpha = clamp((0.7 - seg.mp1) / 0.35, 0, 1); drawSegment(X1 + g1 * W1, Y1, W1 * SPLIT_W, X2 + g2 * W2, Y2, W2 * SPLIT_W, 1, seg.alt, pal, false, false, false, 0, seg.ghostDirt ? clamp(seg.mp1 * MERGE_LEN / DIRT_RAMP, 0, 1) : 0, true); ctx.globalAlpha = 1; }
       seg.sx1 = s1; seg.sx2 = s2;
     } else if (seg.sky) drawFields(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.index, pal);
-    else drawSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.alt, seg.tunnel ? tunPal : seg.tun ? cutPal : seg.sea ? miaPal : pal, seg.lot, seg.water, seg.brick, seg.fork, dirtAmt(seg), false, seg.boat);
+    else drawSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w, seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w, seg.fog, seg.alt, seg.tunnel ? tunPal : seg.tun ? cutPal : seg.sea ? miaPal : pal, seg.lot, seg.water, seg.brick, seg.fork, dirtAmt(seg), false, seg.boat, route.id === 1 && seg.index >= stageStarts[1] && seg.index < stageStarts[2] && !seg.tunnel && !seg.tun);
     maxy = seg.p1.screen.y;
   }
   for (let n = view.length - 1; n > 0; n--) {
     const seg = view[n];
     if (seg.p1.camera.z <= camDepth) continue;
     if (seg.tun) drawTunnelWalls(seg, camY, pal);
-    if (!boat) for (const car of seg.cars) { const pct = (car.z % TUNE.segLen) / TUNE.segLen; const scale = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct), sx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + scale * (car.offset + (seg.merge ? lerp(seg.sx1 || 0, seg.sx2 || 0, pct) : 0)) * TUNE.roadW * W / 2, sy = lerp(seg.p1.screen.y, seg.p2.screen.y, pct); drawCar(car, scale, sx, sy, seg.clip); }
+    if (!boat && !seg.sea) for (const car of seg.cars) { const pct = (car.z % TUNE.segLen) / TUNE.segLen; const scale = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct), sx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + scale * (car.offset + (seg.merge ? lerp(seg.sx1 || 0, seg.sx2 || 0, pct) : 0)) * TUNE.roadW * W / 2, sy = lerp(seg.p1.screen.y, seg.p2.screen.y, pct); drawCar(car, scale, sx, sy, seg.clip); }
     for (const sp of seg.sprites) {
       const scale = seg.p1.screen.scale, sx = seg.p1.screen.x + scale * sp.offset * TUNE.roadW * W / 2, sy = seg.p1.screen.y - (sp.air ? scale * (ALT_BASE + AIR_PAD + sp.alt * ALT_RANGE) * H / 2 : 0);
       if (sp.knocked) { drawKnocked(sp, scale, sx, sy, seg.clip); continue; }
@@ -2982,7 +2989,7 @@ function drawRoad() {
   const docking = state === 'scene' && scene && scene.kind === 'dock';
   const sceneOut = state === 'scene' && scene && (scene.kind === 'marina' || scene.kind === 'dock' || scene.kind === 'airport' || scene.kind === 'landing') && scene.t > 1.4;
   const js = plane ? planeSprite(steerIdx, earFrame, boosting > 0 ? 1 : 0, storyKids, sceneOut) : boat ? boatSprite(steerIdx, earFrame, dizzy > 0 ? 1 : 0, docking ? 0 : Math.max(0, 2 - skiers), boosting > 0 ? 1 : 0, sceneOut || (!docking && skiers >= 3), sceneOut) : rideSprite(steerIdx, earFrame, inp.brake && speed > 0, boosting > 0, dizzy > 0, 0, 0, storyKids && !docking, sceneOut);
-  const scale = camDepth / playerZ; const destW = js.ww * scale * (W / 2), destH = destW * js.h / js.w;
+  const scale = camDepth / playerZ; const destW = js.ww * scale * (W / 2) * (plane ? 0.68 : 1), destH = destW * js.h / js.w; // the plane is drawn small, so the rings and geese ahead are easy to see
   const airH = air ? air.h : 0, jx = W / 2 - destW / 2, jy = H - destH - 8 + bounce - airH - (state === 'playing' ? rampLift : 0);
   if (airH > 0) { ell(ctx, W / 2, H - 20, destW * 0.42 * Math.max(0.25, 1 - airH / 500), 10); fs(ctx, 'rgba(0,40,80,.28)', null); }
   if (boosting > 0) { const gl = ctx.createRadialGradient(W / 2, jy + destH * 0.6, 20, W / 2, jy + destH * 0.6, destW * 0.8); gl.addColorStop(0, 'rgba(255,200,80,.35)'); gl.addColorStop(1, 'rgba(255,200,80,0)'); ctx.fillStyle = gl; ctx.fillRect(jx - 150, jy - 100, destW + 300, destH + 200); }
