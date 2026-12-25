@@ -34,6 +34,9 @@
   .sub { font-size: 19px; font-weight: 600; color: #6a5a4c; }
   .word { font-weight: 700; font-size: 58px; line-height: 1.02; overflow-wrap: anywhere; }
   .word.long { font-size: 42px; }
+  /* every card carries both languages: the chosen one first, the other under it */
+  .role { font-size: 27px; padding: 9px 16px; } .sub span, .tip span, .role span { display: block; } .role span + span { margin-top: 4px; font-size: 20px; opacity: .9; } .sub span + span, .tip span + span { margin-top: 5px; color: #2F5FD0; }
+  .word { font-size: 50px; } .word.long { font-size: 34px; } .word.two { color: #2F5FD0; margin-top: -4px; }
   .tip { font-size: 17px; font-weight: 600; color: #6a5a4c; line-height: 1.35; }
   .who { font-size: 20px; font-weight: 700; color: #ffd23f; }
   /* pick your player number: one button each, so a phone can be shared */
@@ -89,6 +92,7 @@
     <div class="role" id="cRole">INNOCENT</div>
     <div class="sub" id="cSub"></div>
     <div class="word" id="cWord"></div>
+    <div class="word two" id="cWord2"></div>
     <div class="tip" id="cTip"></div>
   </div>
   <button id="bNext">HIDE MY CARD</button>
@@ -160,18 +164,22 @@
     show('cover');
   }
   function card() {
-    const c = M.caseOf(caseNo, lang), imp = turn === imposter, w = imp ? c.hint.toUpperCase() : c.item;
+    // both languages on every card: the phone's language first, the other one under it in blue
+    const o = lang === 'es' ? 'en' : 'es', c = M.caseOf(caseNo, lang), c2 = M.caseOf(caseNo, o), imp = turn === imposter;
+    const w = imp ? c.hint.toUpperCase() : c.item, w2 = imp ? c2.hint.toUpperCase() : c2.item;
+    const T = (en, es) => lang === 'es' ? [es, en] : [en, es], two = (el, pair) => { el.textContent = ''; for (const t of pair) { const sp = document.createElement('span'); sp.textContent = t; el.appendChild(sp); } };
     $('cardWho').textContent = P(turn + 1) + tr(' of ', ' de ') + players;
-    $('cRole').textContent = imp ? tr('IMPOSTER', 'IMPOSTOR') : tr('INNOCENT', 'INOCENTE'); $('cRole').className = 'role ' + (imp ? 'imp' : 'inn');
-    $('cSub').textContent = imp ? tr('You do not know the item. Your hint:', 'No conoces la palabra secreta. Tu pista:') : tr('The secret item is:', 'La palabra secreta es:');
-    $('cWord').textContent = w; $('cWord').className = 'word' + (w.length > 9 ? ' long' : '');
-    $('cTip').textContent = imp ? tr('Listen to the others and blend in. If you get caught, you get one guess at the item.', 'Escucha a los demás y disimula. Si te atrapan, tienes una oportunidad de adivinar la palabra.') : tr('Never say it out loud. Give a clue that shows you know it, without giving it away.', 'Nunca la digas en voz alta. Da una pista que muestre que la conoces, sin regalarla.');
+    two($('cRole'), T(imp ? 'IMPOSTER' : 'INNOCENT', imp ? 'IMPOSTOR' : 'INOCENTE')); $('cRole').className = 'role ' + (imp ? 'imp' : 'inn');
+    two($('cSub'), imp ? T('You do not know the item. Your hint:', 'No conoces la palabra secreta. Tu pista:') : T('The secret item is:', 'La palabra secreta es:'));
+    const long = Math.max(w.length, w2.length) > 9 ? ' long' : '';
+    $('cWord').textContent = w; $('cWord').className = 'word' + long; $('cWord2').textContent = w2 === w ? '' : w2; $('cWord2').className = 'word two' + long;
+    two($('cTip'), imp ? T('Listen to the others and blend in. If you get caught, you get one guess at the item.', 'Escucha a los demás y disimula. Si te atrapan, tienes una oportunidad de adivinar la palabra.') : T('Never say it out loud. Give a clue that shows you know it, without giving it away.', 'Nunca la digas en voz alta. Da una pista que muestre que la conoces, sin regalarla.'));
     seen[turn] = true; saveSeen();
     show('card');
   }
   function hide() {
     // wipe the card before anything else, so it can never be seen by the next player
-    $('cWord').textContent = ''; $('cRole').textContent = ''; $('cTip').textContent = '';
+    $('cWord').textContent = ''; $('cWord2').textContent = ''; $('cRole').textContent = ''; $('cTip').textContent = '';
     pick();
   }
 
