@@ -1,8 +1,8 @@
 /* =====================================================================
    BERNARD'S MYSTERY: the host
    ---------------------------------------------------------------------
-   A party game for about six players. The secret cards are shown on
-   a phone that is passed around (cards.html). Every case has one secret item. The innocents'
+   A party game for three to ten players. Everybody scans the QR code and taps their own
+   player number on a phone to see their secret card (cards.html); phones can be shared. Every case has one secret item. The innocents'
    cards show the item. One card says IMPOSTER and shows only a hint.
    Everyone gives clues about the item, then the table votes on who the
    imposter is. The TV is the host: Bernard runs the clock, calls the
@@ -248,8 +248,8 @@ function drawDeal() {
   panel(84, 186, 792, 236);
   const qr = drawQR(778, 194), lw = qr ? 570 : 740;
   (lang === 'es'
-    ? ['1.  ' + (qr ? 'Apunta la cámara de un teléfono al código cuadrado.' : 'En un teléfono abre  ' + location.host + '/cards'), '2.  Pasen el teléfono:  VER MI CARTA,  luego SIGUIENTE.', '3.  ¡Recuerda tu número de jugador!', '4.  ' + (players - 1) + ' de ustedes son INOCENTES y conocen la palabra secreta.', '     Uno de ustedes es el IMPOSTOR y solo tiene una pista.']
-    : ['1.  ' + (qr ? 'Point a phone camera at the square code.' : 'On a phone open  ' + location.host + '/cards'), '2.  Pass the phone around:  SHOW MY CARD,  then NEXT.', '3.  Remember your player number!', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'])
+    ? ['1.  ' + (qr ? 'Todos escaneen el código. ¿Sin teléfono? Compartan uno.' : 'En su teléfono abran  ' + location.host + '/cards'), '2.  Cuenten alrededor de la mesa: Jugador 1 al ' + players + '.', '3.  Toca TU número, mira tu carta y escóndela.', '4.  ' + (players - 1) + ' de ustedes son INOCENTES y conocen la palabra secreta.', '     Uno de ustedes es el IMPOSTOR y solo tiene una pista.']
+    : ['1.  ' + (qr ? 'Everybody scan the square code. No phone? Share one.' : 'On your phone open  ' + location.host + '/cards'), '2.  Count off around the table: Player 1 to ' + players + '.', '3.  Tap YOUR number, look at your card, then hide it.', '4.  ' + (players - 1) + ' of you are INNOCENT and know the item.', '     One of you is the IMPOSTER and only has a hint.'])
     .forEach((t, i) => text(ctx, t, 108, 216 + i * 32, 19, '#FFFFFF', INK, 'left', 4, lw));
   text(ctx, lang === 'es' ? (qr ? '¿Sin cámara?  Abre  ' + location.host + '/cards  y elige' : 'Elige') + '  Caso ' + caseNo + '  y  ' + players + ' jugadores.' : (qr ? 'No camera?  Open  ' + location.host + '/cards  and choose' : 'Choose') + '  Case ' + caseNo + '  and  ' + players + ' players.', 108, 392, 14, '#FFE680', INK, 'left', 3, lw);
   if (qr) text(ctx, tr('SCAN ME', 'ESCANÉAME'), 778, 398, 15, '#C6FF3D', INK, 'center', 4);
@@ -312,7 +312,7 @@ function drawTitle() {
     button(322, y - 14, 28, 28, '◀', () => { menuIdx = i; turnRow(i, -1); }, { size: 14 }); button(744, y - 14, 28, 28, '▶', () => { menuIdx = i; turnRow(i, 1); }, { size: 14 }); });
   button(170, 380, 300, 50, tr('START THE CASE', 'EMPEZAR EL CASO'), startCase, { on: menuIdx === 4, size: 22 });
   button(490, 380, 300, 50, tr('CARDS ON THIS SCREEN', 'CARTAS EN ESTA PANTALLA'), openPrint, { on: menuIdx === 5, size: 22, fill: '#D03A2C', edge: INK });
-  text(ctx, tr('Scan the square code with a phone camera to get the secret cards, or open  ', 'Escanea el código cuadrado con la cámara de un teléfono para ver las cartas secretas, o abre  ') + location.host + '/cards', W / 2, 452, 13, '#FFFFFF', INK, 'center', 3);
+  text(ctx, tr('Everybody scans the square code with a phone camera to get a secret card, or opens  ', 'Todos escanean el código cuadrado con la cámara del teléfono para ver su carta secreta, o abren  ') + location.host + '/cards', W / 2, 452, 13, '#FFFFFF', INK, 'center', 3);
   text(ctx, tr('Up and down choose  ·  left and right change  ·  B picks', 'Arriba y abajo eligen  ·  izquierda y derecha cambian  ·  B selecciona'), W / 2, 478, 14, '#FFE680', INK, 'center', 3);
   text(ctx, tr('SELECT: back to the arcade', 'SELECT: volver al arcade'), 24, H - 16, 13, 'rgba(255,255,255,.85)', 'rgba(0,0,0,.5)', 'left', 3);
   if (score.innocents + score.imposter) text(ctx, tr('Tonight:  Innocents ', 'Esta noche:  Inocentes ') + score.innocents + '  ·  ' + tr('Imposter ', 'Impostor ') + score.imposter, W - 24, H - 16, 13, '#FFFFFF', 'rgba(0,0,0,.5)', 'right', 3);
