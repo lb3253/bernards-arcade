@@ -34,55 +34,75 @@
   .sub { font-size: 19px; font-weight: 600; color: #6a5a4c; }
   .word { font-weight: 700; font-size: 58px; line-height: 1.02; overflow-wrap: anywhere; }
   .word.long { font-size: 42px; }
+  /* the whole phone page is in both languages: second language under the first, smaller */
+  .bi2 span { display: block; } .bi2 span + span { font-size: .7em; opacity: .78; margin-top: 3px; font-weight: 600; }
+  button.bi2 { padding-top: 13px; padding-bottom: 13px; line-height: 1.1; } h1 .alt { display: block; font-size: 17px; color: #b4c2e2; font-weight: 600; margin-top: 4px; }
+  /* every card carries both languages: the chosen one first, the other under it */
+  .role { font-size: 27px; padding: 9px 16px; } .sub span, .tip span, .role span { display: block; } .role span + span { margin-top: 4px; font-size: 20px; opacity: .9; } .sub span + span, .tip span + span { margin-top: 5px; color: #2F5FD0; }
+  .word { font-size: 50px; } .word.long { font-size: 34px; } .word.two { color: #2F5FD0; margin-top: -4px; }
   .tip { font-size: 17px; font-weight: 600; color: #6a5a4c; line-height: 1.35; }
   .who { font-size: 20px; font-weight: 700; color: #ffd23f; }
+  /* pick your player number: one button each, so a phone can be shared */
+  #grid { width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  #grid button { padding: 0; height: 64px; font-size: 30px; border-radius: 16px; }
+  #grid button.seen { background: #2a3350; color: #8fa0c8; }
+  #grid button.seen::after { content: " \2713"; font-size: 16px; }
+  #qr { background: #fff; padding: 8px; border-radius: 14px; width: 150px; height: 150px; image-rendering: pixelated; }
+  .hint { font-size: 15px; color: #b4c2e2; max-width: 440px; }
+  .row2 { width: 100%; max-width: 440px; display: flex; gap: 10px; } .row2 button { flex: 1; }
 </style>
 </head>
 <body>
 
 <!-- 1. set up -->
 <div class="screen on" id="setup">
-  <h1>Bernard's <b>MYSTERY</b></h1>
-  <p>Secret cards on this phone. Pass it around: each player looks at their own card, then taps NEXT.</p>
-  <div class="set"><span>Players<strong id="vPlayers">6</strong></span><div><button data-d="p-1" aria-label="fewer players">&minus;</button><button data-d="p1" aria-label="more players">+</button></div></div>
-  <div class="set"><span>Case number (same as the TV)<strong id="vCase">Case 1</strong></span><div><button data-d="c-1" aria-label="case down">&minus;</button><button data-d="c1" aria-label="case up">+</button></div></div>
+  <h1 id="tTitle">Bernard's <b>MYSTERY</b></h1>
+  <p id="tIntro"></p>
+  <div class="set"><span><span id="tPlayers">Players</span><strong id="vPlayers">6</strong></span><div><button data-d="p-1" aria-label="fewer players">&minus;</button><button data-d="p1" aria-label="more players">+</button></div></div>
+  <div class="set"><span><span id="tCase">Case number (same as the TV)</span><strong id="vCase">Case 1</strong></span><div><button data-d="c-1" aria-label="case down">&minus;</button><button data-d="c1" aria-label="case up">+</button></div></div>
+  <div class="set"><span>Language &middot; Idioma<strong id="vLang">English</strong></span><div><button id="bLang" style="width:auto;padding:0 16px;font-size:18px" aria-label="change language">EN / ES</button></div></div>
   <button id="bStart">DEAL THE CARDS</button>
 </div>
 
-<!-- 2. the cover: hand the phone to the next player -->
+<!-- 2. pick your player number. Every phone that scans the code lands here, and a phone can be shared. -->
+<div class="screen" id="pick">
+  <div class="who" id="pickCase">Case 1</div>
+  <div class="big" id="tPick">Tap YOUR player number</div>
+  <div id="grid"></div>
+  <p class="hint" id="tPickTip"></p>
+  <canvas id="qr" width="10" height="10"></canvas>
+  <p class="hint" id="tQr"></p>
+  <div class="big" id="reveal" style="color:#FF4D6D;font-size:24px"></div>
+  <button id="bNextCase">NEXT CASE</button>
+  <button class="plain" id="bReveal"></button>
+  <button class="plain" id="bSetup"></button>
+</div>
+
+<!-- 3. the cover: make sure the right player is holding the phone -->
 <div class="screen" id="cover">
   <div class="who" id="coverCase">Case 1</div>
   <div class="q">?</div>
   <div class="big" id="coverWho">Player 1</div>
-  <p id="coverTip">Hold the phone so only you can see it.</p>
+  <p id="coverTip"></p>
   <button id="bShow">SHOW MY CARD</button>
+  <button class="plain" id="bBack"></button>
 </div>
 
-<!-- 3. the card -->
+<!-- 4. the card -->
 <div class="screen" id="card">
   <div class="who" id="cardWho">Player 1 of 6</div>
   <div class="card">
     <div class="role" id="cRole">INNOCENT</div>
-    <div class="sub" id="cSub">The secret item is:</div>
-    <div class="word" id="cWord">CORN</div>
+    <div class="sub" id="cSub"></div>
+    <div class="word" id="cWord"></div>
+    <div class="word two" id="cWord2"></div>
     <div class="tip" id="cTip"></div>
   </div>
-  <button id="bNext">NEXT</button>
+  <button id="bNext">HIDE MY CARD</button>
 </div>
 
-<!-- 4. everybody has seen a card -->
-<div class="screen" id="done">
-  <div class="q" style="font-size:80px">&#128269;</div>
-  <div class="big">Everyone has a card!</div>
-  <p>Now play <b id="doneCase" style="color:#ffd23f">Case 1</b> on the TV: give your clues, then vote. The TV tells you who the imposter was at the end, so the TV must be set to the same number of players.</p>
-  <div class="big" id="reveal" style="color:#FF4D6D;min-height:36px"></div>
-  <button id="bNextCase">NEXT CASE</button>
-  <button class="plain" id="bReveal">Reveal the imposter (after the vote!)</button>
-  <button class="plain" id="bAgain">Show the cards again</button>
-  <button class="plain" id="bSetup">Change players</button>
-</div>
-
-<script src="mystery-data.js?v=2"></script>
+<script src="qr.js"></script>
+<script src="mystery-data.js?v=3"></script>
 <script>
 (function () {
   const M = window.MYSTERY, $ = id => document.getElementById(id);
@@ -91,35 +111,82 @@
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   let players = num(q.get('players') || store('mystery_players'), 3, 10, 6);
   let caseNo = num(q.get('case') || store('mystery_case'), 1, M.MAX_CASE, 1);
-  let turn = 0, imposter = 0;
+  let lang = q.get('lang') === 'es' || q.get('lang') === 'en' ? q.get('lang') : M.getLang();   // the TV's QR code carries its language
+  let turn = 0, imposter = 0, revealed = false, seen = {};
+  const tr = (en, es) => lang === 'es' ? es : en;
+  const P = n => tr('Player ', 'Jugador ') + n, C = n => tr('Case ', 'Caso ') + n;
 
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
-  function paintSetup() { $('vPlayers').textContent = players; $('vCase').textContent = 'Case ' + caseNo; store('mystery_players', players); store('mystery_case', caseNo); }
+  // which players have looked at their card on THIS phone, kept for this case so a reload does not lose it
+  const seenKey = () => caseNo + '-' + players;
+  function loadSeen() { seen = {}; try { const o = JSON.parse(store('mystery_seen') || '{}'); if (o.key === seenKey()) for (const n of o.list || []) seen[n] = true; } catch (e) { } }
+  function saveSeen() { store('mystery_seen', JSON.stringify({ key: seenKey(), list: Object.keys(seen).map(Number) })); }
+  // the link another phone can scan to join this same case
+  function joinUrl() { return location.origin + location.pathname + '?case=' + caseNo + '&players=' + players + '&lang=' + lang; }
+  function paintQR() {
+    const c = $('qr'); try { const k = window.qrcode(0, 'M'); k.addData(joinUrl()); k.make(); const n = k.getModuleCount(), px = 4, pad = 2; c.width = c.height = (n + pad * 2) * px;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let x = 0; x < n; x++) if (k.isDark(r, x)) g.fillRect((x + pad) * px, (r + pad) * px, px, px); c.style.display = ''; $('tQr').style.display = '';
+    } catch (e) { c.style.display = 'none'; $('tQr').style.display = 'none'; }
+  }
+  // every fixed word on the page, in the chosen language
+  // Every word on the phone is in both languages: the chosen one first, the other under it, smaller.
+  function bi(id, en, es) { const el = typeof id === 'string' ? $(id) : id, pair = lang === 'es' ? [es, en] : [en, es]; el.textContent = ''; el.classList.add('bi2');
+    pair.forEach((t, i) => { if (i && t === pair[0]) return; const sp = document.createElement('span'); sp.textContent = t; el.appendChild(sp); }); }
+  const Pn = n => ['Player ' + n, 'Jugador ' + n], Cn = n => ['Case ' + n, 'Caso ' + n];
+  function paintWords() {
+    document.documentElement.lang = lang;
+    $('tTitle').innerHTML = lang === 'es' ? 'El <b>MISTERIO</b> de Bernard<span class="alt">Bernard\'s Mystery</span>' : 'Bernard\'s <b>MYSTERY</b><span class="alt">El Misterio de Bernard</span>';
+    bi('tIntro', 'Secret cards on your phone. Everybody taps their own player number to see their card. No phone? Share one.', 'Cartas secretas en tu teléfono. Cada quien toca su propio número de jugador para ver su carta. ¿Sin teléfono? Compartan uno.');
+    $('tPlayers').textContent = lang === 'es' ? 'Jugadores · Players' : 'Players · Jugadores'; $('tCase').textContent = lang === 'es' ? 'Número de caso (el de la TV) · Case number' : 'Case number (same as the TV) · Número de caso';
+    $('vLang').textContent = lang === 'es' ? 'Español primero' : 'English first';
+    bi('bStart', 'GET THE CARDS', 'VER LAS CARTAS'); bi('bShow', 'SHOW MY CARD', 'VER MI CARTA'); bi('bNext', 'HIDE MY CARD', 'ESCONDER MI CARTA');
+    bi('tPick', 'Tap YOUR player number', 'Toca TU número de jugador');
+    const all = players - Object.keys(seen).length <= 0;
+    bi('tPickTip', 'Count off around the table to get your number. Sharing a phone? Pass it on and each player taps their own.' + (all ? ' Everyone has looked on this phone.' : ''),
+      'Cuenten alrededor de la mesa para saber su número. ¿Comparten teléfono? Pásenlo y que cada quien toque el suyo.' + (all ? ' En este teléfono ya miraron todos.' : ''));
+    bi('tQr', 'Another phone? Scan this to join Case ' + caseNo + '.', '¿Otro teléfono? Escanea esto para unirte al Caso ' + caseNo + '.');
+    const nx = caseNo % M.MAX_CASE + 1;
+    bi('bNextCase', 'NEXT CASE  (Case ' + nx + ')', 'SIGUIENTE CASO  (Caso ' + nx + ')'); bi('bReveal', 'Reveal the imposter (after the vote!)', 'Revelar al impostor (¡después de votar!)');
+    bi('bSetup', 'Change players or case', 'Cambiar jugadores o caso'); bi('bBack', 'Not me! Go back', '¡No soy yo! Volver');
+    if (revealed) bi('reveal', 'The imposter was Player ' + (imposter + 1) + '!', 'El impostor era el Jugador ' + (imposter + 1) + '.'); else $('reveal').textContent = '';
+  }
+  function paintSetup() { $('vPlayers').textContent = players; $('vCase').textContent = lang === 'es' ? 'Caso ' + caseNo + ' · Case ' + caseNo : 'Case ' + caseNo + ' · Caso ' + caseNo; store('mystery_players', players); store('mystery_case', caseNo); M.setLang(lang); paintWords(); }
 
   // The imposter's place comes from the case number and the number of players,
-  // the same sum the TV does, so the TV can say which player it was at the end.
-  function deal() { imposter = M.imposterSlot(caseNo, players); $('reveal').textContent = ''; turn = 0; cover(); }
+  // the same sum on the TV and on every phone, so all the phones agree and the TV can say who it was.
+  function deal() { imposter = M.imposterSlot(caseNo, players); revealed = false; loadSeen(); pick(); }
+  function pick() {
+    bi('pickCase', 'Case ' + caseNo + '  ·  ' + players + ' players', 'Caso ' + caseNo + '  ·  ' + players + ' jugadores');
+    const g = $('grid'); g.innerHTML = '';
+    for (let i = 0; i < players; i++) { const b = document.createElement('button'); b.textContent = i + 1; if (seen[i]) b.className = 'seen'; b.setAttribute('aria-label', P(i + 1)); b.onclick = () => { turn = i; cover(); }; g.appendChild(b); }
+    paintWords(); paintQR(); show('pick');
+  }
   function cover() {
-    $('coverCase').textContent = 'Case ' + caseNo;
-    $('coverWho').textContent = 'Player ' + (turn + 1);
-    $('coverTip').textContent = turn ? 'Pass the phone to Player ' + (turn + 1) + '. Remember your player number! Hold it so only you can see it.' : 'Player 1 goes first. Remember your player number! Hold the phone so only you can see it.';
+    const n = turn + 1;
+    bi('coverCase', ...Cn(caseNo)); bi('coverWho', ...Pn(n));
+    if (seen[turn]) bi('coverTip', 'Player ' + n + ' already looked on this phone. Is that you, and you want to see it again?', 'El Jugador ' + n + ' ya miró su carta en este teléfono. ¿Eres tú y quieres verla otra vez?');
+    else bi('coverTip', 'Only Player ' + n + ' should look. Hold the phone so only you can see it.', 'Solo el Jugador ' + n + ' debe mirar. Sostén el teléfono para que solo tú lo veas.');
     show('cover');
   }
   function card() {
-    const c = M.caseOf(caseNo), imp = turn === imposter, w = imp ? c.hint.toUpperCase() : c.item;
-    $('cardWho').textContent = 'Player ' + (turn + 1) + ' of ' + players;
-    $('cRole').textContent = imp ? 'IMPOSTER' : 'INNOCENT'; $('cRole').className = 'role ' + (imp ? 'imp' : 'inn');
-    $('cSub').textContent = imp ? 'You do not know the item. Your hint:' : 'The secret item is:';
-    $('cWord').textContent = w; $('cWord').className = 'word' + (w.length > 9 ? ' long' : '');
-    $('cTip').textContent = imp ? 'Listen to the others and blend in. If you get caught, you get one guess at the item.' : 'Never say it out loud. Give a clue that shows you know it, without giving it away.';
-    $('bNext').textContent = turn + 1 < players ? 'NEXT' : 'DONE';
+    // both languages on every card: the phone's language first, the other one under it in blue
+    const o = lang === 'es' ? 'en' : 'es', c = M.caseOf(caseNo, lang), c2 = M.caseOf(caseNo, o), imp = turn === imposter;
+    const w = imp ? c.hint.toUpperCase() : c.item, w2 = imp ? c2.hint.toUpperCase() : c2.item;
+    const T = (en, es) => lang === 'es' ? [es, en] : [en, es], two = (el, pair) => { el.textContent = ''; for (const t of pair) { const sp = document.createElement('span'); sp.textContent = t; el.appendChild(sp); } };
+    bi('cardWho', 'Player ' + (turn + 1) + ' of ' + players, 'Jugador ' + (turn + 1) + ' de ' + players);
+    two($('cRole'), T(imp ? 'IMPOSTER' : 'INNOCENT', imp ? 'IMPOSTOR' : 'INOCENTE')); $('cRole').className = 'role ' + (imp ? 'imp' : 'inn');
+    two($('cSub'), imp ? T('You do not know the item. Your hint:', 'No conoces la palabra secreta. Tu pista:') : T('The secret item is:', 'La palabra secreta es:'));
+    const long = Math.max(w.length, w2.length) > 9 ? ' long' : '';
+    $('cWord').textContent = w; $('cWord').className = 'word' + long; $('cWord2').textContent = w2 === w ? '' : w2; $('cWord2').className = 'word two' + long;
+    two($('cTip'), imp ? T('Listen to the others and blend in. If you get caught, you get one guess at the item.', 'Escucha a los demás y disimula. Si te atrapan, tienes una oportunidad de adivinar la palabra.') : T('Never say it out loud. Give a clue that shows you know it, without giving it away.', 'Nunca la digas en voz alta. Da una pista que muestre que la conoces, sin regalarla.'));
+    seen[turn] = true; saveSeen();
     show('card');
   }
-  function next() {
+  function hide() {
     // wipe the card before anything else, so it can never be seen by the next player
-    $('cWord').textContent = ''; $('cRole').textContent = ''; $('cTip').textContent = '';
-    turn++;
-    if (turn < players) cover(); else { $('doneCase').textContent = 'Case ' + caseNo; show('done'); }
+    $('cWord').textContent = ''; $('cWord2').textContent = ''; $('cRole').textContent = ''; $('cTip').textContent = '';
+    pick();
   }
 
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
@@ -128,11 +195,14 @@
     else caseNo = ((caseNo - 1 + n + M.MAX_CASE) % M.MAX_CASE) + 1;
     paintSetup();
   });
-  $('bStart').onclick = deal; $('bShow').onclick = card; $('bNext').onclick = next; $('bAgain').onclick = deal; $('bReveal').onclick = () => { $('reveal').textContent = 'The imposter was Player ' + (imposter + 1) + '!'; };
+  $('bLang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; paintSetup(); };
+  $('bStart').onclick = deal; $('bShow').onclick = card; $('bNext').onclick = hide; $('bBack').onclick = pick; $('bReveal').onclick = () => { revealed = true; paintWords(); };
   $('bNextCase').onclick = () => { caseNo = caseNo % M.MAX_CASE + 1; paintSetup(); deal(); };
   $('bSetup').onclick = () => show('setup');
+  // leaving the page or switching apps hides an open card
+  document.addEventListener('visibilitychange', () => { if (document.hidden && $('card').classList.contains('on')) hide(); });
   paintSetup();
-  if (q.get('case') && q.get('players')) deal();   // opened from the TV's QR code: already set up, so go straight to Player 1
+  if (q.get('case') && q.get('players')) deal();   // opened from a QR code: already set up, so go straight to the player numbers
 })();
 </script>
 </body>

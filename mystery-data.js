@@ -9,7 +9,8 @@
    The innocents' cards show the item. The imposter's card shows only
    the hint.
 
-   To add an item, add a line to ITEMS: [the item, the imposter's hint].
+   To add an item, add a line to ITEMS: [the item, the imposter's hint],
+   and the same item in Spanish at the same place in ITEMS_ES.
    Adding items re-mixes which case number has which item, so bump the
    ?v= number wherever mystery-data.js is loaded (the TV and the phone
    must load the same list).
@@ -67,16 +68,71 @@ const ITEMS = [
   ['SQUEAKY TOY', 'something a dog loves'], ['LEASH', 'something for a walk'], ['DOG BED', 'something for a nap'], ['BELLY RUB', 'something a dog loves'], ['BATH TIME', 'something a dog hates'],
   ['FETCH', 'a game'], ['VACUUM CLEANER', 'something a dog hates'], ['DOORBELL', 'something that makes a dog bark']
 ];
+// The same list in Spanish, in the same order: [the item, the imposter's hint]. Line N here is line N of ITEMS.
+const ITEMS_ES = [
+  ['MAÍZ', 'una verdura'], ['PIZZA', 'una comida para compartir'], ['PLÁTANO', 'una fruta'], ['HELADO', 'algo frío y dulce'], ['PALOMITAS', 'una merienda'],
+  ['TACO', 'una comida que se come con la mano'], ['PANQUEQUES', 'un desayuno'], ['SANDÍA', 'una fruta'], ['ZANAHORIA', 'una verdura'], ['PERRO CALIENTE', 'una comida de parrillada'],
+  ['GALLETA', 'algo dulce'], ['ESPAGUETIS', 'una comida de cena'], ['MANZANA', 'una fruta'], ['DONA', 'algo dulce'], ['QUESO', 'una comida'],
+  ['ELEFANTE', 'un animal grande'], ['PINGÜINO', 'un ave'], ['JIRAFA', 'un animal alto'], ['TIBURÓN', 'un animal del mar'], ['MONO', 'un animal de la selva'],
+  ['VACA', 'un animal de granja'], ['RANA', 'un animal pequeño'], ['MARIPOSA', 'un insecto'], ['DELFÍN', 'un animal del mar'], ['FLAMENCO', 'un ave'],
+  ['GATO', 'una mascota'], ['CABALLO', 'un animal de granja'], ['BÚHO', 'un ave'], ['TORTUGA', 'un animal lento'], ['LEÓN', 'un animal salvaje'],
+  ['PLAYA', 'un lugar al aire libre'], ['ESCUELA', 'un lugar del pueblo'], ['AEROPUERTO', 'un lugar para viajar'], ['ZOOLÓGICO', 'un lugar para visitar'], ['PARQUE DE PERROS', 'un lugar al aire libre'],
+  ['BIBLIOTECA', 'un lugar silencioso'], ['PISCINA', 'un lugar para mojarse'], ['PARQUE INFANTIL', 'un lugar para jugar'], ['CINE', 'un lugar del pueblo'], ['COCINA', 'un cuarto de la casa'],
+  ['BICICLETA', 'algo para montar'], ['AVIÓN', 'algo que vuela'], ['AUTOBÚS ESCOLAR', 'algo con ruedas'], ['BARCO', 'algo en el agua'], ['CAMIÓN DE BOMBEROS', 'algo con ruedas'],
+  ['TREN', 'algo para montar'], ['PATINETA', 'algo con ruedas'], ['COHETE', 'algo que vuela'],
+  ['PELOTA DE TENIS', 'un juguete'], ['PARAGUAS', 'algo para el mal tiempo'], ['CEPILLO DE DIENTES', 'algo del baño'], ['MOCHILA', 'algo para la escuela'], ['ALMOHADA', 'algo del dormitorio'],
+  ['GAFAS DE SOL', 'algo que te pones'], ['GLOBO', 'algo de una fiesta'], ['GUITARRA', 'algo que hace música'], ['MUÑECO DE NIEVE', 'algo del invierno'], ['ARCOÍRIS', 'algo en el cielo'],
+  ['PASTEL DE CUMPLEAÑOS', 'algo de una fiesta'], ['CASA DEL ÁRBOL', 'algo en el patio'], ['LUNA', 'algo en el cielo'], ['FOGATA', 'algo de un campamento'], ['BALÓN DE FÚTBOL', 'algo para un deporte'],
+  ['TAMBORES', 'algo que hace música'], ['LINTERNA', 'algo para la oscuridad'], ['CASTILLO DE ARENA', 'algo de la playa'], ['COMETA', 'algo que vuela'], ['BURBUJAS', 'algo que se sopla'],
+  ['GRANIZADO', 'algo frío y dulce'], ['PUP CUP', 'una golosina para perros'], ['HUESO', 'algo que a un perro le encanta'], ['JEEP', 'algo que se maneja'],
+  // de fantasía
+  ['DRAGÓN', 'una criatura de fantasía'], ['UNICORNIO', 'una criatura de fantasía'], ['SIRENA', 'alguien de un cuento de hadas'], ['PIRATA', 'alguien en un barco'], ['MAGO', 'alguien con magia'],
+  ['SUPERHÉROE', 'alguien que salva el día'], ['ROBOT', 'algo del futuro'], ['FANTASMA', 'algo que da miedo'], ['EXTRATERRESTRE', 'alguien de muy lejos'], ['COFRE DEL TESORO', 'algo que quieren los piratas'],
+  ['VARITA MÁGICA', 'algo con magia'], ['CASTILLO', 'un lugar de un cuento de hadas'], ['ZOMBI', 'algo que da miedo'], ['NINJA', 'alguien sigiloso'], ['HADA', 'alguien con alas'],
+  // dinosaurios y animales salvajes
+  ['T-REX', 'un dinosaurio'], ['VOLCÁN', 'algo de la naturaleza'], ['COCODRILO', 'un animal con dientes grandes'], ['PULPO', 'un animal del mar'], ['CANGURO', 'un animal que salta'],
+  ['PANDA', 'un oso'], ['PEREZOSO', 'un animal lento'], ['LORO', 'un ave'], ['MEDUSA', 'un animal del mar'], ['ARAÑA', 'un bicho'],
+  ['MURCIÉLAGO', 'un animal de la noche'], ['ZORRILLO', 'un animal apestoso'], ['HÁMSTER', 'una mascota'], ['ARDILLA', 'un animal del patio'], ['MANATÍ', 'un animal de Florida'],
+  // el espacio
+  ['ASTRONAUTA', 'un trabajo'], ['SATURNO', 'algo en el espacio'], ['ESTRELLA FUGAZ', 'algo en el cielo'], ['NAVE ESPACIAL', 'algo que vuela'], ['EL SOL', 'algo en el cielo'],
+  // juegos y diversión
+  ['MONTAÑA RUSA', 'una atracción'], ['RUEDA DE LA FORTUNA', 'una atracción'], ['TOBOGÁN DE AGUA', 'algo de un parque acuático'], ['TRAMPOLÍN', 'algo para saltar'], ['CASA INFLABLE', 'algo de una fiesta'],
+  ['PIÑATA', 'algo de una fiesta'], ['FUEGOS ARTIFICIALES', 'algo ruidoso'], ['VIDEOJUEGO', 'algo para jugar'], ['LAS ESCONDIDAS', 'un juego'], ['GUERRA DE ALMOHADAS', 'algo de una pijamada'],
+  ['BÚSQUEDA DEL TESORO', 'un juego'], ['SLIME', 'algo blandito'], ['GLOBO DE AGUA', 'algo para un día caluroso'], ['CARROS CHOCONES', 'una atracción'], ['TRUCO DE MAGIA', 'un tipo de espectáculo'],
+  // deportes
+  ['BALONCESTO', 'un deporte'], ['TABLA DE SURF', 'algo de la playa'], ['BOLICHE', 'un juego'], ['KARATE', 'un deporte'], ['PATINES DE HIELO', 'algo que te pones'],
+  ['TROFEO', 'algo que se gana'], ['CARRITO DE GOLF', 'algo que se maneja'], ['GAFAS DE NATACIÓN', 'algo que te pones'],
+  // trabajos
+  ['BOMBERO', 'un trabajo'], ['CHEF', 'un trabajo'], ['DENTISTA', 'un trabajo'], ['PAYASO', 'alguien gracioso'], ['SALVAVIDAS', 'alguien en la playa'],
+  ['MAESTRA', 'un trabajo'], ['CARTERO', 'alguien a quien le ladra un perro'], ['VETERINARIO', 'alguien a quien visita un perro'],
+  // cosas ricas
+  ['ALGODÓN DE AZÚCAR', 'algo dulce'], ['CHUPETA', 'un caramelo'], ['CHICLE', 'un caramelo'], ['BATIDO', 'algo frío y dulce'], ['PAPAS FRITAS', 'un acompañante'],
+  ['NUGGETS', 'un favorito de los niños'], ['MACARRONES CON QUESO', 'una comida de cena'], ['CUPCAKE', 'algo dulce'], ['PEPINILLO', 'algo agrio'], ['COCO', 'algo de una palmera'],
+  ['MALVAVISCO', 'algo para una fogata'], ['WAFFLE', 'un desayuno'], ['SUSHI', 'una comida de cena'], ['PALETA DE HIELO', 'algo frío y dulce'], ['BURRITO', 'una comida que se come con la mano'],
+  // fiestas y estaciones
+  ['CALABAZA', 'algo del otoño'], ['ÁRBOL DE NAVIDAD', 'algo de diciembre'], ['HUEVO DE PASCUA', 'algo que se busca'], ['BOLA DE NIEVE', 'algo del invierno'], ['REGALO', 'algo que se desenvuelve'],
+  ['DISFRAZ', 'algo que te pones'], ['HADA DE LOS DIENTES', 'alguien que visita de noche'],
+  // Miami y viajes
+  ['CRUCERO', 'algo en el agua'], ['PALMERA', 'algo de la playa'], ['CAIMÁN', 'un animal de Florida'], ['MOTO ACUÁTICA', 'algo en el agua'], ['MALETA', 'algo para un viaje'],
+  ['HOTEL', 'un lugar para un viaje'], ['LIMUSINA', 'algo en que te paseas'], ['HELICÓPTERO', 'algo que vuela'], ['SUBMARINO', 'algo bajo el agua'], ['GLOBO AEROSTÁTICO', 'algo que vuela'],
+  ['CAMIÓN MONSTRUO', 'algo con ruedas grandes'], ['CUATRIMOTO', 'algo para montar'], ['TÚNEL', 'algo por donde pasas en carro'],
+  // el mundo de Bernard
+  ['JUGUETE CHILLÓN', 'algo que a un perro le encanta'], ['CORREA', 'algo para un paseo'], ['CAMA DE PERRO', 'algo para una siesta'], ['CARICIAS EN LA PANZA', 'algo que a un perro le encanta'], ['LA HORA DEL BAÑO', 'algo que un perro odia'],
+  ['BUSCAR LA PELOTA', 'un juego'], ['ASPIRADORA', 'algo que un perro odia'], ['TIMBRE', 'algo que hace ladrar a un perro']
+];
 function rng(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // a fixed, mixed-up order of all the items, so the topics take turns. It is the same on the TV and on the phone.
 const ORDER = (() => { const a = Array.from({ length: ITEMS.length }, (_, i) => i), R = rng(20261211); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } a.splice(a.indexOf(0), 1); a.unshift(0); return a; })(); // Case 1 is always CORN
 const MAX_CASE = 999;
-// case number -> the secret item and the imposter's hint
-function caseOf(no) {
-  no = Math.max(1, Math.min(MAX_CASE, no | 0)); const k = (no - 1) % ITEMS.length, it = ITEMS[ORDER[k]];
+// case number -> the secret item and the imposter's hint. lang 'es' gives the same case in Spanish.
+function caseOf(no, lang) {
+  no = Math.max(1, Math.min(MAX_CASE, no | 0)); const k = (no - 1) % ITEMS.length, es = lang === 'es' && ITEMS_ES.length === ITEMS.length, it = (es ? ITEMS_ES : ITEMS)[ORDER[k]];
   return { no, item: it[0], hint: it[1] };
 }
+// the language everybody picked last: 'en' or 'es'. The TV, the phone and the print page all share it.
+function getLang() { try { return localStorage.getItem('mystery_lang') === 'es' ? 'es' : 'en'; } catch (e) { return 'en'; } }
+function setLang(l) { try { localStorage.setItem('mystery_lang', l === 'es' ? 'es' : 'en'); } catch (e) { } }
 // which of the cards in this case is the imposter's (0 = the first card printed)
 function imposterSlot(no, players) { return Math.floor(rng(no * 7919 + players * 104729 + 17)() * players); }
-window.MYSTERY = { ITEMS, MAX_CASE, caseOf, imposterSlot, rng };
+window.MYSTERY = { ITEMS, ITEMS_ES, MAX_CASE, caseOf, imposterSlot, rng, getLang, setLang };
 })();
