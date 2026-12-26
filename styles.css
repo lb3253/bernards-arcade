@@ -1005,7 +1005,7 @@ footer, .snesfoot{ color:#8f9bb8 !important; }
 @media (prefers-reduced-motion:reduce){ #home .scrim::before, #home .scrim::after, .star::before, .pick.cab.is-center .cab-bezel, .marquee .bulbs i{ animation:none !important } }
 
 #pickKeep .thumb{background-image:url("/art/card-keep.jpg?v=3") !important;background-size:cover !important;background-position:50% 60% !important}
-#pickCabin .thumb{background-image:url("/art/card-cabin.jpg?v=1") !important;background-size:cover !important;background-position:50% 50% !important}
+#pickCabin .thumb{background-image:url("/art/card-cabin.jpg?v=2") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickBman .thumb{background-image:url("/art/card-bernardman.jpg?v=1") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickMystery .thumb{background-image:url("/art/card-mystery.jpg?v=1") !important;background-size:cover !important;background-position:50% 50% !important}
 #pickBingo .thumb{background-image:url("/art/card-bingo.jpg?v=2") !important;background-size:cover !important;background-position:50% 50% !important}
