@@ -480,7 +480,7 @@ window.CB = {
   set(o) { if (o.dog) { dog.x = o.dog[0]; dog.y = o.dog[1]; } if (o.wait != null) wait = o.wait; if (o.hearts != null) hearts = o.hearts; if (o.left != null) left = o.left; if (o.round != null) round = o.round; if (o.next) lastKinds = [o.next === 'out' ? 'ball' : 'out', o.next === 'out' ? 'ball' : 'out']; if (o.easy != null) easy = o.easy; },
   poster() { // card art (used to make art/card-cabin.jpg)
     running = false; cancelAnimationFrame(raf); backdrop(.25); fire();
-    text(ctx, 'BERNARD', W / 2, 96, 78, '#FFFFFF', INK, 'center', 13, 380); text(ctx, 'IN THE', W / 2, 166, 50, '#FFFFFF', INK, 'center', 10); text(ctx, 'CABIN', W / 2, 250, 112, '#FFD23F', INK, 'center', 18, 380);
+    text(ctx, 'BERNARD', W / 2, 70, 62, '#FFFFFF', INK, 'center', 11, 330); text(ctx, 'IN THE', W / 2, 122, 36, '#FFFFFF', INK, 'center', 8); text(ctx, 'CABIN', W / 2, 190, 92, '#FFD23F', INK, 'center', 15, 330);
     ell(ctx, 420, 500, 120, 18); fs(ctx, 'rgba(0,0,0,.3)'); bern(ctx, 1, 420, 512, 190, true); ball(560, 486, 16); ball(604, 500, 11);
     ctx.save(); ctx.translate(610, 400); ctx.scale(1.8, 1.8); drawTita(0, 0, true); ctx.restore(); bubble = null; speech('Do you...?', 596, 372, false);
     present();
