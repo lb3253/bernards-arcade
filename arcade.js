@@ -48,12 +48,12 @@ loadSpr("jramp","/art/spr-jramp.png");
 loadSpr("jstop","/art/spr-jstop.png");
 loadSpr("jscrub","/art/spr-jscrub.png");
 loadSpr("skyJeep","/art/sky-jeep.jpg");
-loadSpr("hopNic","/art/spr-hop-nic.png");
-loadSpr("hopGiulia","/art/spr-hop-giulia.png");
-loadSpr("hopBernard","/art/spr-hop-bernard.png");
+loadSpr("hopNic","/art/spr-hop-nic.png?v=2");
+loadSpr("hopGiulia","/art/spr-hop-giulia.png?v=2");
+loadSpr("hopBernard","/art/spr-hop-bernard.png?v=2");
 loadSpr("hopSwim","/art/spr-hop-swim.png");
-loadSpr("hopNicHop","/art/spr-hop-nic-hop.png");
-loadSpr("hopGiuliaHop","/art/spr-hop-giulia-hop.png");
+loadSpr("hopNicHop","/art/spr-hop-nic-hop.png?v=2");
+loadSpr("hopGiuliaHop","/art/spr-hop-giulia-hop.png?v=2");
 loadSpr("hopGrassTop","/art/spr-hop-grass-top.png");
 loadSpr("hopGrassTop2","/art/spr-hop-grass-top2.png");
 loadSpr("hopRoadTop","/art/spr-hop-road-top.png");
@@ -71,6 +71,10 @@ loadSpr("hopDuck","/art/spr-hop-duck.png");
 loadSpr("hopTube","/art/spr-hop-tube.png");
 loadSpr("hopSprinkler","/art/spr-hop-sprinkler.png");
 loadSpr("hopTree","/art/spr-hop-tree.png");
+loadSpr("hopStar","/art/spr-hop-star.png");
+loadSpr("hopChew","/art/spr-hop-chew.png");
+loadSpr("hopJeep","/art/spr-hop-jeep.png");
+loadSpr("hopRun","/art/spr-ka-bernard.png?v=2");
 loadSpr("hopBall","/art/spr-hop-ball.png");
 loadSpr("hopBone","/art/spr-hop-bone.png");
 ["hopBall","hopBernard","hopNic","hopGiulia","hopTree"].forEach(n=>{ SPR[n].addEventListener("load",()=>{ try{ bakeBallSprites(); if(typeof makeBalliesPoster==="function") makeBalliesPoster(); if(typeof makeMemoPoster==="function") makeMemoPoster(); if(typeof makeCupsPoster==="function") makeCupsPoster(); }catch(e){} }); });
@@ -6881,49 +6885,34 @@ function startJeep(){
 
 // ================================================================
 //  LANE HOPPERS WITH BERNARD  —  Nick or Giulia, Bernard the ferry
-//  Glossy 3/4 isometric endless hopper. Companion, never a rival.
+//  Endless hopper: streets, creeks, tracks and yards. Three hearts, and a
+//  picnic every 25 rows where the other kid is waiting for you.
+//  Companion, never a rival.
+//
+//  QUICK EDIT GUIDE
+//    worlds (colours, light) ... H_WORLDS     rows between picnics ... H_PICNIC
+//    what lies on the grass .... hSpawnPickup  points .................. H_POINTS
 // ================================================================
 const H_COLS = 9;
 const H_PLAY0 = 1, H_PLAY1 = 7;
-const H_TW = 100, H_TH = 76, H_LIP = 0, H_SKEW = 0;
-const H_ORIGIN = 548;
+const H_TW = 100, H_TH = 76;
+const H_ORIGIN = 520;
 const H_FERRY_CD = 6;
-const H_HOP_DUR = 0.18;
-const H_BIKE_HOPS = 8;
-const H_CAR_PAL = [
-  {body:"#e44545", dark:"#9a1c1c", win:"#d7f1ff", chrome:"#e8e4dc"},
-  {body:"#f0c12e", dark:"#b07a10", win:"#fff4c8", chrome:"#efeae0"},
-  {body:"#3ea0e8", dark:"#1a5f9c", win:"#e7f5ff", chrome:"#e8e4dc"},
-  {body:"#4ecf86", dark:"#1b7a46", win:"#e4ffef", chrome:"#e8e4dc"},
-  {body:"#f2783a", dark:"#a03c12", win:"#ffe8d4", chrome:"#efeae0"},
-  {body:"#c9cdd4", dark:"#6a7078", win:"#eef6ff", chrome:"#ffffff"}
+const H_HOP_DUR = 0.17;
+const H_BIKE_HOPS = 10;
+const H_PICNIC = 25;
+const H_START = 2;
+const H_HEARTS = 3;
+const H_ROAD_LEN = H_COLS + 5;       // cars and floats loop round this many columns
+const H_POINTS = { ball:25, bone:10, squirrel:15, picnic:50, streak:10 };
+const H_WORLDS = [
+  { name:"OAK GROVE PARK", g1:"#93d64f", g2:"#83c943", blade:"#5fa52c", soil:"#9a6a3c", soil2:"#7a4f2a", w1:"#3fc4e6", w2:"#1f9fd0", road:"#5b6070", light:null, night:0, snow:0 },
+  { name:"SUNSET LAKE",    g1:"#b4dc5a", g2:"#a4d04c", blade:"#7fae36", soil:"#a8643a", soil2:"#824626", w1:"#5fb4dc", w2:"#3a86c4", road:"#665d6c", light:"#ffd9b4", night:0, snow:0 },
+  { name:"FIREFLY NIGHT",  g1:"#74bd5c", g2:"#66ae51", blade:"#47883a", soil:"#80583c", soil2:"#5f3f2a", w1:"#3a9fd4", w2:"#2478b4", road:"#555a70", light:"#6f7cc4", night:1, snow:0 },
+  { name:"SNOW DAY",       g1:"#f4faff", g2:"#e4f0fb", blade:"#c3d8ea", soil:"#a9b9cc", soil2:"#8597ae", w1:"#8fd9f2", w2:"#58b3dc", road:"#6b7486", light:null, night:0, snow:1 }
 ];
-const H_CAR_KINDS = ["sedan","suv","pickup"];
-
-// ------------------------------------------------------------
-//  Drop-in image overrides for Lane Hoppers environment sprites.
-//  Paste a base64 PNG as a data URI to replace a generated sprite:
-//      tree_0: "data:image/png;base64,iVBOR..."
-//  Leave a key as null to use the high-res baked sprite instead.
-//  Everything stays in this one file — no extra network requests.
-// ------------------------------------------------------------
-const SPRITE_OVERRIDES = {
-  grass_0:null, grass_1:null, grass_2:null,
-  yard_0:null, yard_1:null,
-  road_0:null, road_1:null,
-  water_0:null, water_1:null, water_2:null, water_3:null,
-  tree_0:null, tree_1:null, tree_2:null,
-  car_sedan_0:null, car_sedan_1:null, car_sedan_2:null, car_sedan_3:null, car_sedan_4:null, car_sedan_5:null,
-  car_suv_0:null, car_suv_1:null, car_suv_2:null, car_suv_3:null, car_suv_4:null, car_suv_5:null,
-  car_pickup_0:null, car_pickup_1:null, car_pickup_2:null, car_pickup_3:null, car_pickup_4:null, car_pickup_5:null,
-  toy_pad:null, toy_ring:null, toy_duck:null,
-  sprinkler:null, spray_0:null, spray_1:null, spray_2:null,
-  ball:null, bone:null
-};
-
 let LH = null;
 let H_CHAR = "giulia";
-let H_LAST_CHAR = "";
 
 function hMulberry(s){
   return function(){
@@ -6933,380 +6922,328 @@ function hMulberry(s){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+function hWorldOf(row){ return Math.floor(Math.max(0,row-H_START)/H_PICNIC) % H_WORLDS.length; }
+function hIsPicnic(row){ return row>H_START && (row-H_START)%H_PICNIC===0; }
 
 function newHop(best){
   const seed = (Math.random()*1e9)|0;
   return {
-    t:0, pulse:0, running:true, started:false,
-    score:0, rowScore:0, best:best||0, bonus:0,
+    t:0, pulse:0, running:true, started:false, over:false, overT:0, newBest:false,
+    score:0, rowScore:0, best:best||0, bonus:0, hearts:H_HEARTS, ballies:0, picnics:0,
     rng: hMulberry(seed),
     lanes: [],
-    seq: [],
-    player:{ c:4, r:2, face:1, hop:null, ride:null, squash:0, bob:0 },
-    dog:{ c:4, r:0, face:1, hop:null, squash:0, glow:0 },
-    path: [{c:4,r:2}],
-    cars: [], floats: [], pickups: [], bike:0,
-    particles: [], toasts: [], ripples: [],
-    camC:4, camR:1.15,
+    player:{ c:4, r:H_START, face:1, hop:null, ride:null, squash:0, idle:0 },
+    dog:{ c:3, r:H_START-1, face:1, hop:null, squash:0, glow:0 },
+    path: [{c:4,r:H_START}], safe:{c:4,r:H_START},
+    cars: [], floats: [], pickups: [], critters: [],
+    bike:0, star:0, inv:0, streak:0, streakT:0, queued:null, held:null, heldT:0,
+    particles: [], toasts: [], ripples: [], pops: [],
+    camC:4, camR:1.15, light:0,
     ferry:null, sinceFerry: H_FERRY_CD,
-    booping:0, shake:0, flash:0, flashCol:"80,180,255",
-    prevKey:{up:true,down:true,left:true,right:true,ferry:true}, stickHeld:true, nextGen:18
+    booping:0, boopKind:"", shake:0, flash:0, flashCol:"80,180,255", banner:null,
+    prevKey:{up:true,down:true,left:true,right:true,ferry:true}, stickHeld:true
   };
 }
-function saveHopBest(v){ try{ const o=+localStorage.getItem("hop_best")||0; if(v>o) ARCADE_FLASH.hop=true; localStorage.setItem("hop_best",String(v)); }catch(e){} }
+function saveHopBest(v){ try{ const o=+localStorage.getItem("hop_best")||0; if(v>o) ARCADE_FLASH.hop=true; localStorage.setItem("hop_best",String(Math.max(o,v))); }catch(e){} }
 function loadHopBest(){ try{ const v=+localStorage.getItem("hop_best"); if(v&&LH) LH.best=v; }catch(e){} }
 
 function hToast(text,color){
-  LH.toasts.push({text,color:color||"#fff6c9",x:W/2,y:210,life:1.15});
+  for (const s of LH.toasts) s.y-=30;
+  LH.toasts.push({text,color:color||"#fff6c9",x:W/2,y:232,life:1.5});
 }
+function hPop(c,r,text,color){ LH.pops.push({c,r,text,color:color||"#fff6c9",t:0}); }
 function hPuff(x,y,col,n){
   for(let i=0;i<n;i++){
     const a=rand(0,6.28), s=rand(40,140);
-    LH.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,life:rand(.25,.55),color:col,r:rand(2,5)});
+    LH.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,g:180,life:rand(.25,.55),color:col,r:rand(2,5)});
   }
 }
+function hConfetti(x,y,n){
+  const cols=["#ff5d73","#ffd23f","#5fd35f","#3ab8ff","#a66bff","#ffffff"];
+  for(let i=0;i<n;i++) LH.particles.push({x:x+rand(-60,60),y,vx:rand(-190,190),vy:rand(-430,-150),g:520,life:rand(.9,1.7),color:cols[i%6],r:rand(3,6),paper:rand(0,6)});
+}
+function hAddScore(){
+  LH.score = LH.rowScore + LH.bonus;
+  if (LH.score > LH.best){ if (LH.best>0 && !LH.newBest) hToast("NEW BEST!","#ffe56a"); LH.newBest=true; LH.best=LH.score; saveHopBest(LH.best); }
+}
+function hBonus(n,c,r,col){ LH.bonus+=n; hPop(c,r,"+"+n,col); hAddScore(); }
 
+// ------------------------------------------------------------ building the lanes
 function hLane(row){
   row = Math.round(+row||0);
-  if (row<0) return {type:"grass", row:-1};
+  if (row<0) return {type:"grass", row, deco:[], blocks:[]};
   while (LH.lanes.length <= row) hBuildLane(LH.lanes.length);
-  return LH.lanes[row] || {type:"grass", row};
+  return LH.lanes[row];
 }
-
 function hBuildLane(row){
-  const rnd = LH.rng;
+  const rnd = LH.rng, at=i=>LH.lanes[i]?LH.lanes[i].type:"grass";
+  const prev = at(row-1);
+  let lastW=-99, lastS=-99, lastY=-99, lastT=-99;
+  for (let i=Math.max(0,row-30);i<row;i++){ const t=at(i); if (t==="water") lastW=i; if (t==="street") lastS=i; if (t==="yard") lastY=i; if (t==="tracks") lastT=i; }
+  let run=0; for (let i=row-1;i>=0 && at(i)===prev;i--) run++;
   let type = "grass";
-  const prev = (row>0 && LH.lanes[row-1]) ? LH.lanes[row-1].type : "grass";
-  let lastW = -99, lastS = -99, lastY = -99, lastT = -99;
-  for (let i=0;i<row;i++){
-    const t = LH.lanes[i] && LH.lanes[i].type;
-    if (t==="water") lastW=i;
-    if (t==="street") lastS=i;
-    if (t==="yard") lastY=i;
-    if (t==="tracks") lastT=i;
-  }
   if (row <= 3) type = "grass";
-  else if (row === 5) type = "water";
-  else if (row === 8) type = "street";
+  else if (hIsPicnic(row)) type = "picnic";
+  else if (hIsPicnic(row+1) || hIsPicnic(row-1)) type = "grass";
+  else if (row === 5) type = "street";
+  else if (row === 7 || row === 13) type = "grass";
+  else if (row === 8) type = "water";
   else if (row === 14) type = "tracks";
-  else if (prev==="water" || prev==="yard" || prev==="tracks") type = "grass";
-  else if (prev==="street") type = (rnd()<0.38 ? "street" : "grass");
-  else if (row-lastW >= 6) type = "water";
-  else if (row-lastT >= 9 && row-lastW>2 && row-lastS>1) type = "tracks";
+  else if (prev==="water") type = (run<2 && row>30 && rnd()<.45) ? "water" : "grass";
+  else if (prev==="yard" || prev==="tracks") type = "grass";
+  else if (prev==="street") type = (run<(row>20?3:2) && rnd()<0.45 ? "street" : "grass");
+  else if (row-lastW >= 8) type = "water";
   else if (row-lastS >= 5) type = "street";
+  else if (row-lastT >= 13) type = "tracks";
   else {
     const roll = rnd();
-    if (roll<0.24) type="street";
-    else if (roll<0.44) type="water";
-    else if (roll<0.56 && row-lastY>4) type="yard";
-    else if (roll<0.64 && row-lastT>8) type="tracks";
-    else type="grass";
+    if (roll<0.34) type="street";
+    else if (roll<0.54) type="water";
+    else if (roll<0.67 && row-lastY>4) type="yard";
+    else if (roll<0.74 && row-lastT>8) type="tracks";
   }
-  const lane = { type, row, dir: rnd()<0.5 ? -1 : 1, phase: rnd()*6.28, trees:[] };
+  const lane = { type, row, dir: rnd()<0.5 ? -1 : 1, seed:(rnd()*1e6)|0, deco:[], blocks:[], world:hWorldOf(row) };
   if (type==="grass" || type==="yard"){
-    if (rnd()<0.55) lane.trees.push(0);
-    if (rnd()<0.55) lane.trees.push(H_COLS-1);
+    for (const c of [0,H_COLS-1]){ const k=rnd(); if (k<.86) lane.deco.push({c, k: k<.46?"tree":k<.62?"bush":k<.74?"lamp":"fence", v:rnd()}); }
+  }
+  // bushes and rocks to hop around: never two rows running, so there is always a way through
+  if (type==="grass" && row>5 && !hIsPicnic(row+1) && !hIsPicnic(row-1) && !(LH.lanes[row-1].blocks||[]).length && H_DRY[at(row-1)] && rnd()<.6){
+    const n = 1+((rnd()*Math.min(3,1+row/25))|0);
+    for (let i=0;i<n;i++){ const c=H_PLAY0+((rnd()*7)|0); if (c!==2 && c!==6 && !lane.blocks.some(b=>Math.abs(b.c-c)===2||b.c===c)) lane.blocks.push({c, k: rnd()<.6?"bush":"rock", v:rnd()}); }
   }
   if (type==="yard"){
     lane.sprinklers = [];
-    const n = 1 + (rnd()<0.5?1:0);
-    const used={};
+    const n = 1 + (rnd()<0.6?1:0);
     for(let i=0;i<n;i++){
-      const c = H_PLAY0 + 1 + ((rnd()* (H_PLAY1-H_PLAY0-1))|0);
-      if (used[c] || c===4) continue;
-      used[c]=1;
+      const c = H_PLAY0 + ((rnd()*7)|0);
+      if (lane.sprinklers.some(s=>Math.abs(s.c-c)<2)) continue;
       lane.sprinklers.push({c, phase: rnd()*4, period: 2.6 + rnd()*1.0});
     }
   }
-  if (type==="tracks"){
-    lane.clock = rnd()*4;
-    lane.period = 11 + rnd()*3;
-    lane.warn = false;
-    lane.trainOn = false;
-    lane.trainCol = -8;
-    lane.trainW = 5.4;
-  }
+  if (type==="tracks"){ lane.clock = rnd()*3; lane.period = 10 + rnd()*3; lane.warn = false; lane.trainOn = false; lane.trainCol = -8; lane.trainW = 5.4; }
   LH.lanes[row] = lane;
   if (type==="street") hSpawnCars(lane);
   if (type==="water") hSpawnFloats(lane);
-  if ((type==="grass"||type==="yard") && row>3 && rnd()<0.34) hSpawnPickup(row);
+  if ((type==="grass"||type==="yard") && row>3){
+    if (rnd()<0.5) hSpawnPickup(lane);
+    if (type==="grass" && row>8 && !lane.blocks.length && rnd()<.22) LH.critters.push({row, c:rnd()<.5?1:7, dir:1, t:rnd()*3, gone:0});
+  }
   return lane;
 }
 function hSpawnCars(lane){
-  const dist = Math.max(0, lane.row-4);
-  const speed = Math.min(2.3, 1.05 + dist*0.035 + LH.rng()*0.25);
-  const gap = Math.max(3.6, 5.6 - dist*0.03);
-  let col = LH.rng()*gap;
-  const dir = lane.dir;
-  const row = lane.row|0;
-  let palI = (LH.rng()*H_CAR_PAL.length)|0;
-  const palStep = 1 + ((LH.rng()*(H_CAR_PAL.length-1))|0);
-  while (col < H_COLS+4){
-    palI = (palI + palStep) % H_CAR_PAL.length;
-    LH.cars.push({
-      row, col: dir>0 ? col-2 : H_COLS+2-col,
-      dir, speed, w: 1.25,
-      pal: H_CAR_PAL[palI],
-      palI,
-      kind: H_CAR_KINDS[(LH.rng()*H_CAR_KINDS.length)|0],
-      w: 1.55
-    });
-    col += gap + LH.rng()*1.15;
+  const rnd=LH.rng, dist=Math.max(0,lane.row-4);
+  lane.speed = Math.min(2, 1.1 + dist*0.013) + rnd()*0.7;
+  const n = 2 + (rnd()<Math.min(.7,.2+dist*.01)?1:0), step=H_ROAD_LEN/n, off=rnd()*step;
+  const jeepAt = lane.row>8 && rnd()<.3 ? 0 : -1;
+  let pal=(rnd()*4)|0;
+  for (let i=0;i<n;i++){
+    pal=(pal+1+((rnd()*3)|0))%4;
+    LH.cars.push({ row:lane.row, col: off+i*step+(rnd()-.5)*Math.max(0,step-3.6)*.8-2.5, dir:lane.dir, speed:lane.speed, w:1.55, palI:pal, jeep:i===jeepAt, gave:false, bump:rnd()*6 });
   }
 }
 function hSpawnFloats(lane){
-  const dir = lane.dir;
-  const speed = 0.55 + LH.rng()*0.18;
-  const kinds = ["pad","ring","duck"];
-  const slots = [1.6, 4.0, 6.4];
-  for (let i=0;i<slots.length;i++){
-    LH.floats.push({
-      row: lane.row|0,
-      col: slots[i] + (LH.rng()-0.5)*0.25,
-      dir, speed,
-      kind: kinds[i%kinds.length],
-      bob: LH.rng()*6.28
-    });
-  }
+  const rnd=LH.rng;
+  lane.speed = Math.min(1.25, 0.5 + rnd()*0.25 + lane.row*.004);
+  const kinds=["pad","ring","duck","tube"], n = lane.row<30?6:5, step=H_ROAD_LEN/n; let k=(rnd()*4)|0;
+  for (let i=0;i<n;i++) LH.floats.push({ row:lane.row, col:i*step-2.5+(rnd()-0.5)*0.4, dir:lane.dir, speed:lane.speed, kind:kinds[(k+i)%4], bob:rnd()*6.28, dip:0 });
 }
-function hSpawnPickup(row){
-  const c = H_PLAY0 + ((LH.rng()*(H_PLAY1-H_PLAY0+1))|0);
-  const roll = LH.rng();
-  const kind = (row>6 && roll<0.14) ? "bike" : roll<0.6 ? "ball" : "bone";
-  LH.pickups.push({row, c, kind, taken:false, bob:LH.rng()*4});
+function hSpawnPickup(lane){
+  const rnd=LH.rng, free=[]; for (let c=H_PLAY0;c<=H_PLAY1;c++) if (!lane.blocks.some(b=>b.c===c) && !(lane.sprinklers||[]).some(s=>s.c===c)) free.push(c);
+  const c=free[(rnd()*free.length)|0], roll=rnd(), far=lane.row>6;
+  const kind = far&&roll<.07 ? "bike" : far&&roll<.14 ? "star" : far&&roll<.21 ? "chew" : far&&roll<.25 ? "heart" : roll<.72 ? "ball" : "bone";
+  LH.pickups.push({row:lane.row, c, kind, taken:false, bob:rnd()*4});
 }
 
-function hIso(c, r){
-  return {
-    x: W/2 + (c - LH.camC) * H_TW,
-    y: H_ORIGIN - (r - LH.camR) * H_TH
-  };
-}
-function hDepth(c,r){ return r*20 + c; }
-
-function hSprayOn(sp, t){
-  const u = (t + sp.phase) % sp.period;
-  return u < sp.period * 0.42;
-}
+// ------------------------------------------------------------ rules
+function hIso(c, r){ return { x: W/2 + (c - LH.camC) * H_TW, y: H_ORIGIN - (r - LH.camR) * H_TH }; }
+function hSprayOn(sp, t){ return (t + sp.phase) % sp.period < sp.period * 0.42; }
 function hCarHits(c, r, margin){
   r = Math.round(r);
-  const m = margin===undefined ? 0.18 : margin;
-  for (const car of LH.cars){
-    if ((car.row|0)!==r) continue;
-    if (hLane(car.row).type!=="street") continue;
-    if (Math.abs(car.col - c) < car.w*0.5 + m) return car;
-  }
+  if (hLane(r).type!=="street") return null;
+  const m = margin===undefined ? 0.16 : margin;
+  for (const car of LH.cars) if (car.row===r && Math.abs(car.col - c) < car.w*0.5 + m) return car;
   return null;
 }
 function hTrainHits(c, r){
-  r = Math.round(r);
   const lane = hLane(r);
-  if (lane.type!=="tracks" || !lane.trainOn) return null;
-  if (Math.abs((lane.trainCol||0) - c) < (lane.trainW||5)*0.48 + 0.35) return lane;
-  return null;
+  return lane.type==="tracks" && lane.trainOn && Math.abs(lane.trainCol - c) < lane.trainW*0.48 + 0.3 ? lane : null;
 }
 function hPadAt(c, r, slop){
-  slop = slop==null ? 0.55 : slop;
-  let best=null, bd=9;
-  for (const f of LH.floats){
-    if (f.row!==r) continue;
-    const d=Math.abs(f.col - c);
-    if (d<slop && d<bd){ bd=d; best=f; }
-  }
+  let best=null, bd=slop;
+  for (const f of LH.floats){ if (f.row!==r) continue; const d=Math.abs(f.col - c); if (d<bd){ bd=d; best=f; } }
   return best;
 }
-function hCanStand(c, r){
-  if (c < H_PLAY0-0.2 || c > H_PLAY1+0.2) return false;
-  if (r < 0) return false;
+function hSafe(){ return LH.inv>0 || LH.star>0; }
+function hBlocked(c,r){ return hLane(r).blocks.some(b=>b.c===Math.round(c)); }
+// what is wrong with standing here? (null = nothing)
+function hTrouble(c, r){
   const lane = hLane(r);
-  if (lane.type==="street") return !hCarHits(c,r,0.02);   // landing: only a real overlap counts
-  if (lane.type==="tracks") return !hTrainHits(c,r);
-  if (lane.type==="water") return !!hPadAt(c,r,0.62);
-  if (lane.type==="yard"){
-    for (const sp of (lane.sprinklers||[])){
-      if (sp.c===Math.round(c) && hSprayOn(sp, LH.t)) return false;
-    }
-  }
-  return true;
+  if (lane.type==="street" && !hSafe() && hCarHits(c,r)) return ["Watch the cars!","bump"];
+  if (lane.type==="tracks" && !hSafe() && hTrainHits(c,r)) return ["Choo choo!","bump"];
+  if (lane.type==="yard" && !hSafe()) for (const sp of lane.sprinklers) if (sp.c===Math.round(c) && hSprayOn(sp, LH.t)) return ["Soaked!","splash"];
+  return null;
 }
 
 function hTryHop(dc, dr){
-  if (!LH || !LH.running || LH.booping>0 || LH.ferry) return;
+  if (!LH || !LH.running || LH.over || LH.booping>0 || LH.ferry) return;
   const p=LH.player;
-  if (p.hop) return;
+  if (p.hop){ if (p.hop.t>.35) LH.queued=[dc,dr]; return; }      // pressed a touch early: remember it
+  const nr = p.r + dr;
   let nc = (p.ride ? p.ride.col : p.c) + dc;
-  let nr = p.r + dr;
-  if (dr===0) nc = Math.round(nc);
-  if (nr < 0) return;
-  if (nc < H_PLAY0) nc = H_PLAY0;
-  if (nc > H_PLAY1) nc = H_PLAY1;
+  if (nr < 0 || nr < LH.camR-1.4) return;
+  nc = clamp(nc, H_PLAY0, H_PLAY1);
   const lane = hLane(nr);
+  if (dc) p.face = dc>0?1:-1;
   if (lane.type==="water"){
-    const pad = hPadAt(nc, nr, 0.72);
-    if (pad) nc = pad.col;
-  } else nc = Math.round(nc);
+    const pad = hPadAt(nc, nr, 0.78);
+    if (pad) nc = clamp(pad.col + pad.dir*pad.speed*H_HOP_DUR, H_PLAY0-.3, H_PLAY1+.3);
+  } else {
+    nc = Math.round(nc);
+    if (hBlocked(nc,nr)){ p.squash=1; const q=hIso(nc,nr); hPuff(q.x,q.y+4,hLane(nr).world===3?"#ffffff":"#7cc04a",6); beep(190,.07,"triangle",.05); return; }
+  }
   LH.started = true;
-  p.hop = { fc:p.c, fr:p.r, tc:nc, tr:nr, t:0 };
-  p.face = dc===0 ? p.face : (dc>0?1:-1);
-  p.squash = 1;
+  p.hop = { fc:p.c, fr:p.r, tc:nc, tr:nr, t:0, dr };
+  p.ride=null; p.idle=0;
   const from = hIso(p.c, p.r);
-  hPuff(from.x, from.y+8, "rgba(255,255,255,.7)", 6);
-  sfx.flap();
+  hPuff(from.x, from.y+20, "rgba(255,255,255,.7)", 5);
+  beep(400+Math.min(12,LH.streak)*28,.07,"triangle",.045);
 }
 
-function hLand(){
-  const p=LH.player;
-  const hop=p.hop; if (!hop) return;
-  p.c = hop.tc; p.r = hop.tr; p.hop=null; p.squash=1;
-  p.ride = null;
-  if (LH.bike>0){ LH.bike--; if (!LH.bike) hToast("BIKE'S DONE","#cfe9ff"); }
-  const lane = hLane(p.r);
-  if (lane.type==="water"){
-    const pad = hPadAt(p.c, p.r, 0.75);
-    if (pad){ p.ride=pad; p.c=pad.col; }
-  }
-  if (!hCanStand(p.c, p.r)){
-    hBoop(lane.type==="water" ? "Splash!" : lane.type==="street" ? "Watch the cars!" : lane.type==="tracks" ? "Train!" : "Sprinkler!");
-    return;
-  }
-  LH.path.push({c:Math.round(p.c), r:p.r});
-  if (LH.path.length>24) LH.path.shift();
-  const rows = Math.max(0, p.r - 2);
+function hReachRow(r){
+  const rows = Math.max(0, r - H_START);
   if (rows > LH.rowScore){
-    const add = rows - LH.rowScore;
-    LH.rowScore = rows;
-    LH.sinceFerry += add;
+    const add=rows-LH.rowScore; LH.rowScore=rows; LH.sinceFerry+=add; LH.streak+=add; LH.streakT=1.15;
+    if (LH.streak>0 && LH.streak%10===0){ hToast("HOT FEET!  x"+LH.streak,"#ff9a3c"); hBonus(H_POINTS.streak,LH.player.c,r,"#ff9a3c"); sfx.gate(); }
   }
-  for (const pk of LH.pickups){
-    if (pk.taken) continue;
-    if (pk.row===p.r && Math.abs(pk.c - p.c)<0.55){
-      pk.taken=true;
-      if (pk.kind==="bike"){
-        LH.bike = H_BIKE_HOPS;
-        const pos=hIso(pk.c, pk.row);
-        hPuff(pos.x, pos.y-20, "#9be5ff", 14);
-        hToast("BIKE! HOPS ARE FASTER", "#9be5ff");
-        sfx.carGo();
-        continue;
-      }
-      const pts = pk.kind==="ball"?25:10;
-      LH.bonus += pts;
-      const pos=hIso(pk.c, pk.row);
-      hPuff(pos.x, pos.y-20, pk.kind==="ball"?"#b6f23a":"#ffe29a", 12);
-      hToast("+"+pts, pk.kind==="ball"?"#b6f23a":"#ffe29a");
-      sfx.pick(pk.kind==="ball"?"gold":"green");
-    }
-  }
-  LH.score = LH.rowScore + LH.bonus;
-  if (LH.score > LH.best){ LH.best=LH.score; saveHopBest(LH.best); }
-  hNudgeDog();
-  const land = hIso(p.c, p.r);
-  hPuff(land.x, land.y+6, "rgba(255,255,255,.55)", 5);
+  hAddScore();
 }
-
+function hLand(){
+  const p=LH.player, hop=p.hop; if (!hop) return;
+  p.c = hop.tc; p.r = hop.tr; p.hop=null; p.squash=1; p.ride=null;
+  if (LH.bike>0){ LH.bike--; if (!LH.bike) hToast("Bike's done","#cfe9ff"); }
+  const lane = hLane(p.r), at=hIso(p.c,p.r);
+  if (lane.type==="water"){
+    const pad = hPadAt(p.c, p.r, 0.72);
+    if (pad){ p.ride=pad; pad.dip=1; LH.ripples.push({x:at.x,y:at.y+14,r:14,life:.7}); beep(260,.08,"sine",.05); }
+    else { hBoop("Splash!","splash"); return; }
+  } else hPuff(at.x, at.y+20, lane.type==="street"?"rgba(210,210,220,.6)":lane.world===3?"rgba(255,255,255,.9)":"rgba(230,255,190,.7)", 5);
+  const bad=hTrouble(p.c,p.r); if (bad){ hBoop(bad[0],bad[1]); return; }
+  if (lane.type==="grass"||lane.type==="yard"||lane.type==="picnic") LH.safe={c:p.c,r:p.r};
+  LH.path.push({c:p.c, r:p.r}); if (LH.path.length>24) LH.path.shift();
+  hReachRow(p.r); hGrab(); hNudgeDog();
+  if (lane.type==="picnic" && !lane.done) hPicnicParty(lane);
+}
+function hGrab(){
+  const p=LH.player;
+  for (const pk of LH.pickups){
+    if (pk.taken || pk.row!==Math.round(p.r) || Math.abs(pk.c-p.c)>=0.6) continue;
+    pk.taken=true;
+    const pos=hIso(pk.c, pk.row), col={ball:"#b6f23a",bone:"#ffe29a",bike:"#9be5ff",star:"#ffe56a",chew:"#ff6a5e",heart:"#ff7a9a"}[pk.kind];
+    hPuff(pos.x, pos.y-10, col, 14);
+    if (pk.kind==="bike"){ LH.bike=H_BIKE_HOPS; hToast("BIKE! Super fast hops","#9be5ff"); sfx.carGo(); }
+    else if (pk.kind==="star"){ LH.star=7; hToast("STAR POWER! Nothing can bump you","#ffe56a"); sfx.win(); }
+    else if (pk.kind==="chew"){ hZoomies(); }
+    else if (pk.kind==="heart"){ if (LH.hearts<H_HEARTS){ LH.hearts++; hToast("+1 HEART","#ff7a9a"); } else hBonus(20,pk.c,pk.row,col); sfx.bank(3); }
+    else if (pk.kind==="ball"){ LH.ballies++; hBonus(H_POINTS.ball,pk.c,pk.row,col); sfx.pick("gold"); if (LH.ballies%5===0){ hToast(LH.ballies+" BALLIES! Good boy!","#b6f23a"); hBonus(25,p.c,p.r,"#b6f23a"); sfx.bark(); } }
+    else { LH.sinceFerry=H_FERRY_CD; hBonus(H_POINTS.bone,pk.c,pk.row,col); hToast("Bone! Bernard is ready to swim","#ffe29a"); sfx.pick("green"); }
+  }
+  for (const q of LH.critters) if (!q.gone && q.row===Math.round(p.r) && Math.abs(q.c-p.c)<.7){ q.gone=.01; hBonus(H_POINTS.squirrel,q.c,q.row,"#ffb86b"); hToast("SQUIRREL!","#ffb86b"); sfx.bark(); }
+}
+function hPicnicParty(lane){
+  lane.done=true; lane.doneT=LH.t; LH.picnics++; LH.sinceFerry=H_FERRY_CD;
+  const heal=LH.hearts<H_HEARTS; if (heal) LH.hearts++;
+  hBonus(H_POINTS.picnic,LH.player.c,lane.row,"#ffe56a");
+  LH.banner={ t:0, a:"PICNIC WITH "+(H_CHAR==="nic"?"GIULIA":"NICK")+"!", b:(heal?"+1 heart   ·   ":"")+"Next stop: "+H_WORLDS[lane.world].name };
+  const q=hIso(4,lane.row); hConfetti(q.x,q.y-40,60); sfx.win();
+}
 function hNudgeDog(){
   const d=LH.dog;
   if (d.hop || LH.ferry) return;
   const target = LH.path[Math.max(0, LH.path.length-2)];
-  if (!target) return;
-  if (target.r===d.r && Math.abs(target.c-d.c)<0.2) return;
+  if (!target || (target.r===d.r && Math.abs(target.c-d.c)<0.2)) return;
   d.hop = { fc:d.c, fr:d.r, tc:target.c, tr:target.r, t:0 };
-  d.face = target.c>=d.c ? 1 : -1;
-  d.squash = 1;
+  if (Math.abs(target.c-d.c)>.2) d.face = target.c>d.c ? 1 : -1;
 }
 
 function hFerryReady(){
-  if (!LH || LH.ferry || LH.booping>0) return false;
-  if (LH.sinceFerry < H_FERRY_CD) return false;
-  const r = LH.player.r;
-  const here = hLane(r).type==="water";
-  const next = hLane(r+1).type==="water";
-  return here || next;
+  if (!LH || LH.over || LH.ferry || LH.booping>0 || LH.sinceFerry < H_FERRY_CD) return false;
+  const r = Math.round(LH.player.r);
+  return hLane(r).type==="water" || hLane(r+1).type==="water";
+}
+function hRideTo(bank, zoom){       // Bernard carries you to a dry row
+  const p=LH.player; let col=clamp(Math.round(p.c), H_PLAY0, H_PLAY1);
+  if (hBlocked(col,bank)) for (const d of [1,-1,2,-2,3,-3]){ const c=col+d; if (c>=H_PLAY0&&c<=H_PLAY1&&!hBlocked(c,bank)){ col=c; break; } }
+  p.hop=null; p.ride=null; LH.dog.hop=null; LH.queued=null;
+  LH.ferry = { t:0, dur: zoom ? .13*(bank-p.r)+.2 : .3+.28*(bank-p.r), fromR:p.r, toR:bank, c:col, fromC:p.c, zoom:!!zoom };
 }
 function hFerry(){
-  if (!LH || !LH.running || LH.booping>0) return;
+  if (!LH || !LH.running) return;
+  if (LH.over){ if (LH.overT>.9) startHop(); return; }
+  if (LH.booping>0 || LH.ferry) return;
   if (!hFerryReady()){
-    if (LH.sinceFerry < H_FERRY_CD) hToast("Bernard's resting — "+(H_FERRY_CD-LH.sinceFerry)+" more", "#c9e7ff");
-    else hToast("Need a creek for a ride", "#c9e7ff");
+    if (LH.sinceFerry < H_FERRY_CD) hToast("Bernard is resting: "+(H_FERRY_CD-LH.sinceFerry)+" more rows", "#c9e7ff");
+    else { hPop(LH.dog.c,LH.dog.r,"Woof!","#ffffff"); sfx.bark(); }
     return;
   }
-  const p=LH.player;
-  let start = p.r;
-  if (hLane(start).type!=="water") start = p.r+1;
-  let end = start;
-  while (hLane(end+1).type==="water") end++;
-  const bank = end+1;
-  const col = clamp(Math.round(p.c), H_PLAY0, H_PLAY1);
-  p.hop=null; p.ride=null;
-  LH.dog.hop=null;
-  LH.ferry = { t:0, dur:0.82, fromR:p.r, toR:bank, c:col, fromC:p.c, dogFromR:LH.dog.r, dogFromC:LH.dog.c };
-  LH.sinceFerry = 0;
-  sfx.splash();
-  hToast("Hop on, Bernard!", "#b6f23a");
+  let bank = Math.round(LH.player.r); if (hLane(bank).type!=="water") bank++;
+  while (hLane(bank).type==="water") bank++;
+  hRideTo(bank,false); LH.sinceFerry = 0;
+  sfx.splash(); hToast("Hop on Bernard!", "#b6f23a");
+}
+function hZoomies(){
+  const r0=Math.round(LH.player.r); let bank=r0+6; for (let r=r0+1;r<bank;r++) if (hIsPicnic(r)) bank=r;   // never run past the picnic
+  const t=()=>hLane(bank).type;
+  while (t()!=="grass" && t()!=="picnic") bank++;
+  hRideTo(bank,true); hToast("BERNARD ZOOMIES!","#ff8a72"); sfx.bark(); sfx.carGo();
 }
 
-function hBoop(why){
-  if (LH.booping>0) return;
-  LH.booping = 0.7;
-  LH.flash=1; LH.shake=12; LH.flashCol="120,200,255";
-  sfx.squish();
+function hBoop(why,kind){
+  if (LH.booping>0 || LH.over) return;
+  LH.booping = 0.85; LH.boopKind=kind||"bump"; LH.queued=null; LH.streak=0;
+  LH.hearts--; LH.flash=1; LH.shake=12; LH.flashCol=kind==="splash"?"120,200,255":"255,150,120";
+  if (kind==="splash") sfx.splash(); sfx.squish();
   hToast(why||"Boop!", "#9ee7ff");
   const pos=hIso(LH.player.c, LH.player.r);
-  hPuff(pos.x, pos.y, "rgba(180,230,255,.9)", 18);
+  if (kind==="splash"){ hPuff(pos.x, pos.y, "rgba(200,240,255,.95)", 30); for (let i=0;i<3;i++) LH.ripples.push({x:pos.x,y:pos.y+10,r:10+i*12,life:.8}); }
+  else hPuff(pos.x, pos.y-20, "#ffe56a", 16);
 }
-
 function hAfterBoop(){
-  const best=LH.best, char=H_CHAR;
-  LH=newHop(best);
-  H_CHAR=char;
-  LH.running=true;
-  LH.started=true;
-  hLane(16);
+  const p=LH.player;
+  if (LH.hearts<=0){ LH.over=true; LH.overT=0; saveHopBest(LH.best); sfx.over(); return; }
+  // Bernard brings you back to the last dry spot
+  p.c=LH.safe.c; p.r=LH.safe.r; p.hop=null; p.ride=null; p.squash=1;
+  LH.dog.c=clamp(p.c+(p.c>4?-1:1),1,7); LH.dog.r=p.r; LH.dog.hop=null; LH.dog.face=p.c>LH.dog.c?1:-1;
+  LH.path=[{c:LH.dog.c,r:p.r},{c:p.c,r:p.r}];
+  LH.inv=2; hPop(LH.dog.c,LH.dog.r,"Try again!","#ffffff");
 }
 
-function hInputEdges(){
-  const now = {
-    up: keys.has("ArrowUp")||keys.has("KeyW"),
-    down: keys.has("ArrowDown")||keys.has("KeyS"),
-    left: keys.has("ArrowLeft")||keys.has("KeyA"),
-    right: keys.has("ArrowRight")||keys.has("KeyD"),
-    ferry: keys.has("Space")||keys.has("KeyX")||keys.has("KeyZ")
-  };
-  const prev = LH.prevKey;
-  if (now.up && !prev.up) hTryHop(0,1);
-  if (now.down && !prev.down) hTryHop(0,-1);
-  if (now.left && !prev.left) hTryHop(-1,0);
-  if (now.right && !prev.right) hTryHop(1,0);
-  if (now.ferry && !prev.ferry) hFerry();
+function hInputEdges(dt){
+  const k=(a,b)=>keys.has(a)||keys.has(b);
+  const now = { up:k("ArrowUp","KeyW"), down:k("ArrowDown","KeyS"), left:k("ArrowLeft","KeyA"), right:k("ArrowRight","KeyD"), ferry:keys.has("Space")||keys.has("KeyX")||keys.has("KeyZ")||(LH.over&&keys.has("Enter")) };
+  const sx=STICK.x, sy=STICK.y;
+  if (Math.hypot(sx,sy)>0.55){ if (Math.abs(sy)>=Math.abs(sx)) now[sy<0?"up":"down"]=true; else now[sx<0?"left":"right"]=true; }
+  const prev=LH.prevKey, D={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]};
   LH.prevKey = now;
-
-  const sx=STICK.x, sy=STICK.y, mag=Math.hypot(sx,sy);
-  if (mag>0.55){
-    if (!LH.stickHeld){
-      LH.stickHeld=true;
-      if (Math.abs(sy)>=Math.abs(sx)) hTryHop(0, sy<0?1:-1);
-      else hTryHop(sx<0?-1:1, 0);
-    }
-  } else LH.stickHeld=false;
+  if (now.ferry && !prev.ferry){ hFerry(); return; }
+  let any=null;
+  for (const d in D){ if (now[d]) any=d; if (now[d] && !prev[d]){ LH.held=d; LH.heldT=0; hTryHop(D[d][0],D[d][1]); } }
+  // keep holding to keep hopping
+  if (LH.held && now[LH.held]){ LH.heldT+=dt; if (LH.heldT>.3 && !LH.player.hop) hTryHop(D[LH.held][0],D[LH.held][1]); } else { LH.held=any; LH.heldT=0; }
 }
-
 function hCanvasTap(p){
   if (!LH || !LH.running) return;
+  if (LH.over){ hFerry(); return; }
   if (LH.booping>0) return;
   if (!LH.started){ hTryHop(0,1); return; }
   const dpos = hIso(LH.dog.c, LH.dog.r);
-  if (Math.hypot(p.x-dpos.x, p.y-(dpos.y-36)) < 56){ hFerry(); return; }
-  const pos = hIso(LH.player.c, LH.player.r);
-  const dx=p.x-pos.x, dy=p.y-pos.y;
-  if (Math.abs(dy)>=Math.abs(dx)) hTryHop(0, dy<0?1:-1);
-  else hTryHop(dx<0?-1:1, 0);
+  if (hFerryReady() && Math.hypot(p.x-dpos.x, p.y-(dpos.y-20)) < 56){ hFerry(); return; }
+  const pos = hIso(LH.player.c, LH.player.r), dx=p.x-pos.x, dy=p.y-pos.y;
+  if (Math.abs(dy)*1.1>=Math.abs(dx)) hTryHop(0, dy<30?1:-1); else hTryHop(dx<0?-1:1, 0);
 }
-
 function hAnim(ent, dt, dur){
   if (!ent.hop) return false;
-  ent.hop.t += dt / (dur||H_HOP_DUR);
-  const u = Math.min(1, ent.hop.t);
-  const s = u*u*(3-2*u);
+  ent.hop.t += dt / dur;
+  const u = Math.min(1, ent.hop.t), s = u*u*(3-2*u);
   ent.c = ent.hop.fc + (ent.hop.tc-ent.hop.fc)*s;
   ent.r = ent.hop.fr + (ent.hop.tr-ent.hop.fr)*s;
   return ent.hop.t>=1;
@@ -7315,1229 +7252,397 @@ function hAnim(ent, dt, dur){
 function updateHop(dt){
   if (!LH) return;
   pollGamepad();
+  if (!LH) return;
   LH.t+=dt; LH.pulse+=dt*3.2;
   LH.shake=Math.max(0,LH.shake-dt*28);
   LH.flash=Math.max(0,LH.flash-dt*2.4);
-  LH.player.squash=Math.max(0,LH.player.squash-dt*5);
-  LH.dog.squash=Math.max(0,LH.dog.squash-dt*5);
-  LH.dog.glow = lerp(LH.dog.glow, hFerryReady()?1:0, dt*6);
-  for (const p of LH.particles){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=180*dt; p.life-=dt; }
+  const P=LH.player, D=LH.dog;
+  P.squash=Math.max(0,P.squash-dt*6); P.idle+=dt;
+  for (const p of LH.particles){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=p.g*dt; p.life-=dt; if (p.paper!=null) p.paper+=dt*9; }
   LH.particles=LH.particles.filter(p=>p.life>0);
-  for (const s of LH.toasts){ s.y-=28*dt; s.life-=dt; }
-  LH.toasts=LH.toasts.filter(s=>s.life>0);
-  for (const r of LH.ripples){ r.life-=dt; r.r+=28*dt; }
-  LH.ripples=LH.ripples.filter(r=>r.life>0);
-
-  if (LH.booping>0){
-    LH.booping-=dt;
-    if (LH.booping<=0) hAfterBoop();
-    return;
-  }
+  for (const s of LH.toasts){ s.y-=16*dt; s.life-=dt; } LH.toasts=LH.toasts.filter(s=>s.life>0);
+  for (const s of LH.pops) s.t+=dt; LH.pops=LH.pops.filter(s=>s.t<1);
+  for (const r of LH.ripples){ r.life-=dt; r.r+=34*dt; } LH.ripples=LH.ripples.filter(r=>r.life>0);
+  if (LH.banner){ LH.banner.t+=dt; if (LH.banner.t>3) LH.banner=null; }
   if (!LH.running) return;
 
-  const dist = Math.max(0, LH.player.r-2);
-  const spdMul = 1 + dist*0.018;
-
+  // traffic, floats and trains keep moving whatever happens to you
+  const spd = Math.min(1.25, 1 + Math.max(0,P.r-H_START)*0.0015);
   for (const car of LH.cars){
-    if (hLane(car.row).type!=="street") continue;
-    car.col += car.dir * car.speed * spdMul * dt;
-    if (car.dir>0 && car.col > H_COLS+2.2) car.col = -1.6;
-    if (car.dir<0 && car.col < -1.6) car.col = H_COLS+2.2;
+    car.col += car.dir*car.speed*spd*dt; car.bump+=dt*14;
+    if (car.dir>0 && car.col > H_ROAD_LEN-2.5) car.col -= H_ROAD_LEN;
+    if (car.dir<0 && car.col < -2.5) car.col += H_ROAD_LEN;
+    if (car.jeep && !car.gave && car.row>=P.r && car.row-P.r<=3 && car.col>1 && car.col<7){   // Tita drives by and tosses ballies
+      car.gave=true; let n=0;
+      for (let r=car.row+1; r<car.row+6 && n<3; r++){ const L=hLane(r); if (L.type!=="grass"&&L.type!=="picnic") continue; for (let i=0;i<2&&n<3;i++){ const c=1+((LH.rng()*7)|0); if (hBlocked(c,r)||LH.pickups.some(k=>!k.taken&&k.row===r&&k.c===c)) continue; LH.pickups.push({row:r,c,kind:"ball",taken:false,bob:0,from:{c:car.col,r:car.row},fly:0}); n++; } }
+      if (n){ hToast("Beep beep! Tita tossed ballies!","#ffffff"); beep(520,.12,"square",.05); setTimeout(()=>beep(520,.18,"square",.05),170); }
+    }
   }
-  for (let i=0;i<LH.lanes.length;i++){
-    const lane=LH.lanes[i];
-    if (!lane || lane.type!=="tracks") continue;
-    lane.clock = (lane.clock||0)+dt;
-    const C = lane.period||12;
-    const u = lane.clock % C;
-    const was = !!lane.warn;
-    lane.warn = u>=3.5 && u<8.6;
-    if (lane.warn && !was){ try{ beep(880,.08,"square",.045); setTimeout(()=>beep(660,.08,"square",.04),90); }catch(e){} }
-    lane.trainOn = u>=5.4 && u<8.3;
-    if (lane.trainOn){
-      const k=(u-5.4)/2.9;
-      lane.trainCol = lane.dir>0 ? (-5.6 + k*(H_COLS+11.2)) : (H_COLS+5.6 - k*(H_COLS+11.2));
-    } else lane.trainCol = lane.dir>0 ? -8 : H_COLS+8;
+  for (const pk of LH.pickups) if (pk.from){ pk.fly+=dt*1.6; if (pk.fly>=1) pk.from=null; }
+  for (const lane of LH.lanes){
+    if (!lane || lane.type!=="tracks" || lane.row<P.r-8) continue;
+    lane.clock += dt;
+    const u = lane.clock % lane.period, was = lane.warn;
+    lane.warn = u>=3.2 && u<8;
+    if (lane.warn && !was && Math.abs(lane.row-P.r)<7){ beep(880,.08,"square",.045); setTimeout(()=>beep(660,.08,"square",.04),90); }
+    lane.trainOn = u>=5.1 && u<7.8;
+    const k=(u-5.1)/2.7;
+    lane.trainCol = lane.trainOn ? (lane.dir>0 ? -5.6 + k*(H_COLS+11.2) : H_COLS+5.6 - k*(H_COLS+11.2)) : -20;
   }
   for (const f of LH.floats){
-    if (hLane(f.row).type!=="water") continue;
-    f.col += f.dir * f.speed * dt;
-    f.bob += dt*3;
-    if (f.dir>0 && f.col > H_PLAY1+0.8) f.col = H_PLAY0-0.4;
-    if (f.dir<0 && f.col < H_PLAY0-0.8) f.col = H_PLAY1+0.4;
-    if (LH.rng()<0.03){
-      const p=hIso(f.col,f.row);
-      LH.ripples.push({x:p.x,y:p.y+8,r:8,life:.5});
-    }
+    f.col += f.dir*f.speed*dt; f.bob += dt*3; f.dip=Math.max(0,f.dip-dt*2.5);
+    if (f.dir>0 && f.col > H_ROAD_LEN-2.5) f.col -= H_ROAD_LEN;
+    if (f.dir<0 && f.col < -2.5) f.col += H_ROAD_LEN;
   }
+  for (const q of LH.critters){ q.t+=dt; if (q.gone){ q.gone+=dt; q.c+=dt*9*q.dir; continue; } if (q.t%3.2<1.5){ q.c+=q.dir*dt*2.6; if (q.c>7){ q.c=7; q.dir=-1; } if (q.c<1){ q.c=1; q.dir=1; } } }
+  LH.light = lerp(LH.light, 1, 1-Math.exp(-dt*1.5));
 
-  if (LH.ferry){
-    const F=LH.ferry;
-    F.t += dt/F.dur;
-    const u = Math.min(1, F.t);
-    const s = u*u*(3-2*u);
-    LH.player.c = F.fromC + (F.c-F.fromC)*s;
-    LH.player.r = F.fromR + (F.toR-F.fromR)*s;
-    LH.dog.c = F.dogFromC + (F.c-F.dogFromC)*s;
-    LH.dog.r = F.dogFromR + (F.toR-F.dogFromR)*s;
-    LH.player.ride=null;
-    if (LH.t%0.08<dt){
-      const p=hIso(LH.dog.c,LH.dog.r);
-      LH.ripples.push({x:p.x,y:p.y+10,r:8,life:.55});
-      hPuff(p.x, p.y+8, "rgba(200,240,255,.8)", 3);
+  if (LH.over){ LH.overT+=dt; hInputEdges(dt); return; }
+  LH.inv=Math.max(0,LH.inv-dt);
+  if (LH.star>0){ const w=LH.star; LH.star=Math.max(0,LH.star-dt); if (!LH.star){ LH.inv=.8; hToast("Star power is over","#ffe9b0"); } else if (LH.star<2 && Math.floor(w*3)!==Math.floor(LH.star*3)) sfx.carBlip(); }
+  if (LH.streakT>0){ LH.streakT-=dt; if (LH.streakT<=0) LH.streak=0; }
+
+  if (LH.booping>0){ LH.booping-=dt; if (LH.booping<=0) hAfterBoop(); }
+  else if (LH.ferry){
+    const F=LH.ferry; F.t += dt/F.dur;
+    const u=Math.min(1,F.t), s=u*u*(3-2*u);
+    P.c=D.c=F.fromC+(F.c-F.fromC)*Math.min(1,s*1.4); P.r=D.r=F.fromR+(F.toR-F.fromR)*s;
+    if (F.zoom) hGrab();
+    if (LH.t%0.06<dt){
+      const q=hIso(D.c,D.r);
+      if (hLane(D.r).type==="water"){ LH.ripples.push({x:q.x,y:q.y+14,r:12,life:.55}); hPuff(q.x, q.y+10, "rgba(220,245,255,.9)", 4); }
+      else if (F.zoom) hPuff(q.x, q.y+26, "rgba(255,240,210,.85)", 4);
     }
     if (u>=1){
-      LH.player.c=F.c; LH.player.r=F.toR; LH.player.hop=null;
-      LH.dog.c=F.c; LH.dog.r=F.toR-1; LH.dog.hop=null;
-      LH.path.push({c:F.c,r:F.toR});
-      const rows=Math.max(0,F.toR-2);
-      if (rows>LH.rowScore){ LH.sinceFerry += rows-LH.rowScore; LH.rowScore=rows; }
-      LH.score = LH.rowScore + LH.bonus;
-      if (LH.score>LH.best){ LH.best=LH.score; saveHopBest(LH.best); }
-      LH.sinceFerry = 0;
-      LH.ferry=null;
-      LH.player.squash=1; LH.dog.squash=1;
-      sfx.bank(1);
+      P.c=F.c; P.r=F.toR; D.r=F.toR-1; if (hLane(D.r).type==="water"){ D.r=F.toR; D.c=clamp(F.c+(F.c>4?-1:1),1,7); }
+      LH.ferry=null; P.squash=1; LH.inv=.7; LH.safe={c:F.c,r:F.toR};
+      LH.path=[{c:D.c,r:D.r},{c:F.c,r:F.toR}];
+      hReachRow(F.toR); if (!F.zoom) LH.sinceFerry=0; hGrab(); sfx.bank(1);
+      const L=hLane(F.toR); if (L.type==="picnic" && !L.done) hPicnicParty(L);
     }
   } else {
-    if (hAnim(LH.player, dt, LH.bike>0 ? H_HOP_DUR*0.48 : H_HOP_DUR)) hLand();
-    if (hAnim(LH.dog, dt, H_HOP_DUR+0.04)){
-      LH.dog.c = LH.dog.hop.tc; LH.dog.r = LH.dog.hop.tr; LH.dog.hop=null;
-    }
-    if (LH.player.ride){
-      LH.player.c = LH.player.ride.col;
-      if (LH.player.c < H_PLAY0-0.35 || LH.player.c > H_PLAY1+0.35){
-        hBoop("Swept away!");
-      }
-    }
-    if (!LH.player.hop && !LH.player.ride && hLane(LH.player.r).type==="street" && hCarHits(LH.player.c, LH.player.r)){
-      hBoop("Watch the cars!");
-    }
-    if (!LH.player.hop && !LH.player.ride && hLane(LH.player.r).type==="tracks" && hTrainHits(LH.player.c, LH.player.r)){
-      hBoop("Train!");
-    }
-    if (!LH.player.hop && hLane(LH.player.r).type==="yard"){
-      const lane=hLane(LH.player.r);
-      for (const sp of (lane.sprinklers||[])){
-        if (sp.c===Math.round(LH.player.c) && hSprayOn(sp,LH.t)){ hBoop("Sprinkler!"); break; }
-      }
-    }
+    if (hAnim(P, dt, LH.bike>0 ? H_HOP_DUR*0.55 : H_HOP_DUR)) hLand();
+    if (hAnim(D, dt, H_HOP_DUR+0.05)){ D.c=D.hop.tc; D.r=D.hop.tr; D.hop=null; hNudgeDog(); }
+    if (P.ride){ P.c=P.ride.col; if (P.c < H_PLAY0-0.7 || P.c > H_PLAY1+0.7) hBoop("Drifted away!","splash"); }
+    if (!P.hop && LH.booping<=0){ const bad=hTrouble(P.c,P.r); if (bad) hBoop(bad[0],bad[1]); }
+    if (LH.queued && !P.hop && LH.booping<=0){ const q=LH.queued; LH.queued=null; hTryHop(q[0],q[1]); }
+    hInputEdges(dt);
   }
-
-  hInputEdges();
-
-  const wantR = LH.player.r - 0.9;
-  LH.camC = 4;
-  LH.camR = lerp(LH.camR, wantR, 1-Math.exp(-dt*5.6));
-
-  while (LH.lanes.length < LH.player.r + 14) hBuildLane(LH.lanes.length);
-  const minR = LH.player.r - 8;
-  if (minR>2){
-    LH.cars = LH.cars.filter(c=>c.row>=minR);
-    LH.floats = LH.floats.filter(f=>f.row>=minR);
-    LH.pickups = LH.pickups.filter(p=>p.row>=minR);
-  }
+  LH.camR = lerp(LH.camR, P.r-1.1, 1-Math.exp(-dt*5.6));
+  hLane(Math.round(P.r)+14);
+  const minR=P.r-6;
+  if (LH.cars.length && LH.cars[0].row<minR) LH.cars=LH.cars.filter(c=>c.row>=minR);
+  if (LH.floats.length && LH.floats[0].row<minR) LH.floats=LH.floats.filter(f=>f.row>=minR);
+  LH.pickups=LH.pickups.filter(p=>p.row>=minR && !p.taken); LH.critters=LH.critters.filter(q=>q.row>=minR && q.gone<1.2);
 }
 
-function hHash(c,r){
-  let n = (c*374761393 + r*668265263) | 0;
-  n = (n ^ (n>>>13)) * 1274126177;
-  return ((n ^ (n>>>16)) >>> 0) / 4294967296;
+// ------------------------------------------------------------ painting: ground strips are painted once and kept
+const H_CV = {};
+function hBake(key,w,h,paint){
+  if (H_CV[key]) return H_CV[key];
+  const c=document.createElement("canvas"); c.width=Math.ceil(w*1.5); c.height=Math.ceil(h*1.5);
+  const g=c.getContext("2d"); g.scale(1.5,1.5); paint(g,hMulberry(key.length*7919+key.charCodeAt(key.length-1)*104729+w)); c.lw=w; c.lh=h; return H_CV[key]=c;
 }
-function hSquash(ent){
-  let sx=1, sy=1;
-  if (ent.squash>0){ sx=1.16; sy=0.82; }
-  if (ent.hop){
-    const u=Math.min(1,ent.hop.t);
-    const air=Math.sin(u*Math.PI);
-    sx=1-0.14*air; sy=1+0.22*air;
-  }
-  return {sx,sy};
-}
-function hActorPos(ent){
-  let air=0;
-  if (ent.hop){
-    const u=Math.min(1,ent.hop.t);
-    air = Math.sin(u*Math.PI) * 28;
-  }
-  if (LH.ferry && (ent===LH.player || ent===LH.dog)) air = 8 + Math.sin(LH.ferry.t*Math.PI)*10;
-  const p=hIso(ent.c, ent.r);
-  return {x:p.x, y:p.y-air, air};
-}
-
-
-const H_BAKE = 3;
-const H_SPR = {};
-let H_ATLAS_READY = false;
-
-function hNewCv(w,h){
-  const c=document.createElement("canvas");
-  c.width=Math.max(2, Math.ceil(w)); c.height=Math.max(2, Math.ceil(h));
-  const g=c.getContext("2d");
-  g.imageSmoothingEnabled=true;
-  try{ g.imageSmoothingQuality="high"; }catch(e){}
-  return {c,g};
-}
-function hBakeSpr(dw, dh, ax, ay, painter, name){
-  const S=H_BAKE;
-  const {c,g}=hNewCv(dw*S, dh*S);
-  g.scale(S,S);
-  painter(g);
-  const rec={img:c, ax:ax, ay:ay, dw:dw, dh:dh};
-  const uri = name && SPRITE_OVERRIDES[name];
-  if (uri && typeof uri==="string" && uri.indexOf("data:image")===0){
-    const im=new Image();
-    im.onload=()=>{ rec.img=im; };
-    im.src=uri;
-  }
-  if (name) H_SPR[name]=rec;
-  return rec;
-}
-function hBlit(name, x, y, flip, sx, sy){
-  const s=H_SPR[name];
-  if (!s) return false;
-  ctx.save();
-  ctx.translate(x,y);
-  if (flip) ctx.scale(-1,1);
-  if (sx||sy) ctx.scale(sx||1, sy||1);
-  ctx.drawImage(s.img, -s.ax, -s.ay, s.dw, s.dh);
-  ctx.restore();
-  return true;
-}
-function hEll(g,x,y,rx,ry,rot,fill){
-  g.save(); g.translate(x,y); g.rotate(rot||0);
-  g.fillStyle=fill;
-  g.beginPath(); g.ellipse(0,0,rx,ry,0,0,Math.PI*2); g.fill();
-  g.restore();
-}
-function hLin(g,x0,y0,x1,y1,stops){
-  const gr=g.createLinearGradient(x0,y0,x1,y1);
-  for (const [t,c] of stops) gr.addColorStop(t,c);
-  return gr;
-}
-function hRad(g,x,y,r0,r1,stops){
-  const gr=g.createRadialGradient(x,y,r0,x,y,r1);
-  for (const [t,c] of stops) gr.addColorStop(t,c);
-  return gr;
-}
-
-function hTilePath(g, cx, cy){
-  const tw=H_TW, th=H_TH-2, sk=H_SKEW;
-  g.beginPath();
-  g.moveTo(cx-tw/2+sk, cy-th/2);
-  g.lineTo(cx+tw/2+sk, cy-th/2);
-  g.lineTo(cx+tw/2,     cy+th/2);
-  g.lineTo(cx-tw/2,     cy+th/2);
-  g.closePath();
-}
-function hTileFront(g, cx, cy){
-  const tw=H_TW, th=H_TH-2;
-  g.beginPath();
-  g.moveTo(cx-tw/2, cy+th/2);
-  g.lineTo(cx+tw/2, cy+th/2);
-  g.lineTo(cx+tw/2, cy+th/2+H_LIP);
-  g.lineTo(cx-tw/2, cy+th/2+H_LIP);
-  g.closePath();
-}
-function hTileRight(g, cx, cy){
-  const tw=H_TW, th=H_TH-2, sk=H_SKEW;
-  g.beginPath();
-  g.moveTo(cx+tw/2+sk, cy-th/2);
-  g.lineTo(cx+tw/2,     cy+th/2);
-  g.lineTo(cx+tw/2,     cy+th/2+H_LIP);
-  g.lineTo(cx+tw/2+sk, cy-th/2+H_LIP);
-  g.closePath();
-}
-
-function makeGrassTile(variant, yard){
-  const pad=10;
-  const dw=H_TW+H_SKEW+pad*2, dh=H_TH+H_LIP+pad*2;
-  const cx=pad+H_TW/2, cy=pad+(H_TH-2)/2;
-  const name = yard ? ("yard_"+variant) : ("grass_"+variant);
-  return hBakeSpr(dw, dh, cx, cy, function(g){
-    const rnd=hMulberry(1400+variant*97+(yard?9:0));
-    // contact shadow
-    g.fillStyle="rgba(18,40,16,.28)";
-    hTileFront(g, cx+3, cy+4); g.fill();
-    hTilePath(g, cx+3, cy+4); g.fill();
-    // right face
-    g.fillStyle=yard?"#2a6c18":"#246014";
-    hTileRight(g,cx,cy); g.fill();
-    g.fillStyle="rgba(255,255,255,.08)";
-    hTileRight(g,cx,cy); g.fill();
-    // front lip / soil
-    g.fillStyle=hLin(g, cx, cy+(H_TH-2)/2, cx, cy+(H_TH-2)/2+H_LIP, [
-      [0, yard?"#4a9a28":"#3f8a22"], [0.45,"#6b4a24"], [1,"#4a3218"]
-    ]);
-    hTileFront(g,cx,cy); g.fill();
-    g.fillStyle="rgba(255,220,140,.18)";
-    g.fillRect(cx-H_TW/2, cy+(H_TH-2)/2, H_TW, 3);
-    // top silhouette
-    const a = yard ? ["#8ee05a","#6cc83c","#4ea428"] : ["#86dc50","#62c236","#3e9a22"];
-    if (variant===1){ a[0]="#96ea62"; a[1]="#6ed044"; }
-    if (variant===2){ a[0]="#74d448"; a[1]="#56b830"; }
-    g.fillStyle=hLin(g, cx, cy-(H_TH-2)/2, cx, cy+(H_TH-2)/2, [[0,a[0]],[.55,a[1]],[1,a[2]]]);
-    hTilePath(g,cx,cy); g.fill();
-    g.save(); hTilePath(g,cx,cy); g.clip();
-    // mid-tone patches
-    for (let i=0;i<8;i++){
-      const u=rnd(), v=rnd();
-      hEll(g, cx-H_TW*0.35+u*H_TW*0.7, cy-10+v*28, 10+u*8, 5+v*4, -0.4, i%2?"rgba(40,110,20,.22)":"rgba(180,255,90,.16)");
-    }
-    // blades
-    g.lineCap="round";
-    for (let i=0;i<28;i++){
-      const u=rnd(), v=rnd();
-      const gx=cx-H_TW*0.4+u*H_TW*0.8;
-      const gy=cy-12+v*26;
-      g.strokeStyle = u>0.5 ? "rgba(28,96,18,.55)" : "rgba(210,255,140,.4)";
-      g.lineWidth=1.1+u;
-      g.beginPath(); g.moveTo(gx,gy); g.lineTo(gx+(u-0.5)*5, gy-6-v*6); g.stroke();
-    }
-    // clover / flowers
-    for (let i=0;i<3;i++){
-      const u=rnd(), v=rnd();
-      if (yard){
-        hEll(g, cx-20+u*40, cy-4+v*10, 2.4, 2.4, 0, ["#ffe56a","#ff8ab0","#fff"][i%3]);
-      } else {
-        hEll(g, cx-24+u*48, cy+v*12, 3, 2, 0, "rgba(70,160,40,.55)");
-      }
-    }
-    // key light
-    hEll(g, cx-14, cy-12, 18, 7, -0.5, "rgba(255,255,255,.22)");
-    // edge rim
-    g.strokeStyle="rgba(255,255,255,.16)"; g.lineWidth=1.4;
-    g.beginPath();
-    g.moveTo(cx-H_TW/2+H_SKEW+4, cy-(H_TH-2)/2+3);
-    g.lineTo(cx+H_TW/2+H_SKEW-6, cy-(H_TH-2)/2+3);
-    g.stroke();
-    g.restore();
-  }, name);
-}
-
-function makeRoadTile(variant){
-  const pad=10;
-  const dw=H_TW+H_SKEW+pad*2, dh=H_TH+H_LIP+pad*2;
-  const cx=pad+H_TW/2, cy=pad+(H_TH-2)/2;
-  const name="road_"+variant;
-  return hBakeSpr(dw, dh, cx, cy, function(g){
-    const rnd=hMulberry(2200+variant*41);
-    g.fillStyle="rgba(10,12,18,.3)";
-    hTilePath(g, cx+3, cy+5); g.fill();
-    g.fillStyle="#1e1e26"; hTileRight(g,cx,cy); g.fill();
-    // curb
-    g.fillStyle=hLin(g, cx, cy+(H_TH-2)/2, cx, cy+(H_TH-2)/2+H_LIP, [
-      [0,"#d8cbb0"],[.4,"#b8a888"],[1,"#7a6a50"]
-    ]);
-    hTileFront(g,cx,cy); g.fill();
-    g.fillStyle="rgba(255,255,255,.28)";
-    g.fillRect(cx-H_TW/2, cy+(H_TH-2)/2, H_TW, 3);
-    g.fillStyle="#8a7a62";
-    for (let i=0;i<6;i++) g.fillRect(cx-H_TW/2+8+i*14, cy+(H_TH-2)/2+8, 8, 3);
-    // asphalt
-    g.fillStyle=hLin(g, cx, cy-(H_TH-2)/2, cx, cy+(H_TH-2)/2, [
-      [0, variant?"#6c6c76":"#64646e"], [.5,"#4a4a54"], [1,"#363640"]
-    ]);
-    hTilePath(g,cx,cy); g.fill();
-    g.save(); hTilePath(g,cx,cy); g.clip();
-    // grit
-    for (let i=0;i<40;i++){
-      const u=rnd(), v=rnd();
-      g.fillStyle=u>0.5?"rgba(0,0,0,.22)":"rgba(255,255,255,.08)";
-      g.fillRect(cx-H_TW*0.42+u*H_TW*0.84, cy-16+v*32, 1.6+u, 1.2);
-    }
-    // wear
-    hEll(g, cx+8, cy+4, 22, 7, 0.1, "rgba(20,20,24,.18)");
-    hEll(g, cx-16, cy-6, 14, 5, -0.2, "rgba(80,90,100,.12)");
-    // lane dash
-    g.strokeStyle="rgba(255,214,80,.9)"; g.lineWidth=2.6; g.setLineDash([9,11]); g.lineCap="round";
-    g.beginPath(); g.moveTo(cx-H_TW*0.36, cy+3); g.lineTo(cx+H_TW*0.36, cy+3); g.stroke();
-    g.setLineDash([]);
-    // far curb line
-    g.strokeStyle="rgba(255,255,255,.3)"; g.lineWidth=2;
-    g.beginPath(); g.moveTo(cx-H_TW/2+H_SKEW+6, cy-(H_TH-2)/2+5); g.lineTo(cx+H_TW/2+H_SKEW-6, cy-(H_TH-2)/2+5); g.stroke();
-    // oil sheen
-    hEll(g, cx-6, cy-8, 16, 4, -0.4, "rgba(180,220,255,.08)");
-    g.restore();
-  }, name);
-}
-
-function makeWaterTile(frame){
-  const pad=10;
-  const dw=H_TW+H_SKEW+pad*2, dh=H_TH+H_LIP+pad*2;
-  const cx=pad+H_TW/2, cy=pad+(H_TH-2)/2;
-  const name="water_"+frame;
-  return hBakeSpr(dw, dh, cx, cy, function(g){
-    g.fillStyle="rgba(6,24,40,.28)";
-    hTilePath(g, cx+3, cy+5); g.fill();
-    g.fillStyle="#0a3a54"; hTileRight(g,cx,cy); g.fill();
-    g.fillStyle=hLin(g, cx, cy+(H_TH-2)/2, cx, cy+(H_TH-2)/2+H_LIP, [
-      [0,"#1a7aa0"],[1,"#0a3a54"]
-    ]);
-    hTileFront(g,cx,cy); g.fill();
-    const ph = frame*0.9;
-    g.fillStyle=hLin(g, cx, cy-(H_TH-2)/2, cx, cy+(H_TH-2)/2, [
-      [0,"#14688e"],[.4,"#1f9cc8"],[.75,"#4ec8ea"],[1,"#9aecff"]
-    ]);
-    hTilePath(g,cx,cy); g.fill();
-    g.save(); hTilePath(g,cx,cy); g.clip();
-    // depth dark at back
-    hEll(g, cx+4, cy-10, 40, 10, 0, "rgba(8,50,80,.35)");
-    // ripples
-    g.strokeStyle="rgba(255,255,255,.28)"; g.lineWidth=1.6;
-    for (let i=0;i<4;i++){
-      const yy=cy-14+i*9 + Math.sin(ph+i)*2;
-      g.beginPath();
-      g.moveTo(cx-36, yy);
-      g.quadraticCurveTo(cx+Math.sin(ph+i*1.3)*8, yy-5, cx+38, yy+1);
-      g.stroke();
-    }
-    // caustics
-    g.fillStyle="rgba(255,255,255,.14)";
-    for (let i=0;i<5;i++){
-      const a=ph+i*1.2;
-      hEll(g, cx+Math.cos(a)*16, cy+Math.sin(a*1.3)*8, 7, 2.4, a, "rgba(255,255,255,.12)");
-    }
-    // specular
-    hEll(g, cx-12, cy-8, 12, 4, -0.5, "rgba(255,255,255,.32)");
-    // foam lip
-    g.fillStyle="rgba(255,255,255,.22)";
-    g.fillRect(cx-H_TW/2, cy+(H_TH-2)/2-3, H_TW, 4);
-    g.restore();
-  }, name);
-}
-
-function makeTreeSprite(variant){
-  const dw=120, dh=170, ax=60, ay=158;
-  const name="tree_"+variant;
-  return hBakeSpr(dw, dh, ax, ay, function(g){
-    const rnd=hMulberry(3300+variant*73);
-    const cx=ax, feet=ay;
-    // contact shadow
-    hEll(g, cx+4, feet, 34, 11, 0, "rgba(16,36,16,.32)");
-    hEll(g, cx+2, feet-2, 20, 6, 0, "rgba(16,36,16,.2)");
-    // trunk
-    g.fillStyle=hLin(g, cx-10, feet-80, cx+14, feet, [[0,"#d4a060"],[.35,"#a06a32"],[1,"#5a3214"]]);
-    g.beginPath();
-    g.moveTo(cx-7, feet-78); g.lineTo(cx+8, feet-78);
-    g.lineTo(cx+12, feet); g.lineTo(cx-11, feet); g.closePath(); g.fill();
-    // bark
-    g.strokeStyle="rgba(70,40,16,.45)"; g.lineWidth=1.4; g.lineCap="round";
-    for (let i=0;i<7;i++){
-      const y=feet-70+i*10;
-      g.beginPath(); g.moveTo(cx-4+rnd()*4, y); g.quadraticCurveTo(cx+2, y+4, cx+5, y+8); g.stroke();
-    }
-    g.fillStyle="rgba(255,220,140,.2)";
-    g.fillRect(cx-6, feet-76, 3, 70);
-    hEll(g, cx+2, feet-40, 4, 5, 0.2, "rgba(70,40,16,.35)");
-    // foliage clusters back to front
-    const clusters = variant===1
-      ? [[-22,-92,28,22,"#2f8a1c"],[20,-96,26,22,"#3a9c24"],[0,-118,30,24,"#4eb830"],[-12,-108,20,16,"#62cc3c"],[16,-112,18,16,"#7ae050"]]
-      : variant===2
-      ? [[-18,-88,26,20,"#277816"],[24,-90,24,20,"#348a1e"],[-4,-114,32,26,"#46a828"],[10,-102,20,18,"#5cc038"],[-16,-104,16,14,"#70d44a"]]
-      : [[-20,-90,27,21,"#2c841a"],[22,-94,25,21,"#3a9822"],[2,-120,31,25,"#4eac2c"],[-10,-106,19,16,"#64c43c"],[14,-110,18,15,"#7cdc50"]];
-    for (const [dx,dy,rx,ry,col] of clusters){
-      const x=cx+dx, y=feet+dy;
-      hEll(g, x+3, y+6, rx, ry*0.7, 0.1, "rgba(20,70,16,.28)");
-      g.fillStyle=hRad(g, x-rx*0.35, y-ry*0.4, 4, rx, [[0,col],[.55,col],[1,"#1e5c12"]]);
-      g.beginPath(); g.ellipse(x,y,rx,ry, -0.12, 0, Math.PI*2); g.fill();
-      hEll(g, x-rx*0.25, y-ry*0.35, rx*0.45, ry*0.28, -0.4, "rgba(255,255,255,.2)");
-      // leaf dabs
-      for (let i=0;i<6;i++){
-        const u=rnd(), v=rnd();
-        hEll(g, x-rx*0.5+u*rx, y-ry*0.4+v*ry, 3+u*2, 2, u, v>0.5?"rgba(30,90,20,.35)":"rgba(200,255,120,.28)");
-      }
-    }
-  }, name);
-}
-
-function makeCarSprite(kind, palI){
-  const pal=H_CAR_PAL[palI];
-  const dw=128, dh=86, ax=64, ay=78;
-  const name="car_"+kind+"_"+palI;
-  return hBakeSpr(dw, dh, ax, ay, function(g){
-    const cx=ax, y=ay-8;
-    // contact shadow
-    hEll(g, cx+2, ay-2, 48, 10, 0, "rgba(10,16,24,.38)");
-    hEll(g, cx, ay-4, 30, 6, 0, "rgba(10,16,24,.18)");
-    function wheel(wx,wy){
-      hEll(g, wx, wy+2, 11, 5, 0, "rgba(0,0,0,.35)");
-      g.fillStyle=hRad(g, wx-2, wy-2, 2, 11, [[0,"#4a4a52"],[0.45,"#1c1c22"],[1,"#050508"]]);
-      g.beginPath(); g.arc(wx,wy,10,0,Math.PI*2); g.fill();
-      g.fillStyle=hRad(g, wx-2, wy-2, 1, 6, [[0,"#eeeae2"],[0.5,"#b0aaa2"],[1,"#6a6660"]]);
-      g.beginPath(); g.arc(wx,wy,5.4,0,Math.PI*2); g.fill();
-      g.fillStyle="#2e2e36"; g.beginPath(); g.arc(wx,wy,2.1,0,Math.PI*2); g.fill();
-      g.fillStyle="rgba(255,255,255,.45)"; g.beginPath(); g.arc(wx-2.2,wy-2.4,1.5,0,Math.PI*2); g.fill();
-      g.strokeStyle="rgba(0,0,0,.35)"; g.lineWidth=1.2;
-      g.beginPath(); g.arc(wx,wy,10,0,Math.PI*2); g.stroke();
-    }
-    wheel(cx-24, y+18);
-    wheel(cx+28, y+18);
-    const bodyTop = kind==="suv" ? y-8 : kind==="pickup" ? y-4 : y-6;
-    // under glow / wheel wells
-    hEll(g, cx-24, y+12, 12, 6, 0, "rgba(0,0,0,.25)");
-    hEll(g, cx+28, y+12, 12, 6, 0, "rgba(0,0,0,.25)");
-    // lower body
-    g.fillStyle=hLin(g, cx, bodyTop-10, cx, y+16, [[0,pal.body],[.55,pal.body],[1,pal.dark]]);
-    g.beginPath();
-    if (kind==="pickup"){
-      g.roundRect(cx-46, y-4, 50, 22, 5);
-      g.roundRect(cx-2, y-6, 48, 24, 7);
+function hStrip(type,world,v){
+  const w=H_WORLDS[world];
+  return hBake("strip_"+type+"_"+world+"_"+v, W, H_TH, (g,rnd)=>{
+    if (type==="street"){
+      g.fillStyle=w.road; g.fillRect(0,0,W,H_TH);
+      for (let i=0;i<260;i++){ g.fillStyle=rnd()<.5?"rgba(255,255,255,.05)":"rgba(0,0,0,.07)"; g.beginPath(); g.ellipse(rnd()*W,rnd()*H_TH,1+rnd()*3,1+rnd()*1.5,0,0,7); g.fill(); }
+      for (const y of [22,54]){ const s=g.createLinearGradient(0,y-9,0,y+9); s.addColorStop(0,"rgba(0,0,0,0)"); s.addColorStop(.5,"rgba(0,0,0,.1)"); s.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=s; g.fillRect(0,y-9,W,18); }   // tyre tracks
+      if (v===1){ g.strokeStyle="rgba(20,20,30,.35)"; g.lineWidth=2; g.beginPath(); let x=200+rnd()*300,y=10; g.moveTo(x,y); for (let i=0;i<5;i++){ x+=14+rnd()*18; y+=8+rnd()*6; g.lineTo(x,y); } g.stroke(); }
+    } else if (type==="water"){
+      const s=g.createLinearGradient(0,0,0,H_TH); s.addColorStop(0,w.w1); s.addColorStop(1,w.w2); g.fillStyle=s; g.fillRect(0,0,W,H_TH);
+    } else if (type==="tracks"){
+      g.fillStyle=w.snow?"#c9d3df":"#a99c8c"; g.fillRect(0,0,W,H_TH);
+      for (let i=0;i<900;i++){ const k=rnd(); g.fillStyle=k<.4?"rgba(70,60,55,.35)":k<.7?"rgba(255,255,255,.28)":"rgba(120,105,92,.5)"; g.beginPath(); g.ellipse(rnd()*W,rnd()*H_TH,1.5+rnd()*2.6,1.2+rnd()*1.8,rnd()*3,0,7); g.fill(); }
+      for (let x=8;x<W;x+=30){ g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.roundRect(x+2,12,15,56,3); g.fill(); const s=g.createLinearGradient(x,0,x+15,0); s.addColorStop(0,"#94683f"); s.addColorStop(1,"#6b4627"); g.fillStyle=s; g.beginPath(); g.roundRect(x,9,15,56,3); g.fill(); }
+      for (const y of [20,50]){ g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,y+6,W,4); g.fillStyle="#7d8594"; g.fillRect(0,y,W,7); g.fillStyle="#e2e8f0"; g.fillRect(0,y,W,2.5); }
     } else {
-      g.roundRect(cx-46, y-6, 94, 24, 8);
+      const base=v%2?w.g1:w.g2; g.fillStyle=base; g.fillRect(0,0,W,H_TH);
+      for (let c=0;c<9;c++) if ((c+v)%2){ g.fillStyle="rgba(255,255,255,.07)"; g.beginPath(); g.roundRect(c*100+4,4,92,H_TH-8,12); g.fill(); }       // soft hop squares
+      for (let i=0;i<70;i++){ const x=rnd()*W,y=8+rnd()*(H_TH-12); g.strokeStyle=w.blade; g.globalAlpha=.55; g.lineWidth=2; g.lineCap="round"; g.beginPath(); g.moveTo(x-3,y-5); g.lineTo(x,y); g.lineTo(x+1,y-7); g.moveTo(x,y); g.lineTo(x+4,y-4); g.stroke(); } g.globalAlpha=1;
+      if (!w.snow) for (let i=0;i<9;i++){ const x=rnd()*W,y=12+rnd()*(H_TH-24), col=["#ffffff","#ffe15a","#ff9ac0","#c9a2ff"][(rnd()*4)|0]; g.fillStyle=col; for (let a=0;a<5;a++){ g.beginPath(); g.arc(x+Math.cos(a*1.257)*3.1,y+Math.sin(a*1.257)*2.7,2.2,0,7); g.fill(); } g.fillStyle="#f5a623"; g.beginPath(); g.arc(x,y,1.7,0,7); g.fill(); }
+      else for (let i=0;i<14;i++){ g.fillStyle="rgba(170,200,228,.35)"; g.beginPath(); g.ellipse(rnd()*W,rnd()*H_TH,20+rnd()*30,4+rnd()*4,0,0,7); g.fill(); }
+      if (type==="picnic"){ g.fillStyle="rgba(255,236,170,.35)"; g.fillRect(0,0,W,H_TH); }
     }
-    g.fill();
-    // belt shadow
-    g.fillStyle="rgba(0,0,0,.18)";
-    g.fillRect(cx-42, y+2, 86, 4);
-    // cabin
-    g.fillStyle=hLin(g, cx, bodyTop-28, cx, y, [[0,pal.body],[1,pal.dark]]);
-    g.beginPath();
-    if (kind==="suv"){
-      g.moveTo(cx-20, y-6); g.lineTo(cx-10, y-32); g.lineTo(cx+26, y-32); g.lineTo(cx+42, y-6);
-    } else if (kind==="pickup"){
-      g.moveTo(cx+2, y-6); g.lineTo(cx+8, y-28); g.lineTo(cx+30, y-28); g.lineTo(cx+42, y-6);
-    } else {
-      g.moveTo(cx-16, y-6); g.lineTo(cx-6, y-28); g.lineTo(cx+22, y-28); g.lineTo(cx+42, y-6);
-    }
-    g.closePath(); g.fill();
-    // windshield
-    const wg=hLin(g, cx, y-30, cx+10, y-6, [[0,"#f7fcff"],[.4,pal.win],[1,"#6aa0c8"]]);
-    g.fillStyle=wg;
-    g.beginPath();
-    if (kind==="suv"){
-      g.moveTo(cx-14, y-8); g.lineTo(cx-6, y-30); g.lineTo(cx+22, y-30); g.lineTo(cx+36, y-8);
-    } else if (kind==="pickup"){
-      g.moveTo(cx+6, y-8); g.lineTo(cx+11, y-26); g.lineTo(cx+28, y-26); g.lineTo(cx+38, y-8);
-    } else {
-      g.moveTo(cx-10, y-8); g.lineTo(cx-2, y-26); g.lineTo(cx+20, y-26); g.lineTo(cx+36, y-8);
-    }
-    g.closePath(); g.fill();
-    // glass reflection slash
-    g.strokeStyle="rgba(255,255,255,.7)"; g.lineWidth=2; g.lineCap="round";
-    g.beginPath(); g.moveTo(cx-2, y-24); g.lineTo(cx+10, y-12); g.stroke();
-    g.strokeStyle="rgba(255,255,255,.3)"; g.lineWidth=1.4;
-    g.beginPath(); g.moveTo(cx+6, y-24); g.lineTo(cx+16, y-14); g.stroke();
-    // side window divider
-    g.strokeStyle="rgba(20,40,60,.22)"; g.lineWidth=2;
-    g.beginPath(); g.moveTo(cx+10, y-8); g.lineTo(cx+10, y-26); g.stroke();
-    if (kind==="pickup"){
-      g.fillStyle="rgba(20,20,24,.32)";
-      g.beginPath(); g.roundRect(cx-40, y-2, 36, 12, 3); g.fill();
-      g.strokeStyle="rgba(255,255,255,.12)"; g.stroke();
-    }
-    // roof highlight
-    hEll(g, cx+6, y-22, 16, 4, -0.35, "rgba(255,255,255,.38)");
-    // bumper chrome
-    g.fillStyle=hLin(g, cx-20, y+10, cx+20, y+16, [[0,"#f4f0e8"],[.5,"#c8c4bc"],[1,"#8a8680"]]);
-    g.fillRect(cx-22, y+10, 50, 3.5);
-    // headlight
-    g.fillStyle=hRad(g, cx+42, y-2, 1, 7, [[0,"#fffce8"],[.45,"#ffe56a"],[1,"#c09020"]]);
-    g.beginPath(); g.ellipse(cx+44, y+2, 5.5, 4, 0, 0, Math.PI*2); g.fill();
-    g.fillStyle="rgba(255,255,220,.55)"; g.beginPath(); g.arc(cx+43, y+1, 1.6, 0, Math.PI*2); g.fill();
-    // taillight
-    g.fillStyle=hRad(g, cx-44, y, 1, 6, [[0,"#ffb0b0"],[.4,"#ff4a4a"],[1,"#7a1010"]]);
-    g.beginPath(); g.ellipse(cx-44, y+2, 5, 3.4, 0, 0, Math.PI*2); g.fill();
-    // grill
-    g.fillStyle="rgba(20,20,24,.45)";
-    g.fillRect(cx+36, y+6, 10, 5);
-    g.strokeStyle="rgba(220,220,220,.35)"; g.lineWidth=1;
-    g.beginPath(); g.moveTo(cx+37, y+7.5); g.lineTo(cx+45, y+7.5); g.stroke();
-    // body panel highlight
-    g.strokeStyle="rgba(255,255,255,.22)"; g.lineWidth=1.6;
-    g.beginPath(); g.moveTo(cx-30, y-2); g.quadraticCurveTo(cx, y-10, cx+30, y-2); g.stroke();
-    // outline
-    g.strokeStyle="rgba(0,0,0,.2)"; g.lineWidth=1.2;
-    g.beginPath(); g.roundRect(cx-46, y-6, 94, 24, 8); g.stroke();
-  }, name);
+  });
 }
-
-function makePoolToySprite(kind){
-  const dw=90, dh=70, ax=45, ay=58;
-  const name="toy_"+kind;
-  return hBakeSpr(dw, dh, ax, ay, function(g){
-    const cx=ax, cy=ay-12;
-    hEll(g, cx, ay-4, 30, 8, 0, "rgba(8,30,50,.3)");
-    if (kind==="ring"){
-      g.lineCap="round";
-      g.strokeStyle=hLin(g, cx-20, cy-10, cx+20, cy+12, [[0,"#ffd0e4"],[.4,"#ff6fa8"],[1,"#c43a74"]]);
-      g.lineWidth=16;
-      g.beginPath(); g.ellipse(cx, cy, 24, 14, 0, 0, Math.PI*2); g.stroke();
-      g.strokeStyle="rgba(255,255,255,.45)"; g.lineWidth=4;
-      g.beginPath(); g.ellipse(cx-8, cy-8, 10, 5, -0.5, 0, Math.PI); g.stroke();
-      g.strokeStyle="rgba(120,20,60,.35)"; g.lineWidth=3;
-      g.beginPath(); g.ellipse(cx+8, cy+6, 12, 6, 0.3, 0, Math.PI); g.stroke();
-      g.fillStyle="rgba(255,255,255,.25)";
-      g.beginPath(); g.arc(cx-12, cy-4, 3, 0, Math.PI*2); g.fill();
-    } else if (kind==="duck"){
-      g.fillStyle=hLin(g, cx, cy-8, cx, cy+14, [[0,"#fff0a0"],[.5,"#ffe056"],[1,"#d8a010"]]);
-      g.beginPath(); g.ellipse(cx-2, cy+4, 24, 15, 0, 0, Math.PI*2); g.fill();
-      g.fillStyle=hRad(g, cx+14, cy-12, 2, 12, [[0,"#fff6c0"],[1,"#e0b01a"]]);
-      g.beginPath(); g.arc(cx+16, cy-8, 12, 0, Math.PI*2); g.fill();
-      hEll(g, cx-12, cy+2, 9, 6, 0.4, "#f0c430");
-      g.fillStyle=hLin(g, cx+24, cy-10, cx+34, cy-6, [[0,"#ffb070"],[1,"#ff7a2a"]]);
-      g.beginPath(); g.ellipse(cx+28, cy-8, 9, 4.5, 0, 0, Math.PI*2); g.fill();
-      g.fillStyle="#1a1a1a"; g.beginPath(); g.arc(cx+20, cy-11, 2, 0, Math.PI*2); g.fill();
-      g.fillStyle="rgba(255,255,255,.7)"; g.beginPath(); g.arc(cx+19.2, cy-11.8, 0.8, 0, Math.PI*2); g.fill();
-      hEll(g, cx+8, cy-14, 7, 3, -0.4, "rgba(255,255,255,.45)");
-      g.strokeStyle="rgba(160,90,10,.3)"; g.lineWidth=1.4;
-      g.beginPath(); g.arc(cx-2, cy+6, 10, 0.2, Math.PI-0.2); g.stroke();
-    } else {
-      g.fillStyle=hLin(g, cx, cy+8, cx, cy-8, [[0,"#1e7a20"],[.4,"#4ecb3a"],[1,"#8aee72"]]);
-      g.beginPath(); g.ellipse(cx, cy+4, 32, 15, 0, 0, Math.PI*2); g.fill();
-      g.fillStyle=hRad(g, cx-6, cy-2, 4, 22, [[0,"#9aee72"],[.5,"#5ed448"],[1,"#2e9a28"]]);
-      g.beginPath(); g.ellipse(cx, cy, 24, 11, 0, 0, Math.PI*2); g.fill();
-      g.strokeStyle="rgba(20,80,20,.4)"; g.lineWidth=1.6;
-      g.beginPath(); g.moveTo(cx-8, cy); g.lineTo(cx+10, cy-4); g.lineTo(cx+4, cy+5); g.stroke();
-      hEll(g, cx-10, cy-2, 9, 3.5, -0.4, "rgba(255,255,255,.28)");
-      for (let i=0;i<4;i++){
-        hEll(g, cx-12+i*8, cy+6, 3, 1.6, 0, "rgba(20,90,20,.25)");
-      }
-    }
-  }, name);
-}
-
-function makeSprinklerSprite(){
-  return hBakeSpr(70, 70, 35, 62, function(g){
-    const cx=35, cy=50;
-    hEll(g, cx, 62, 16, 6, 0, "rgba(16,20,24,.28)");
-    g.fillStyle=hLin(g, cx, cy+8, cx, cy+16, [[0,"#c0c6cc"],[1,"#5c656c"]]);
-    g.beginPath(); g.ellipse(cx, cy+10, 14, 6, 0, 0, Math.PI*2); g.fill();
-    g.fillStyle=hLin(g, cx-6, cy-16, cx+6, cy+10, [[0,"#f0f4f8"],[.5,"#c8d0d6"],[1,"#7c8790"]]);
-    g.beginPath(); g.roundRect(cx-5, cy-18, 10, 28, 4); g.fill();
-    g.fillStyle=hRad(g, cx-2, cy-24, 1, 9, [[0,"#e8ffa0"],[.4,"#c6f06a"],[1,"#4a8810"]]);
-    g.beginPath(); g.arc(cx, cy-22, 8, 0, Math.PI*2); g.fill();
-    g.fillStyle="rgba(255,255,255,.45)"; g.beginPath(); g.arc(cx-2, cy-24, 2.4, 0, Math.PI*2); g.fill();
-    g.strokeStyle="rgba(40,40,40,.25)"; g.lineWidth=1.2;
-    g.beginPath(); g.arc(cx, cy-22, 8, 0, Math.PI*2); g.stroke();
-  }, "sprinkler");
-}
-function makeSpraySprite(frame){
-  return hBakeSpr(80, 70, 40, 58, function(g){
-    const ph=frame*0.8;
-    g.globalAlpha=0.55;
-    for (let i=0;i<12;i++){
-      const a=-Math.PI/2+(i-5.5)*0.17;
-      const len=18+10*Math.sin(ph+i);
-      const x=40+Math.cos(a)*len;
-      const y=22+Math.sin(a)*len;
-      g.fillStyle=hRad(g, x, y, 0, 7, [[0,"rgba(220,250,255,.9)"],[1,"rgba(140,220,255,0)"]]);
-      g.beginPath(); g.ellipse(x, y, 3.4, 8, a, 0, Math.PI*2); g.fill();
-    }
-    g.globalAlpha=1;
-  }, "spray_"+frame);
-}
-function makeBallSprite(){
-  return hBakeSpr(40, 40, 20, 34, function(g){
-    hEll(g, 20, 36, 12, 4, 0, "rgba(20,40,10,.3)");
-    g.fillStyle=hRad(g, 14, 12, 3, 16, [[0,"#f2ffb0"],[.35,"#d6ff7a"],[1,"#5d9109"]]);
-    g.beginPath(); g.arc(20, 18, 14, 0, Math.PI*2); g.fill();
-    g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=2;
-    g.beginPath(); g.arc(20, 18, 14, -0.6, 1.0); g.stroke();
-    g.fillStyle="rgba(255,255,255,.4)"; g.beginPath(); g.ellipse(15, 12, 5, 3, -0.5, 0, Math.PI*2); g.fill();
-  }, "ball");
-}
-function makeBoneSprite(){
-  return hBakeSpr(48, 36, 24, 30, function(g){
-    hEll(g, 24, 32, 16, 5, 0, "rgba(40,30,16,.28)");
-    const col=hLin(g, 8, 8, 40, 28, [[0,"#fff6d8"],[.5,"#f3e0b0"],[1,"#c8a060"]]);
-    g.fillStyle=col;
-    g.beginPath(); g.ellipse(24, 16, 16, 7, 0.2, 0, Math.PI*2); g.fill();
-    g.beginPath(); g.ellipse(10, 12, 8, 8, 0, 0, Math.PI*2); g.fill();
-    g.beginPath(); g.ellipse(10, 20, 7, 7, 0, 0, Math.PI*2); g.fill();
-    g.beginPath(); g.ellipse(38, 12, 8, 8, 0, 0, Math.PI*2); g.fill();
-    g.beginPath(); g.ellipse(38, 20, 7, 7, 0, 0, Math.PI*2); g.fill();
-    hEll(g, 16, 10, 6, 3, -0.4, "rgba(255,255,255,.4)");
-  }, "bone");
-}
-
-function bakeHopAtlas(){
-  if (H_ATLAS_READY) return;
-  makeGrassTile(0,false); makeGrassTile(1,false); makeGrassTile(2,false);
-  makeGrassTile(0,true);  makeGrassTile(1,true);
-  makeRoadTile(0); makeRoadTile(1);
-  makeWaterTile(0); makeWaterTile(1); makeWaterTile(2); makeWaterTile(3);
-  makeTreeSprite(0); makeTreeSprite(1); makeTreeSprite(2);
-  for (let k=0;k<H_CAR_KINDS.length;k++){
-    for (let p=0;p<H_CAR_PAL.length;p++) makeCarSprite(H_CAR_KINDS[k], p);
+const H_DRY={grass:1,yard:1,picnic:1};
+function hDrawGround(r){
+  const lane=hLane(r), y=Math.round(hIso(0,r).y-H_TH/2), w=H_WORLDS[lane.world||0], up=hLane(r+1), dn=hLane(r-1), t=LH.t;
+  const v=lane.type==="street"?(lane.seed%2):H_DRY[lane.type]?((r%2)+(lane.seed%2)*2):0;
+  ctx.drawImage(hStrip(lane.type,lane.world||0,v),0,y,W,H_TH+1);
+  if (lane.type==="water"){
+    ctx.save(); ctx.beginPath(); ctx.rect(0,y,W,H_TH); ctx.clip(); ctx.lineCap="round";
+    for (let i=0;i<16;i++){ const k=(i*137+lane.seed)%97/97, x=((i*71+lane.seed%90+t*lane.dir*lane.speed*H_TW)%(W+80)+W+80)%(W+80)-40, yy=y+10+k*(H_TH-20); ctx.strokeStyle="rgba(255,255,255,"+(.2+.2*Math.sin(t*2+i))+")"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x-14,yy); ctx.quadraticCurveTo(x-7,yy-5,x,yy); ctx.quadraticCurveTo(x+7,yy+5,x+14,yy); ctx.stroke(); }
+    for (let i=0;i<5;i++){ const a=Math.sin(t*3+i*2.1); if (a>.5) hSparkle((i*193+lane.seed)%W,y+14+(i*29)%(H_TH-24),(a-.5)*10); }
+    ctx.restore();
+    if (dn.type!=="water"){ ctx.fillStyle="rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(0,y+H_TH+1); for (let x=0;x<=W;x+=18) ctx.lineTo(x,y+H_TH-5-Math.sin(x*.05+t*2+r)*3); ctx.lineTo(W,y+H_TH+1); ctx.fill(); }
   }
-  makePoolToySprite("pad"); makePoolToySprite("ring"); makePoolToySprite("duck");
-  makeSprinklerSprite();
-  makeSpraySprite(0); makeSpraySprite(1); makeSpraySprite(2);
-  makeBallSprite(); makeBoneSprite();
-  H_ATLAS_READY = true;
-}
-
-function hBlitActor(name, x, yFeet, height, flip, sx, sy, rot){
-  if (!sprReady(name)) return false;
-  const im=SPR[name];
-  const hh=height*(sy||1);
-  const ww=hh*(im.naturalWidth/Math.max(1,im.naturalHeight))*(sx||1);
-  drawDrop(x, yFeet+5, Math.max(10, ww*0.28), 6);
-  drawSprC(name, x, yFeet - hh*0.46, ww, hh, rot||0, flip);
-  return true;
-}
-
-function hDrawTile(c,r,lane){
-  const p=hIso(c,r);
-  const x0=Math.round(p.x-H_TW/2), y0=Math.round(p.y-H_TH/2);
-  let name="hopGrassTop";
-  if (lane.type==="street") name="hopRoadTop";
-  else if (lane.type==="water") name="hopWaterTop";
-  else if (lane.type==="tracks") name="hopTracks";
-  else if (lane.type==="yard") name="hopGrassTop2";
-  else name = ((c+r)&1) ? "hopGrassTop2" : "hopGrassTop";
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x0, y0, H_TW, H_TH);
-  ctx.clip();
-  if (sprReady(name)){
-    ctx.drawImage(SPR[name], x0, y0, H_TW, H_TH);
-  } else {
-    ctx.fillStyle = lane.type==="street"?"#5a5a64":lane.type==="water"?"#2aa0c8":lane.type==="tracks"?"#6a5a48":"#5aaa32";
-    ctx.fillRect(x0, y0, H_TW, H_TH);
-  }
-  ctx.restore();
-  ctx.fillStyle="rgba(0,0,0,.16)";
-  ctx.fillRect(x0, y0+H_TH-3, H_TW, 3);
   if (lane.type==="street"){
-    ctx.fillStyle="rgba(0,0,0,.22)";
-    ctx.fillRect(x0, y0, H_TW, 3);
+    const mid=up.type==="street";
+    if (mid){ ctx.fillStyle="#ffd84d"; for (let x=20-(r%2)*30;x<W;x+=74) { ctx.beginPath(); ctx.roundRect(x,y-3,40,6,3); ctx.fill(); } }
+    ctx.fillStyle="rgba(255,255,255,.75)"; if (!mid) ctx.fillRect(0,y+16,W,3); if (dn.type!=="street") ctx.fillRect(0,y+H_TH-9,W,3);
+  }
+  // grass and curbs stand a little higher than the road and the water
+  if (!H_DRY[lane.type] && H_DRY[up.type]){
+    const W2=H_WORLDS[up.world||0];
+    if (lane.type==="street"){ ctx.fillStyle="#e3e6ec"; ctx.fillRect(0,y-2,W,7); ctx.fillStyle="#9fa6b4"; ctx.fillRect(0,y+5,W,6); ctx.fillStyle="rgba(0,0,0,.18)"; ctx.fillRect(0,y+11,W,5); ctx.fillStyle="rgba(0,0,0,.18)"; for (let x=40;x<W;x+=90) ctx.fillRect(x,y-2,2,13); }
+    else { ctx.fillStyle=W2.soil2; ctx.fillRect(0,y,W,15); ctx.fillStyle=W2.soil; ctx.fillRect(0,y,W,8); ctx.fillStyle="rgba(0,20,40,.2)"; ctx.fillRect(0,y+15,W,6); ctx.fillStyle=(r+1)%2?W2.g1:W2.g2; ctx.beginPath(); ctx.moveTo(0,y-1); for (let x=0;x<=W;x+=20) ctx.quadraticCurveTo(x+10,y+9+((x*7+r*13)%5),x+20,y+1); ctx.lineTo(W,y-1); ctx.fill(); }
   }
 }
-function hDrawTree(x,y,variant){
-  if (sprReady("hopTree")){
-    const s = 0.92 + (variant%3)*0.08;
-    drawSprC("hopTree", x, y-58*s, 92*s, 128*s);
-    return;
-  }
-  bakeHopAtlas();
-  hBlit("tree_"+(variant%3), x, y, false);
-}
-function hDrawSprinklerArt(x,y,on,t,ph){
-  if (sprReady("hopSprinkler")){
-    drawSprC("hopSprinkler", x, y-18, 48, 56);
-    if (on){
-      bakeHopAtlas();
-      hBlit("spray_"+(Math.floor(t*8+ph)%3), x, y-6, false);
-    }
-    return;
-  }
-  bakeHopAtlas();
-  hBlit("sprinkler", x, y, false);
-  if (on) hBlit("spray_"+(Math.floor(t*8+ph)%3), x, y-6, false);
-}
-function hDrawFloatArt(f,x,y){
-  const bob=Math.sin(f.bob)*4;
-  const map={pad:"hopPad", ring:"hopRing", duck:"hopDuck"};
-  const n=map[f.kind]||"hopPad";
-  if (sprReady(n)){
-    const hh = f.kind==="duck"?54:46;
-    const ww = f.kind==="duck"?70:64;
-    drawSprC(n, x, y-10+bob, ww, hh);
-    return;
-  }
-  bakeHopAtlas();
-  hBlit("toy_"+(f.kind||"pad"), x, y+bob, false);
-}
-function hDrawCarArt(car,x,y){
-  const names=["hopCarRed","hopCarYel","hopCarBlu","hopCarGrn"];
-  const n=names[(car.palI||0)%names.length];
-  if (sprReady(n)){
-    const im=SPR[n];
-    const hh=50;
-    const ww=hh*(im.naturalWidth/Math.max(1,im.naturalHeight));
-    drawSprC(n, x, y+8, ww, hh, 0, car.dir<0);
-    return;
-  }
-  bakeHopAtlas();
-  const kind=car.kind||"sedan";
-  const pal=car.palI!=null?car.palI:0;
-  hBlit("car_"+kind+"_"+pal, x, y+2, car.dir<0);
-}
-function hDrawTrainArt(lane,x,y){
-  if (!lane.trainOn) return;
-  const p=hIso(lane.trainCol, lane.row);
-  if (sprReady("hopTrain")){
-    drawSprC("hopTrain", p.x, p.y+6, 460, 82, 0, lane.dir>0);
-  } else {
-    ctx.fillStyle="#c45a18";
-    ctx.fillRect(p.x-200, p.y-18, 400, 40);
-  }
-}
-function hDrawSignalArt(x,y,warn,t){
-  if (sprReady("hopSignal")){
-    drawSprC("hopSignal", x, y-36, 52, 118);
-  } else {
-    ctx.fillStyle="#1a1a1a";
-    ctx.fillRect(x-4, y-70, 8, 80);
-  }
-  if (warn){
-    const left = Math.sin(t*16)>0;
-    const glow = 0.55+0.45*Math.abs(Math.sin(t*16));
-    ctx.save();
-    ctx.globalAlpha=glow;
-    ctx.fillStyle="#ff2a2a";
-    ctx.beginPath(); ctx.arc(x+(left?-10:10), y-78, 7, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle="rgba(255,80,80,.45)";
-    ctx.beginPath(); ctx.arc(x+(left?-10:10), y-78, 14, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
-}
-function hDrawPickupArt(pk,x,y){
-  const bob=Math.sin(LH.t*4+pk.bob)*5;
-  if (pk.kind==="bike"){ hDrawBike(x, y-6+bob*.5, 1.05, LH.t*6); return; }
-  const n=pk.kind==="ball"?"hopBall":"hopBone";
-  if (sprReady(n)){
-    drawSprC(n, x, y-18+bob, 34, 34);
-    return;
-  }
-  bakeHopAtlas();
-  hBlit(pk.kind==="ball"?"ball":"bone", x, y-8+bob, false);
-}
+function hSparkle(x,y,r){ ctx.fillStyle="rgba(255,255,255,.95)"; ctx.beginPath(); for (let i=0;i<8;i++){ const a=i*Math.PI/4, k=i%2?r*.3:r*1.3; ctx.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k); } ctx.fill(); }
+function hShadow(x,y,rx,ry,a){ ctx.fillStyle="rgba(20,30,50,"+(a||.26)+")"; ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fill(); }
 
+// a bush or a rock, painted once per world
+function hThing(kind,world,v){
+  const w=H_WORLDS[world], snow=w.snow;
+  return hBake(kind+"_"+world+"_"+v,96,84,(g,rnd)=>{
+    const ball=(x,y,r,a,b)=>{ const s=g.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r); s.addColorStop(0,a); s.addColorStop(1,b); g.fillStyle=s; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); };
+    if (kind==="bush"){
+      const L=snow?["#dff0ea","#7fae98"]:["#8fe05a","#2f8a35"];
+      g.fillStyle=snow?"#5f8f7a":"#1f6b2a"; g.beginPath(); g.ellipse(48,62,40,15,0,0,7); g.fill();
+      for (const [x,y,r] of [[22,54,18],[74,54,18],[34,40,20],[62,38,21],[48,54,21],[48,28,16]]) ball(x,y,r,L[0],L[1]);
+      if (snow){ g.fillStyle="#ffffff"; for (const [x,y,a] of [[34,26,15],[62,24,16],[48,16,12]]){ g.beginPath(); g.ellipse(x,y,a,6,0,0,7); g.fill(); } }
+      else for (let i=0;i<7;i++) ball(16+rnd()*64,26+rnd()*36,3.6,v?"#ffb3cf":"#ff8a7a",v?"#ff5f9a":"#d92f2f");
+    } else {
+      g.beginPath(); g.moveTo(12,66); g.lineTo(16,42); g.lineTo(34,24); g.lineTo(58,20); g.lineTo(80,38); g.lineTo(86,66); g.quadraticCurveTo(48,78,12,66); g.closePath();
+      const s=g.createLinearGradient(20,20,70,74); s.addColorStop(0,"#d3d9e4"); s.addColorStop(1,"#7b8497"); g.fillStyle=s; g.lineJoin="round"; g.fill();
+      g.fillStyle="rgba(255,255,255,.45)"; g.beginPath(); g.moveTo(34,24); g.lineTo(58,20); g.lineTo(50,38); g.lineTo(26,44); g.closePath(); g.fill();
+      g.fillStyle="rgba(40,50,75,.22)"; g.beginPath(); g.moveTo(80,38); g.lineTo(86,66); g.lineTo(58,71); g.lineTo(56,44); g.closePath(); g.fill();
+      g.fillStyle=snow?"#fff":"#7cc04a"; g.beginPath(); if (snow) g.ellipse(46,24,20,6,-.1,0,7); else g.ellipse(26,64,14,5,0,0,7); g.fill();
+    }
+  });
+}
+function hDrawThing(kind,world,v,x,yFeet,s){ const im=hThing(kind,world,v>.5?1:0); hShadow(x+4,yFeet-2,36*s,9*s,.22); ctx.drawImage(im,x-48*s,yFeet-74*s,96*s,84*s); }
+function hSnowTree(){
+  if (H_CV.snowtree) return H_CV.snowtree; if (!sprReady("hopTree")) return null;
+  const c=document.createElement("canvas"); c.width=232; c.height=286; const g=c.getContext("2d"); g.drawImage(SPR.hopTree,0,0,232,286);
+  g.globalCompositeOperation="source-atop"; const s=g.createLinearGradient(0,0,0,230); s.addColorStop(0,"rgba(255,255,255,.95)"); s.addColorStop(.5,"rgba(226,240,250,.72)"); s.addColorStop(1,"rgba(200,220,238,.15)"); g.fillStyle=s; g.fillRect(0,0,232,215); return H_CV.snowtree=c;
+}
+function hDrawDeco(d,lane,x,y){
+  const w=H_WORLDS[lane.world], yF=y+30;
+  if (d.k==="tree"){ const s=.86+d.v*.3, h=140*s, wd=h*.81, sway=Math.sin(LH.t*1.1+d.v*9)*.018; hShadow(x+6,yF-2,34*s,10*s); const im=w.snow?hSnowTree():(sprReady("hopTree")?SPR.hopTree:null); if (im){ ctx.save(); ctx.translate(x,yF); ctx.rotate(sway); ctx.drawImage(im,-wd/2,-h,wd,h); ctx.restore(); } }
+  else if (d.k==="bush") hDrawThing("bush",lane.world,d.v,x,yF+2,.95);
+  else if (d.k==="fence"){ ctx.fillStyle="rgba(20,30,50,.2)"; ctx.fillRect(x-46,yF-1,92,6); for (let i=0;i<5;i++){ const fx=x-44+i*19; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.moveTo(fx,yF); ctx.lineTo(fx,yF-34); ctx.lineTo(fx+7,yF-42); ctx.lineTo(fx+14,yF-34); ctx.lineTo(fx+14,yF); ctx.fill(); ctx.fillStyle="rgba(120,140,175,.35)"; ctx.fillRect(fx+10,yF-34,4,34); } ctx.fillStyle="#eef2f8"; ctx.fillRect(x-48,yF-28,96,6); ctx.fillRect(x-48,yF-13,96,6); ctx.fillStyle="rgba(120,140,175,.4)"; ctx.fillRect(x-48,yF-23,96,2); ctx.fillRect(x-48,yF-8,96,2); }
+  else { hShadow(x+4,yF,16,5); ctx.fillStyle="#2f3a4d"; ctx.beginPath(); ctx.roundRect(x-4,yF-88,8,88,3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x-11,yF-8,22,9,3); ctx.fill(); ctx.fillStyle=w.night?"#fff3b0":"#f6f0d2"; ctx.beginPath(); ctx.arc(x,yF-98,13,0,7); ctx.fill(); ctx.fillStyle="#2f3a4d"; ctx.beginPath(); ctx.moveTo(x-15,yF-106); ctx.lineTo(x,yF-120); ctx.lineTo(x+15,yF-106); ctx.fill(); if (w.night) hLight(x,yF-98,120,.9); }
+}
+let H_LIGHTS=[]; function hLight(x,y,r,a){ H_LIGHTS.push([x,y,r,a]); }
+
+const H_CARS=[["hopCarRed",50],["hopCarYel",62],["hopCarBlu",60],["hopCarGrn",60]];
+function hDrawCar(car){
+  const p=hIso(car.col,car.row), y=p.y+27+Math.sin(car.bump)*.7, f=car.dir<0, night=H_WORLDS[hLane(car.row).world].night;
+  const k=car.jeep?["hopJeep",82]:H_CARS[car.palI], n=k[0]; if (!sprReady(n)) return;
+  const im=SPR[n], hh=k[1], ww=hh*im.naturalWidth/im.naturalHeight;
+  hShadow(p.x,y-3,ww*.47,9,.36);
+  if (night){ ctx.save(); const x0=p.x+car.dir*ww*.46, s=ctx.createLinearGradient(x0,0,x0+car.dir*150,0); s.addColorStop(0,"rgba(255,244,180,.55)"); s.addColorStop(1,"rgba(255,244,180,0)"); ctx.fillStyle=s; ctx.beginPath(); ctx.moveTo(x0,y-hh*.5); ctx.lineTo(x0+car.dir*150,y-hh*.8); ctx.lineTo(x0+car.dir*150,y+8); ctx.lineTo(x0,y-hh*.3); ctx.fill(); ctx.restore(); hLight(x0+car.dir*40,y-hh*.35,80,.8); }
+  drawSprC(n,p.x,y-hh/2,ww,hh,0,f);
+}
+function hDrawFloat(f){
+  const p=hIso(f.col,f.row), n={pad:"hopPad",ring:"hopRing",duck:"hopDuck",tube:"hopTube"}[f.kind]; if (!sprReady(n)) return;
+  const dip=Math.sin(f.dip*Math.PI)*7, bob=Math.sin(f.bob)*2.5+dip, hh=f.kind==="duck"?70:62, ww=hh*SPR[n].naturalWidth/SPR[n].naturalHeight;
+  ctx.strokeStyle="rgba(255,255,255,.4)"; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(p.x,p.y+20,ww*.52+Math.sin(f.bob*.7)*2,16,0,0,7); ctx.stroke();
+  hShadow(p.x,p.y+20,ww*.46,13,.25);
+  drawSprC(n,p.x,p.y+2+bob-(f.kind==="duck"?6:0),ww,hh,Math.sin(f.bob*.6)*.04,f.kind==="duck"&&f.dir>0);
+}
+function hDrawSignal(x,y,warn,t){
+  hShadow(x+4,y+2,16,5); drawSprC("hopSignal",x,y-48,42,108);
+  if (warn) for (const s of [-1,1]){ const on=Math.sin(t*14)*s>0; if (!on) continue; const g=ctx.createRadialGradient(x+s*7-4,y-52,1,x+s*7-4,y-52,18); g.addColorStop(0,"rgba(255,90,80,1)"); g.addColorStop(1,"rgba(255,40,40,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x+s*7-4,y-52,18,0,7); ctx.fill(); }
+}
+function hDrawPickup(pk){
+  let c=pk.c,r=pk.row,lift=0; if (pk.from){ const u=pk.fly; c=pk.from.c+(pk.c-pk.from.c)*u; r=pk.from.r+(pk.row-pk.from.r)*u; lift=Math.sin(u*Math.PI)*90; }
+  const p=hIso(c,r), bob=Math.sin(LH.t*3.6+pk.bob)*4, y=p.y+4+bob-lift;
+  hShadow(p.x,p.y+27,15-bob*.6,5);
+  if (pk.kind==="ball"){ drawSprC("hopBall",p.x,y,36,36,lift?LH.t*9:Math.sin(LH.t*2+pk.bob)*.3); return; }
+  if (pk.kind==="bone"){ drawSprC("hopBone",p.x,y,46,35,Math.sin(LH.t*2+pk.bob)*.15); return; }
+  const col={bike:"110,200,255",star:"255,225,90",chew:"255,110,90",heart:"255,110,150"}[pk.kind], g=ctx.createRadialGradient(p.x,y,4,p.x,y,44); g.addColorStop(0,"rgba("+col+",.85)"); g.addColorStop(1,"rgba("+col+",0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,y,44,0,7); ctx.fill();
+  if (pk.kind==="bike") hDrawBike(p.x,y-2,.95,LH.t*6);
+  else if (pk.kind==="star") drawSprC("hopStar",p.x,y,46*Math.abs(Math.cos(LH.t*2))*.4+28,46);
+  else if (pk.kind==="chew") drawSprC("hopChew",p.x,y,46,43,Math.sin(LH.t*8)*.12);
+  else { const s=1+Math.sin(LH.t*6)*.08; hHeart(p.x,y,17*s,"#ff4d73"); }
+}
+function hHeart(x,y,r,col){
+  ctx.beginPath(); ctx.moveTo(x,y+r); ctx.bezierCurveTo(x-r*1.7,y-r*.1,x-r*.9,y-r*1.25,x,y-r*.35); ctx.bezierCurveTo(x+r*.9,y-r*1.25,x+r*1.7,y-r*.1,x,y+r); ctx.closePath(); ctx.lineJoin="round"; ctx.strokeStyle="rgba(50,16,20,.9)"; ctx.lineWidth=Math.max(3,r*.32); ctx.stroke(); ctx.fillStyle=col; ctx.fill();
+  if (col!=="#5b4a42"){ ctx.fillStyle="rgba(255,255,255,.6)"; ctx.beginPath(); ctx.ellipse(x-r*.45,y-r*.35,r*.22,r*.15,-.6,0,7); ctx.fill(); }
+}
+function hDrawSquirrel(q){
+  const p=hIso(q.c,q.row), run=q.gone||q.t%3.2<1.5, y=p.y+26-(run?Math.abs(Math.sin(LH.t*14))*8:0);
+  hShadow(p.x,p.y+27,15,4); ctx.save(); ctx.translate(p.x,y); ctx.scale(q.dir*1.25,1.25); ctx.lineJoin="round";
+  const E=(x,y,a,b,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(x,y,a,b,r,0,7); ctx.fill(); };
+  E(-14,-15,7,12,-.35+Math.sin(LH.t*5)*.1,"#b5612a"); E(-16,-24,6,6,0,"#d98642"); E(-1,-8,10,7.5,-.2,"#b5612a"); E(2,-6,6,5,0,"#f2d3a8"); E(10,-16,7,6.5,0,"#c06c30"); E(8,-23,2.4,4,-.2,"#b5612a"); E(12,-23,2.4,4,.2,"#b5612a"); E(12.5,-17,1.6,2,0,"#20140e"); E(16.5,-14.5,1.6,1.3,0,"#20140e"); E(5,-1,4,2,0,"#8f4a1e"); E(-6,-1,4.5,2,0,"#8f4a1e"); ctx.restore();
+}
 function hBikeShape(spin){
-  ctx.fillStyle="rgba(16,30,16,.32)";
-  ctx.beginPath(); ctx.ellipse(0,18,30,5,0,0,Math.PI*2); ctx.fill();
-  const wheel=(wx)=>{
-    ctx.fillStyle="#14161a";
-    ctx.beginPath(); ctx.arc(wx,4,14,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle="#3a3e48"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.arc(wx,4,11,0,Math.PI*2); ctx.stroke();
-    ctx.strokeStyle="#e4e7ee"; ctx.lineWidth=1.3;
-    for (let i=0;i<6;i++){
-      const a=spin+i*Math.PI/3;
-      ctx.beginPath();
-      ctx.moveTo(wx+Math.cos(a)*2.2, 4+Math.sin(a)*2.2);
-      ctx.lineTo(wx+Math.cos(a)*8, 4+Math.sin(a)*8);
-      ctx.stroke();
-    }
-    ctx.fillStyle="#f2f4f8";
-    ctx.beginPath(); ctx.arc(wx,3,2.4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="#9aa0aa";
-    ctx.beginPath(); ctx.arc(wx,4.5,1.2,0,Math.PI*2); ctx.fill();
-  };
-  wheel(-22); wheel(22);
-  ctx.strokeStyle="#d8252a"; ctx.lineWidth=4.2; ctx.lineCap="round"; ctx.lineJoin="round";
-  ctx.beginPath();
-  ctx.moveTo(-22,4); ctx.lineTo(-4,-14); ctx.lineTo(16,-14); ctx.lineTo(22,4);
-  ctx.moveTo(-4,-4); ctx.lineTo(-4,-14);
-  ctx.stroke();
-  ctx.strokeStyle="rgba(255,255,255,.4)"; ctx.lineWidth=1.3;
-  ctx.beginPath(); ctx.moveTo(-20,2); ctx.lineTo(-4,-12); ctx.lineTo(14,-12); ctx.stroke();
-  ctx.fillStyle="#1c1c1c";
-  ctx.beginPath(); ctx.ellipse(-6,-18,9,3.2,-0.15,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#3a3a3a";
-  ctx.beginPath(); ctx.ellipse(-7,-19,5,1.4,-0.2,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle="#2a2c30"; ctx.lineWidth=3.2;
-  ctx.beginPath(); ctx.moveTo(16,-14); ctx.lineTo(24,-24); ctx.stroke();
-  ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(16,-24); ctx.lineTo(30,-23); ctx.stroke();
-  ctx.fillStyle="#111";
-  ctx.beginPath(); ctx.arc(28,-23,2.2,0,Math.PI*2); ctx.fill();
-  const a=spin;
-  ctx.strokeStyle="#4a4e56"; ctx.lineWidth=2.4;
-  ctx.beginPath();
-  ctx.moveTo(-4+Math.cos(a)*10, -2+Math.sin(a)*6);
-  ctx.lineTo(-4-Math.cos(a)*10, -2-Math.sin(a)*6);
-  ctx.stroke();
-  ctx.fillStyle="#1a1a1a";
-  ctx.fillRect(-4+Math.cos(a)*9-3.5, -2+Math.sin(a)*5-1.6, 7, 3.2);
-  ctx.fillRect(-4-Math.cos(a)*9-3.5, -2-Math.sin(a)*5-1.6, 7, 3.2);
-}
-function hDrawBike(x,y,s,spin){
-  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
-  hBikeShape(spin);
-  ctx.restore();
-}
-function hDrawRider(x,y,flip,girl,spin){
-  ctx.save();
-  ctx.translate(x,y);
-  if (flip) ctx.scale(-1,1);
-  hBikeShape(spin);
-  const name=girl?"hopGiulia":"hopNic";
-  if (sprReady(name)){
-    const im=SPR[name];
-    const hh=74, ww=hh*(im.naturalWidth/im.naturalHeight);
-    const top=-hh+4;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(-ww/2-6, top-4, ww+12, hh*0.60);
-    ctx.clip();
-    ctx.drawImage(im, -ww/2, top, ww, hh);
-    ctx.restore();
-    const pant=girl?"#5e646e":"#2c5ea6";
-    const shoe=girl?"#f4f1ea":"#f7f7f7";
-    const hipY=top+hh*0.56;
-    for (const side of [0,1]){
-      const a=spin+(side?Math.PI:0);
-      const px=-4+Math.cos(a)*10, py=-2+Math.sin(a)*6;
-      const hx=side?-8:6;
-      ctx.strokeStyle=pant; ctx.lineWidth=7; ctx.lineCap="round"; ctx.lineJoin="round";
-      ctx.beginPath();
-      ctx.moveTo(hx, hipY);
-      ctx.quadraticCurveTo((hx+px)/2, hipY+8, px, py);
-      ctx.stroke();
-      ctx.strokeStyle=shoe; ctx.lineWidth=4.5;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px+5, py+1); ctx.stroke();
-    }
+  hShadow(0,18,30,5,.3);
+  for (const wx of [-22,22]){
+    ctx.fillStyle="#14161a"; ctx.beginPath(); ctx.arc(wx,4,14,0,7); ctx.fill(); ctx.fillStyle="#dfe6f0"; ctx.beginPath(); ctx.arc(wx,4,10,0,7); ctx.fill();
+    ctx.strokeStyle="#7c8698"; ctx.lineWidth=1.4; for (let i=0;i<6;i++){ const a=spin+i*Math.PI/3; ctx.beginPath(); ctx.moveTo(wx,4); ctx.lineTo(wx+Math.cos(a)*10,4+Math.sin(a)*10); ctx.stroke(); }
   }
-  ctx.restore();
+  ctx.strokeStyle="#e5262b"; ctx.lineWidth=5; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(-22,4); ctx.lineTo(-6,-14); ctx.lineTo(16,-14); ctx.lineTo(0,4); ctx.lineTo(-6,-14); ctx.moveTo(16,-14); ctx.lineTo(22,4); ctx.stroke();
+  ctx.fillStyle="#1c1c1c"; ctx.beginPath(); ctx.ellipse(-8,-19,9,3.4,-.1,0,7); ctx.fill(); ctx.strokeStyle="#2a2c30"; ctx.lineWidth=3.4; ctx.beginPath(); ctx.moveTo(16,-14); ctx.lineTo(18,-26); ctx.lineTo(27,-25); ctx.stroke();
 }
-function hPose(name, x, yCenter, w, h, flip, rotWhole, parts){
-  if (!sprReady(name)) return false;
-  const im=SPR[name];
-  const sw=im.naturalWidth, sh=im.naturalHeight;
-  const pad=Math.ceil(Math.max(w,h)*0.45);
-  const oc=hPose.c || (hPose.c=document.createElement("canvas"));
-  const ow=Math.ceil(w)+pad*2, oh=Math.ceil(h)+pad*2;
-  if (oc.width<ow) oc.width=ow+4;
-  if (oc.height<oh) oc.height=oh+4;
-  const o=oc.getContext("2d");
-  o.clearRect(0,0,oc.width,oc.height);
-  o.drawImage(im, pad, pad, w, h);
-  for (const p of (parts||[])){
-    if (!p.rot) continue;
-    const ax=p.ax==null?0.5:p.ax, ay=p.ay==null?0.5:p.ay;
-    const dx=pad+p.x*w, dy=pad+p.y*h, dw=p.w*w, dh=p.h*h;
-    const px=dx+dw*ax, py=dy+dh*ay;
-    o.save();
-    o.globalCompositeOperation="destination-out";
-    o.fillStyle="#000";
-    o.beginPath();
-    o.rect(dx, dy, dw, dh);
-    o.moveTo(px+7, py);
-    o.arc(px, py, 7, 0, Math.PI*2);
-    o.fill("evenodd");
-    o.restore();
-    o.save();
-    o.translate(px, py);
-    o.rotate(p.rot);
-    o.drawImage(im, p.x*sw, p.y*sh, Math.max(1,p.w*sw), Math.max(1,p.h*sh), -dw*ax, -dh*ay, dw, dh);
-    o.restore();
+function hDrawBike(x,y,s,spin){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); hBikeShape(spin); ctx.restore(); }
+
+// Bernard: the same painted run cycle he has in Keep-Away. 0-3 standing, 12-19 running, 25 bark. Faces left in the art.
+function hDrawBernard(x,yFeet,face,mode,h){
+  if (mode==="swim"){ const hh=70, ww=hh*SPR.hopSwim.naturalWidth/Math.max(1,SPR.hopSwim.naturalHeight); drawSprC("hopSwim",x,yFeet-hh*.42+Math.sin(LH.t*9)*2,ww,hh,Math.sin(LH.t*7)*.03,face<0); return; }
+  h=h||74; hShadow(x,yFeet,h*.42,8);
+  if (!sprReady("hopRun")){ drawSprC("hopBernard",x,yFeet-h*.5,h*.87,h,0,face<0); return; }
+  const f=mode==="run"?12+Math.floor(LH.t*26)%8:mode==="bark"?25:Math.floor(LH.t*4)%4, k=h/468;
+  ctx.save(); ctx.translate(x,yFeet); if (face>0) ctx.scale(-1,1); ctx.drawImage(SPR.hopRun,(f%5)*690,Math.floor(f/5)*504,690,504,-345*k,-480*k,690*k,504*k); ctx.restore();
+}
+function hDrawKid(girl,x,yFeet,face,air,o){
+  o=o||{}; const stand=girl?"hopGiulia":"hopNic", jump=girl?"hopGiuliaHop":"hopNicHop", n=o.jump&&sprReady(jump)?jump:stand; if (!sprReady(n)) return;
+  const im=SPR[n], breathe=o.jump?0:Math.sin(LH.t*3+(girl?0:1))*.015, hh=(girl?94:102)*(o.sy||1)*(1+breathe), ww=(girl?94:102)*(o.jump?.94:1)*im.naturalWidth/im.naturalHeight*(o.sx||1);
+  if (!o.noShadow) hShadow(x,yFeet,22-Math.min(10,air*.25),7);
+  drawSprC(n,x,yFeet-air-hh/2+2,ww,hh,o.rot||0,face<0);
+}
+function hDrawPicnic(lane){
+  const p=hIso(4,lane.row), girl=H_CHAR==="nic", x=p.x+96, y=p.y+8, jump=lane.done&&LH.t-lane.doneT<5?Math.abs(Math.sin(LH.t*8))*20:0;
+  // checked blanket
+  ctx.save(); ctx.translate(x+44,y+8); ctx.transform(1,0,-.28,1,0,0); ctx.fillStyle="rgba(20,30,50,.18)"; ctx.fillRect(-84,-22,170,52); for (let i=0;i<8;i++) for (let j=0;j<3;j++){ ctx.fillStyle=(i+j)%2?"#ffffff":"#ef4b52"; ctx.fillRect(-86+i*21,-26+j*16,21,16); } ctx.restore();
+  // basket
+  ctx.fillStyle="#a8672f"; ctx.beginPath(); ctx.roundRect(x+54,y-14,44,28,6); ctx.fill(); ctx.fillStyle="#d2934e"; ctx.beginPath(); ctx.roundRect(x+50,y-19,52,10,5); ctx.fill(); ctx.strokeStyle="#a8672f"; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(x+76,y-18,18,Math.PI,0); ctx.stroke(); ctx.fillStyle="rgba(80,40,10,.3)"; for (let i=0;i<4;i++) ctx.fillRect(x+60+i*10,y-7,4,18);
+  hDrawKid(girl,x+4,y+20,-1,jump,{jump:jump>7});
+  // bunting across the lane
+  const by=p.y-96, cols=["#ff5d73","#ffd23f","#5fd35f","#3ab8ff","#a66bff"];
+  for (const px of [44,W-44]){ ctx.fillStyle="#8a5a33"; ctx.beginPath(); ctx.roundRect(px-5,by-14,10,144,4); ctx.fill(); ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.arc(px,by-16,8,0,7); ctx.fill(); }
+  ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(44,by-8); ctx.quadraticCurveTo(W/2,by+38,W-44,by-8); ctx.stroke();
+  for (let i=1;i<18;i++){ const u=i/18, bx=44+(W-88)*u, yy=by-8+92*u*(1-u)*1, s=Math.sin(LH.t*3+i)*3; ctx.fillStyle=cols[i%5]; ctx.beginPath(); ctx.moveTo(bx-11,yy); ctx.lineTo(bx+11,yy); ctx.lineTo(bx+s,yy+22); ctx.fill(); }
+  if (!lane.done){ const s=girl?"Over here!":"Hey! Over here!"; hBubble(x+4,y-104,s); }
+}
+function hBubble(x,y,s){
+  ctx.font="700 16px Fredoka, system-ui, sans-serif"; ctx.textAlign="center"; const w=ctx.measureText(s).width+24; y+=Math.sin(LH.t*4)*3;
+  ctx.fillStyle="#fff"; ctx.strokeStyle="#2b1a10"; ctx.lineWidth=3; ctx.beginPath(); ctx.roundRect(x-w/2,y-17,w,30,13); ctx.stroke(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x-7,y+12); ctx.lineTo(x,y+22); ctx.lineTo(x+7,y+12); ctx.fill(); ctx.fillStyle="#2b1a10"; ctx.fillText(s,x,y+4);
+}
+function hDrawDogNow(){
+  const d=LH.dog; if (LH.ferry) return;
+  const p=hIso(d.c,d.r), air=d.hop?Math.sin(Math.min(1,d.hop.t)*Math.PI)*22:0, ready=hFerryReady(), onWater=!d.hop&&hLane(d.r).type==="water", y=p.y+30;
+  if (ready){ const k=.55+.45*Math.sin(LH.pulse*2), g=ctx.createRadialGradient(p.x,y-28,6,p.x,y-28,64); g.addColorStop(0,"rgba(255,232,110,"+(.55+k*.4)+")"); g.addColorStop(1,"rgba(255,232,110,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,y-28,64,0,7); ctx.fill(); }
+  hDrawBernard(p.x,y-air-(onWater?6:0),d.face,onWater?"swim":d.hop?"run":"stand");
+  if (ready) hBubble(p.x,y-98,IS_TOUCH?"Tap for a ride!":"B: hop on!");
+}
+function hDrawPlayerNow(){
+  const q=LH.player, p=hIso(q.c,q.r), girl=H_CHAR!=="nic", y=p.y+28;
+  if (LH.inv>0 && LH.booping<=0 && Math.floor(LH.t*12)%2 && !LH.ferry) return;
+  if (LH.star>0){ const h=(LH.t*300)%360, g=ctx.createRadialGradient(p.x,y-44,10,p.x,y-44,74); g.addColorStop(0,"hsla("+h+",95%,70%,.85)"); g.addColorStop(1,"hsla("+h+",95%,60%,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,y-44,74,0,7); ctx.fill(); if (Math.random()<.4) LH.particles.push({x:p.x+rand(-26,26),y:y-rand(0,80),vx:0,vy:-30,g:0,life:.5,color:"hsl("+h+",95%,75%)",r:3}); }
+  if (LH.ferry){
+    const wet=hLane(LH.dog.r).type==="water", bob=Math.sin(LH.t*(LH.ferry.zoom?26:9))*3;
+    hDrawKid(girl,p.x-4,y-(wet?22:34)+bob,1,0,{noShadow:true,jump:true,sx:.9,sy:.9}); hDrawBernard(p.x,y+4,1,wet?"swim":"run",96); return;
   }
-  ctx.save();
-  ctx.translate(x, yCenter);
-  if (rotWhole) ctx.rotate(rotWhole);
-  if (flip) ctx.scale(-1,1);
-  ctx.drawImage(oc, 0, 0, ow, oh, -w/2-pad, -h/2-pad, ow, oh);
-  ctx.restore();
-  return true;
-}
-function hKidParts(girl, phase, wave){
-  const step=Math.sin(phase||0);
-  const arm=step*0.55 + (wave||0)*1.1;
-  const nod=Math.sin((phase||0)*0.7)*0.08;
-  if (girl){
-    return [
-      {x:0.20,y:0.72,w:0.26,h:0.26, ax:0.55, ay:0.05, rot: step*0.5},
-      {x:0.52,y:0.74,w:0.34,h:0.26, ax:0.4, ay:0.05, rot:-step*0.5},
-      {x:0.00,y:0.46,w:0.22,h:0.20, ax:0.85, ay:0.25, rot:-arm},
-      {x:0.74,y:0.42,w:0.26,h:0.18, ax:0.12, ay:0.35, rot: arm},
-      {x:0.12,y:0.00,w:0.70,h:0.34, ax:0.5, ay:0.92, rot: nod}
-    ];
+  if (LH.booping>0){
+    const u=1-LH.booping/.85;
+    if (LH.boopKind==="splash"){ if (hLane(q.r).type==="water"){ ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,p.y+22); ctx.clip(); hDrawKid(girl,p.x,y+u*110,q.face,0,{noShadow:true}); ctx.restore(); } else hDrawKid(girl,p.x+Math.sin(u*40)*4,y,q.face,0,{}); }
+    else { hDrawKid(girl,p.x,y,q.face,Math.sin(u*Math.PI)*80,{jump:true,rot:u*6.28}); }
+    for (let i=0;i<4;i++){ const a=LH.t*6+i*1.57; drawSprC("hopStar",p.x+Math.cos(a)*34,y-104+Math.sin(a)*10,16,16); } return;
   }
-  return [
-    {x:0.16,y:0.64,w:0.26,h:0.36, ax:0.55, ay:0.06, rot: step*0.5},
-    {x:0.55,y:0.62,w:0.28,h:0.32, ax:0.45, ay:0.06, rot:-step*0.5},
-    {x:0.08,y:0.28,w:0.24,h:0.22, ax:0.8, ay:0.3, rot:-arm},
-    {x:0.72,y:0.32,w:0.26,h:0.18, ax:0.12, ay:0.4, rot: arm},
-    {x:0.22,y:0.00,w:0.55,h:0.30, ax:0.5, ay:0.9, rot: nod}
-  ];
-}
-function hBernardParts(t, step, wag){
-  return [
-    {x:0.08,y:0.73,w:0.26,h:0.25, ax:0.5, ay:0.06, rot:(step||0)*0.5},
-    {x:0.48,y:0.71,w:0.34,h:0.22, ax:0.4, ay:0.08, rot:-(step||0)*0.45},
-    {x:0.00,y:0.00,w:0.42,h:0.46, ax:0.78, ay:0.90, rot: Math.sin((t||0)*2.5)*0.1},
-    {x:0.68,y:0.52,w:0.32,h:0.20, ax:0.0, ay:0.55, rot: wag||0}
-  ];
-}
-function hDrawBernard(x,y,flip,sx,sy,swim,t){
-  const bob=Math.sin((t||0)*2.6)*1.5;
-  const name = swim && sprReady("hopSwim") ? "hopSwim" : "hopBernard";
-  if (sprReady(name)){
-    const hh=(swim?62:78)*((sy||1));
-    const ww=hh*(SPR[name].naturalWidth/Math.max(1,SPR[name].naturalHeight))*(sx||1);
-    const yFeet=y+bob;
-    const wag=Math.sin((t||0)*7.2)*0.55;
-    const moving=!!(LH&&LH.dog&&LH.dog.hop);
-    drawDrop(x, yFeet+5, Math.max(10, ww*0.28), 6);
-    const parts = swim
-      ? [{x:0.00,y:0.42,w:0.18,h:0.28, ax:0.95, ay:0.5, rot: wag}]
-      : [{x:0.78,y:0.54,w:0.22,h:0.16, ax:0.0, ay:0.55, rot: wag}];
-    hPose(name, x, yFeet-hh*0.46, ww, hh, flip, moving?Math.sin((t||0)*9)*0.04:0, parts);
-    return;
-  }
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.scale(flip?-1:1, 1);
-  ctx.scale((sx||1)*1.22, (sy||1)*1.22);
-  ctx.fillStyle="rgba(16,32,20,.32)";
-  ctx.beginPath(); ctx.ellipse(2, 6, 24, 8, 0,0,Math.PI*2); ctx.fill();
-  if (swim){
-    blob(ctx, 2, -8, 28, 13, 0.12, "#e3ac60", "#a0702c");
-    blob(ctx, -6, -14, 22, 10, -0.08, "#3c342e", "#1a1614");
-    orb(ctx, 18, -4, 6, "#fdfaf0", "#c9c0ac", false);
-    blob(ctx, -26, -10, 10, 8, 0.4, "#d9a257", "#8f6224");
-    orb(ctx, 22, -18, 12, "#584c42", "#211d1a", false);
-    blob(ctx, 30, -16, 9, 6, 0.15, "#2c2724", "#100e0d");
-    blob(ctx, 16, -30, 5, 10, -0.15, "#3c342e", "#1a1614");
-    blob(ctx, 26, -30, 5, 10, 0.1, "#3c342e", "#1a1614");
-    orb(ctx, 26, -20, 2.2, "#f6e3c2", "#140e08", false);
-    ctx.fillStyle="#140e08"; ctx.beginPath(); ctx.arc(26.4,-19.4,1.1,0,Math.PI*2); ctx.fill();
-  } else {
-    limb(ctx,-12,-6,-14,6,8,"#c4883f","#8a5a24");
-    limb(ctx,10,-6,12,6,8,"#c4883f","#8a5a24");
-    limb(ctx,-4,-4,-6,5,7,"#dba95e","#a4752f");
-    limb(ctx,16,-4,18,5,7,"#dba95e","#a4752f");
-    blob(ctx, 2, -8, 22, 14, 0, "#e3ac60", "#a0702c");
-    blob(ctx, -2, -16, 20, 11, -0.08, "#3c342e", "#1a1614");
-    blob(ctx, 14, -6, 12, 12, 0, "#eec078", "#ac7e36");
-    orb(ctx, 18, -2, 6, "#fdfaf0", "#c9c0ac", false);
-    blob(ctx, -22, -12, 11, 9, 0.5, "#d9a257", "#8f6224");
-    blob(ctx, 16, -22, 13, 12, 0, "#584c42", "#211d1a");
-    blob(ctx, 10, -18, 7, 7, 0, "#c98d3f", "#8d5f24");
-    blob(ctx, 26, -20, 9, 6, 0.12, "#2c2724", "#100e0d");
-    blob(ctx, 12, -36, 6, 11, -0.12, "#3c342e", "#1a1614");
-    blob(ctx, 22, -37, 6, 11, 0.08, "#3c342e", "#1a1614");
-    blob(ctx, 22, -34, 3, 6, 0.08, "#7d5f45", "#3c342e");
-    ctx.fillStyle="rgba(196,140,66,.9)";
-    ctx.beginPath(); ctx.ellipse(14,-28,3,2,-0.3,0,Math.PI*2); ctx.fill();
-    orb(ctx, 20, -24, 3.4, "#f6e3c2", "#9a7b52", false);
-    ctx.fillStyle="#140e08"; ctx.beginPath(); ctx.arc(20.6,-23.4,1.5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(19.6,-24.6,0.9,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle="#b5705c"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.arc(24,-17,3.2,0.15,Math.PI-0.15); ctx.stroke();
-  }
-  ctx.restore();
-}
-function hDrawPaw(x,y,s){
-  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
-  ctx.fillStyle="#ffe56a";
-  ctx.beginPath(); ctx.ellipse(0,4,7,6,0,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-7,-4,3.4,4.2,-0.4,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-2,-8,3.2,4.4,0,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(4,-8,3.2,4.4,0.1,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(8,-3,3.4,4.2,0.4,0,Math.PI*2); ctx.fill();
-  ctx.restore();
-}
-function hDrawKidArt(x,y,flip,sx,sy,girl,hopU){
-  const hopping = hopU>0.12 && hopU<0.88;
-  const bob = hopping ? Math.sin(Math.min(1,hopU)*Math.PI)*10 : 0;
-  const hopName = girl ? "hopGiuliaHop" : "hopNicHop";
-  const stand = girl ? "hopGiulia" : "hopNic";
-  const name = (hopping && sprReady(hopName)) ? hopName : stand;
-  if (hBlitActor(name, x, y+bob, hopping?106:100, flip, sx, sy, 0)) return;
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.scale(flip?-1:1, 1);
-  ctx.scale(sx*1.42, sy*1.42);
-  ctx.fillStyle="rgba(16,32,20,.3)";
-  ctx.beginPath(); ctx.ellipse(0, 6, 16, 6, 0,0,Math.PI*2); ctx.fill();
-  const swing = hopU ? Math.sin(hopU*Math.PI)*6 : 0;
-  const skinL="#f3c299", skinD="#c08a56";
-  const shirtL = girl ? "#d492a4" : "#9a7a90";
-  const shirtD = girl ? "#a45d74" : "#6a4e64";
-  const pantL = girl ? "#8a8f98" : "#3d6cb0";
-  const pantD = girl ? "#4e545c" : "#1f3f78";
-  limb(ctx,-8,-4,-10+swing,10,8,pantL,pantD);
-  limb(ctx,8,-4,10-swing,10,8,pantL,pantD);
-  blob(ctx, -10+swing, 12, 6, 3.5, 0, girl?"#e8e2d8":"#f2f2f2", "#b8b2a8");
-  blob(ctx, 10-swing, 12, 6, 3.5, 0, girl?"#e8e2d8":"#f2f2f2", "#b8b2a8");
-  blob(ctx, 0, -10, 16, 16, 0, shirtL, shirtD);
-  limb(ctx,-14,-14,-18-swing,-2,7,skinL,skinD);
-  limb(ctx,14,-14,18+swing,-2,7,skinL,skinD);
-  if (girl){
-    blob(ctx, -2, -28, 16, 16, 0, "#6b452a", "#3a2414");
-    orb(ctx, 2, -30, 12, skinL, skinD, false);
-    blob(ctx, 0, -40, 13, 7, 0, "#6b452a", "#3a2414");
-    blob(ctx, -12, -24, 6, 12, 0.2, "#6b452a", "#3a2414");
-    blob(ctx, 10, -22, 5, 11, -0.15, "#6b452a", "#3a2414");
-  } else {
-    orb(ctx, 2, -30, 12, skinL, skinD, false);
-    blob(ctx, 1, -40, 12, 7, 0, "#4b3524", "#2a1c12");
-    blob(ctx, -8, -34, 6, 8, 0.2, "#4b3524", "#2a1c12");
-    blob(ctx, 10, -34, 5, 6, -0.1, "#4b3524", "#2a1c12");
-  }
-  ctx.fillStyle="#2b1d12";
-  ctx.beginPath(); ctx.arc(5,-32,1.8,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(11,-32,1.8,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.7)";
-  ctx.beginPath(); ctx.arc(4.4,-32.6,0.6,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(10.4,-32.6,0.6,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle="#b5705c"; ctx.lineWidth=1.7;
-  ctx.beginPath(); ctx.arc(8,-26,3.4,0.2,Math.PI-0.2); ctx.stroke();
-  ctx.restore();
+  const u=q.hop?Math.min(1,q.hop.t):0, air=q.hop?Math.sin(u*Math.PI)*36:0; let sx=1,sy=1; if (q.squash>0){ sx=1+.18*q.squash; sy=1-.2*q.squash; } if (q.hop){ sx=.92; sy=1.08; }
+  const dip=q.ride?-10+Math.sin(q.ride.bob)*2.5+Math.sin(q.ride.dip*Math.PI)*7:0;
+  if (LH.bike>0){ hDrawBike(p.x,y-14-air*.5,1.1,LH.t*(q.hop?26:4)); hDrawKid(girl,p.x-4,y-18-air*.5,q.face,0,{noShadow:true,jump:true,sx:.86,sy:.86}); return; }
+  hDrawKid(girl,p.x,y+dip,q.face,air,{jump:u>.1&&u<.9,sx,sy,noShadow:!!q.ride});
 }
 
 function drawHop(){
   if (!LH) return;
+  H_LIGHTS=[];
   ctx.save();
-  if (LH.shake){ ctx.translate((Math.random()-0.5)*LH.shake,(Math.random()-0.5)*LH.shake); }
-
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,"#6ec0ff"); sky.addColorStop(.5,"#c5eaff"); sky.addColorStop(1,"#b7d98a");
-  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(255,255,255,.5)";
-  for (let i=0;i<4;i++){
-    const cx=((i*210 + LH.t*10)%(W+180))-90;
-    const cy=40+i*16;
-    ctx.beginPath(); ctx.ellipse(cx,cy,70,18,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx+28,cy+6,48,14,0,0,Math.PI*2); ctx.fill();
-  }
-
-  const r0 = Math.max(0, Math.floor(LH.camR-2.1));
-  const r1 = Math.floor(LH.camR+12);
-
-  // Tiles first, clipped to their own row, so nothing can bury cars.
+  if (LH.shake) ctx.translate((Math.random()-0.5)*LH.shake,(Math.random()-0.5)*LH.shake);
+  ctx.fillStyle=H_WORLDS[0].g2; ctx.fillRect(-20,-20,W+40,H+40);
+  const r0=Math.floor(LH.camR-2.7), r1=Math.floor(LH.camR+8.2);
+  for (let r=r1;r>=r0;r--) hDrawGround(r);
+  for (const rp of LH.ripples){ ctx.strokeStyle="rgba(255,255,255,"+Math.max(0,rp.life*.9)+")"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.ellipse(rp.x,rp.y,rp.r,rp.r*.42,0,0,7); ctx.stroke(); }
+  const pr=Math.ceil(LH.player.r-.5), dr=LH.ferry?pr:Math.ceil(LH.dog.r-.5);
   for (let r=r1;r>=r0;r--){
     const lane=hLane(r);
-    for (let c=0;c<H_COLS;c++) hDrawTile(c,r,lane);
-  }
-  for (let r=r1;r>=r0;r--){
-    const lane=hLane(r);
-    for (const tcol of (lane.trees||[])){
-      const p=hIso(tcol,r);
-      hDrawTree(p.x, p.y+H_TH*0.28, (tcol + r) % 3);
-    }
-    if (lane.sprinklers){
-      for (const sp of lane.sprinklers){
-        const p=hIso(sp.c,r);
-        hDrawSprinklerArt(p.x, p.y+H_TH*0.2, hSprayOn(sp,LH.t), LH.t, sp.phase);
-      }
-    }
-    if (lane.type==="street"){
-      for (const car of LH.cars){
-        if ((car.row|0)!==r) continue;
-        const p=hIso(car.col, car.row);
-        hDrawCarArt(car, p.x, p.y+4);
-      }
-    }
+    for (const f of LH.floats) if (f.row===r) hDrawFloat(f);
+    for (const d of lane.deco){ const p=hIso(d.c,r); hDrawDeco(d,lane,p.x,p.y); }
+    for (const b of lane.blocks){ const p=hIso(b.c,r); hDrawThing(b.k,lane.world,b.v,p.x,p.y+31,.86); }
+    if (lane.type==="picnic") hDrawPicnic(lane);
+    if (lane.sprinklers) for (const sp of lane.sprinklers) hDrawSprinkler(sp,r);
+    for (const pk of LH.pickups) if (!pk.taken && pk.row===r) hDrawPickup(pk);
+    for (const q of LH.critters) if (q.row===r) hDrawSquirrel(q);
+    if (lane.type==="street") for (const car of LH.cars) if (car.row===r) hDrawCar(car);
+    if (dr===r && LH.dog.r>=LH.player.r) hDrawDogNow();
+    if (pr===r) hDrawPlayerNow();
+    if (dr===r && LH.dog.r<LH.player.r) hDrawDogNow();
     if (lane.type==="tracks"){
-      const left=hIso(0.15, r), right=hIso(H_COLS-1.15, r);
-      hDrawSignalArt(left.x, left.y+H_TH*0.2, !!lane.warn, LH.t);
-      hDrawSignalArt(right.x, right.y+H_TH*0.2, !!lane.warn, LH.t);
-      hDrawTrainArt(lane);
+      const a=hIso(0,r), b=hIso(H_COLS-1,r); hDrawSignal(a.x,a.y+34,lane.warn,LH.t); hDrawSignal(b.x,b.y+34,lane.warn,LH.t);
+      if (lane.trainOn){ const p=hIso(lane.trainCol,r); hShadow(p.x,p.y+30,250,10,.35); drawSprC("hopTrain",p.x,p.y-28+Math.sin(LH.t*30),540,120,0,lane.dir>0); if (Math.random()<.5) LH.particles.push({x:p.x+lane.dir*215,y:p.y-86,vx:-lane.dir*60,vy:-60,g:-20,life:.8,color:"rgba(245,245,250,.8)",r:rand(6,13)}); hLight(p.x+lane.dir*270,p.y-20,120,.9); }
     }
-    if (lane.type==="water"){
-      for (const f of LH.floats){
-        if ((f.row|0)!==r) continue;
-        const p=hIso(f.col, f.row);
-        hDrawFloatArt(f, p.x, p.y+6);
-      }
-    }
-    for (const pk of LH.pickups){
-      if (pk.taken || pk.row!==r) continue;
-      const p=hIso(pk.c, pk.row);
-      hDrawPickupArt(pk, p.x, p.y);
-    }
-    if (Math.round(LH.dog.r)===r){
-      const p=hActorPos(LH.dog);
-      const sq=hSquash(LH.dog);
-      const ready=hFerryReady();
-      const cool=Math.max(0, H_FERRY_CD-LH.sinceFerry);
-      const fy=p.y+H_TH*0.28;
-      if (LH.ferry){
-        hDrawBernard(p.x, fy, LH.dog.face<0, sq.sx, sq.sy, true, LH.t);
-      } else if (ready){
-        const pulse=0.55+0.45*Math.sin(LH.pulse*2);
-        ctx.save();
-        ctx.globalAlpha=0.4+0.35*pulse;
-        ctx.strokeStyle="#ffe56a"; ctx.lineWidth=5;
-        ctx.beginPath(); ctx.ellipse(p.x, fy-28, 32, 38, 0,0,Math.PI*2); ctx.stroke();
-        ctx.restore();
-        hDrawBernard(p.x, fy, LH.dog.face<0, sq.sx, sq.sy, false, LH.t);
-        hDrawPaw(p.x, fy-80, 0.95+0.12*pulse);
-      } else {
-        if (cool>0){
-          ctx.save(); ctx.globalAlpha=0.62;
-          hDrawBernard(p.x, fy, LH.dog.face<0, sq.sx, sq.sy, false, LH.t);
-          ctx.restore();
-          goldPanel(ctx, p.x-16, fy-74, 32, 22, 8);
-          ctx.textAlign="center";
-          ctx.font="700 13px Fredoka, system-ui, sans-serif";
-          ctx.fillStyle="#ffe9b0";
-          ctx.fillText(String(cool), p.x, fy-58);
-        } else {
-          hDrawBernard(p.x, fy, LH.dog.face<0, sq.sx, sq.sy, false, LH.t);
-        }
-      }
-    }
-    if (Math.round(LH.player.r)===r){
-      const p=hActorPos(LH.player);
-      const sq=hSquash(LH.player);
-      const hopU=LH.player.hop?LH.player.hop.t:0;
-      if (LH.bike>0){
-        hDrawRider(p.x, p.y+H_TH*0.42, LH.player.face<0, H_CHAR!=="nic", LH.t*(LH.player.hop?16:6));
-      } else {
-        hDrawKidArt(p.x, p.y+H_TH*0.28, LH.player.face<0, sq.sx, sq.sy, H_CHAR!=="nic", hopU);
-      }
-    }
-  }
-
-  for (const rp of LH.ripples){
-    ctx.strokeStyle="rgba(255,255,255,"+(rp.life*0.55)+")";
-    ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(rp.x,rp.y, rp.r, rp.r*0.45, 0,0,Math.PI*2); ctx.stroke();
   }
   for (const p of LH.particles){
-    ctx.globalAlpha=Math.max(0,p.life*2);
-    ctx.fillStyle=p.color;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=clamp(p.life*2,0,1); ctx.fillStyle=p.color;
+    if (p.paper!=null){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.paper); ctx.fillRect(-p.r,-p.r*.5*Math.abs(Math.cos(p.paper)),p.r*2,p.r*Math.abs(Math.cos(p.paper))+1); ctx.restore(); }
+    else { ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
   }
   ctx.globalAlpha=1;
-  if (LH.flash>0){
-    ctx.fillStyle="rgba("+LH.flashCol+","+(LH.flash*0.28)+")";
-    ctx.fillRect(0,0,W,H);
-  }
+  hDrawLight();
+  if (LH.flash>0){ ctx.fillStyle="rgba("+LH.flashCol+","+(LH.flash*0.28)+")"; ctx.fillRect(-20,-20,W+40,H+40); }
+  ctx.textAlign="center";
+  for (const s of LH.pops){ const p=hIso(s.c,s.r); ctx.globalAlpha=clamp(2-s.t*2,0,1); chunky(ctx,s.text,p.x,p.y-84-s.t*40,20+Math.max(0,.2-s.t)*30,s.color,"#2a1810"); }
+  ctx.globalAlpha=1;
   ctx.restore();
   if (!POSTER) drawHopHUD();
 }
-
+function hDrawSprinkler(sp,r){
+  const p=hIso(sp.c,r), on=hSprayOn(sp,LH.t), soon=!on && hSprayOn(sp,LH.t+.55), x=p.x, y=p.y+30;
+  hShadow(x,y-2,18,6); ctx.strokeStyle="rgba(120,200,255,"+(on?.75:.3)+")"; ctx.lineWidth=3; ctx.setLineDash([8,7]); ctx.beginPath(); ctx.ellipse(x,y-6,43,26,0,0,7); ctx.stroke(); ctx.setLineDash([]);
+  drawSprC("hopSprinkler",x+(soon?Math.sin(LH.t*60)*2:0),y-20,36,44);
+  if (on) for (let i=0;i<26;i++){ const u=(LH.t*1.7+i*.137)%1, a=i*2.4+LH.t*3, R=u*46; ctx.fillStyle=i%3?"rgba(190,232,255,.9)":"rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x+Math.cos(a)*R,y-38+Math.sin(a)*R*.45-Math.sin(u*Math.PI)*34+u*30,2+u*2.4,0,7); ctx.fill(); }
+}
+// the light of the day: sunset glow, a dark night with lamps and headlights, falling snow
+let H_NIGHT=null;
+function hDrawLight(){
+  const f=clamp((LH.player.r-H_START)/H_PICNIC,0,1e9), i=Math.floor(f), part=f-i, w=H_WORLDS[i%4], prev=H_WORLDS[(i+3)%4], mix=i?clamp(part*H_PICNIC/4,0,1):1;
+  const put=(L,a)=>{ if (!L.light||a<=0) return;
+    if (!H_NIGHT){ H_NIGHT=document.createElement("canvas"); H_NIGHT.width=W/2; H_NIGHT.height=H/2; }
+    const g=H_NIGHT.getContext("2d"); g.globalCompositeOperation="source-over"; g.globalAlpha=1; g.fillStyle="#fff"; g.fillRect(0,0,W/2,H/2); g.globalAlpha=a; g.fillStyle=L.light; g.fillRect(0,0,W/2,H/2); g.globalAlpha=1;
+    if (L.night){ g.globalCompositeOperation="lighter"; const p=hIso(LH.player.c,LH.player.r); for (const q of H_LIGHTS.concat([[p.x,p.y-20,210,.75]])){ const s=g.createRadialGradient(q[0]/2,q[1]/2,2,q[0]/2,q[1]/2,q[2]/2); s.addColorStop(0,"rgba(255,225,150,"+q[3]+")"); s.addColorStop(1,"rgba(255,225,150,0)"); g.fillStyle=s; g.fillRect(q[0]/2-q[2]/2,q[1]/2-q[2]/2,q[2],q[2]); } }
+    ctx.save(); ctx.globalCompositeOperation="multiply"; ctx.drawImage(H_NIGHT,0,0,W,H); ctx.restore(); };
+  if (mix<1) put(prev,1-mix); put(w,mix);
+  if (w.night) for (let k=0;k<16;k++){ const x=(k*173+Math.sin(LH.t*.6+k)*60+W)%W, y=(k*97+Math.cos(LH.t*.5+k*2)*40+H)%H, a=Math.max(0,Math.sin(LH.t*2+k*1.7)); const g=ctx.createRadialGradient(x,y,0,x,y,9); g.addColorStop(0,"rgba(230,255,120,"+a+")"); g.addColorStop(1,"rgba(230,255,120,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.fill(); }
+  if (w.snow){ ctx.fillStyle="rgba(255,255,255,.95)"; for (let k=0;k<70;k++){ const s=1.5+k%4, x=((k*131+Math.sin(LH.t+k)*20-LH.t*14)%W+W)%W, y=(k*83+LH.t*(34+k%5*14)+LH.camR*H_TH)%H; ctx.beginPath(); ctx.arc(x,y,s,0,7); ctx.fill(); } }
+}
+function hPill(x,y,w,h){ ctx.fillStyle="rgba(24,30,52,.78)"; ctx.beginPath(); ctx.roundRect(x,y,w,h,h/2); ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.28)"; ctx.lineWidth=2; ctx.stroke(); }
+function hBar(x,y,w,f,col){ ctx.fillStyle="rgba(255,255,255,.18)"; ctx.beginPath(); ctx.roundRect(x,y,w,9,5); ctx.fill(); if (f>0){ ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x,y,Math.max(9,w*Math.min(1,f)),9,5); ctx.fill(); } }
 function drawHopHUD(){
-  goldPanel(ctx, 16, 12, 168, 64, 14);
-  ctx.textAlign="left";
-  ctx.font="600 11px Fredoka, system-ui, sans-serif";
-  ctx.fillStyle="#ffe9b0";
-  ctx.fillText("ROWS", 30, 32);
-  chunky(ctx, String(LH.score), 30, 58, 26, "#fff6c9", "#4a2408");
-  goldPanel(ctx, W-176, 12, 160, 64, 14);
-  ctx.textAlign="left";
-  ctx.font="600 11px Fredoka, system-ui, sans-serif";
-  ctx.fillStyle="#ffe9b0";
-  ctx.fillText("BEST", W-162, 32);
-  chunky(ctx, String(LH.best), W-162, 58, 26, "#fff6c9", "#4a2408");
-  if (LH.bike>0){
-    goldPanel(ctx, W/2-70, 12, 140, 44, 14);
-    hDrawBike(W/2-38, 36, .55, LH.t*4);
-    ctx.textAlign="left";
-    chunky(ctx, "x"+LH.bike, W/2-12, 34, 20, "#9be5ff", "#4a2408", 700);
-  }
+  const F=(s,x,y,z,c,a)=>{ ctx.font="700 "+z+"px Fredoka, system-ui, sans-serif"; ctx.textAlign=a||"left"; ctx.fillStyle=c||"#fff"; ctx.fillText(s,x,y); };
+  hPill(14,12,132,48); for (let i=0;i<H_HEARTS;i++) hHeart(42+i*38,35,12,i<LH.hearts?"#ff4d73":"#5b4a42");
+  hPill(14,68,132,34); drawSprC("hopBall",34,85,22,22); F("x "+LH.ballies,52,91,17);
+  hPill(W/2-120,12,240,58); ctx.textAlign="center"; chunky(ctx,String(LH.score),W/2,45,32,"#ffffff","#1a2140"); const left=H_PICNIC-(LH.rowScore%H_PICNIC); hBar(W/2-96,54,192,1-left/H_PICNIC,"#ffd23f");
+  hPill(W/2-66,74,132,24); F("Picnic in "+left+(left===1?" row":" rows"),W/2,91,13,"#ffffff","center");
+  hPill(W-220,12,146,34); F("BEST "+LH.best,W-147,35,16,"#ffe9a8","center");      // kept clear of the pause button
+  // Bernard's swim meter
+  hPill(W-220,54,146,34); drawSprC("hopSwim",W-196,69,38,24); const rest=Math.min(1,LH.sinceFerry/H_FERRY_CD); hBar(W-170,67,84,rest,rest>=1?"#b6f23a":"#7cc8ff");
+  let by=118; const buff=(label,f,col)=>{ hPill(14,by,150,34); F(label,28,by+22,13,col); hBar(82,by+13,68,f,col); by+=40; };
+  if (LH.star>0) buff("STAR",LH.star/7,"#ffe56a"); if (LH.bike>0) buff("BIKE",LH.bike/H_BIKE_HOPS,"#9be5ff"); if (LH.streak>=5) buff("x"+LH.streak,LH.streakT/1.15,"#ff9a3c");
 
-  for (const s of LH.toasts){
-    ctx.globalAlpha=Math.max(0, s.life);
-    chunky(ctx, s.text, s.x, s.y, 22, s.color, "#2a1810");
-  }
+  ctx.textAlign="center";
+  if (!LH.banner) for (const s of LH.toasts){ ctx.globalAlpha=clamp(s.life*2,0,1); chunky(ctx, s.text, s.x, s.y, 25, s.color, "#2a1810"); }
   ctx.globalAlpha=1;
+  if (LH.banner){ const b=LH.banner, k=clamp(b.t*5,0,1), o=clamp((3-b.t)*3,0,1); ctx.save(); ctx.globalAlpha=o; ctx.translate(W/2,206); ctx.scale(.6+k*.4,.6+k*.4); goldPanel(ctx,-290,-50,580,100,24); ctx.textAlign="center"; chunky(ctx,b.a,0,-2,32,"#ffe56a","#4a1f08"); F(b.b,0,30,18,"#fff6c9","center"); ctx.restore(); }
 
-  if (!LH.started){
-    const pl=(Math.sin(LH.pulse)+1)/2;
-    goldPanel(ctx, W/2-230, H-132, 460, 96, 18);
-    ctx.globalAlpha=.75+pl*.25;
-    chunky(ctx,"HOP TO START",W/2, H-86, 28, "#fff6c9", "#4a1f08", 700);
-    ctx.globalAlpha=1;
-    ctx.font="600 14px Fredoka, system-ui, sans-serif";
-    ctx.fillStyle="#ffe9b0";
-    ctx.textAlign="center";
-    ctx.fillText("d-pad hops  ·  A / B  Bernard ferry  ·  tap to hop", W/2, H-58);
+  if (!LH.started && LH.running){
+    const k=(Math.sin(LH.pulse)+1)/2;
+    goldPanel(ctx, W/2-250, H-128, 500, 104, 22); ctx.textAlign="center";
+    ctx.globalAlpha=.75+k*.25; chunky(ctx,"HOP TO START",W/2, H-80, 32, "#fff6c9", "#4a1f08", 700); ctx.globalAlpha=1;
+    F(IS_TOUCH?"Tap ahead to hop  ·  tap Bernard to ride":"D-pad hops, hold to keep going  ·  A or B rides Bernard",W/2,H-48,16,"#ffe9b0","center");
+  }
+  if (LH.over){
+    const k=clamp(LH.overT*3,0,1); ctx.fillStyle="rgba(14,18,36,"+(.62*k)+")"; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.translate(W/2,H/2+(1-k)*60); ctx.globalAlpha=k; goldPanel(ctx,-260,-190,520,380,28); ctx.textAlign="center";
+    chunky(ctx,LH.newBest?"NEW BEST!":"GOOD HOPPING!",0,-118,46,"#ffe56a","#4a1f08"); chunky(ctx,String(LH.score),0,-36,70,"#ffffff","#4a1f08");
+    F(LH.rowScore+" rows",-140,16,20,"#fff6c9","center"); F(LH.ballies+(LH.ballies===1?" ballie":" ballies"),0,16,20,"#c8f55a","center"); F(LH.picnics+(LH.picnics===1?" picnic":" picnics"),140,16,20,"#ffb0c4","center");
+    F("Best "+LH.best,0,50,18,"#ffe9b0","center");
+    hDrawKid(H_CHAR!=="nic",-196,158,1,Math.abs(Math.sin(LH.t*5))*12,{}); hDrawBernard(196,158,-1,"stand",86);
+    ctx.fillStyle="#a6e22e"; ctx.beginPath(); ctx.roundRect(-120,86,240,58,20); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.3)"; ctx.beginPath(); ctx.roundRect(-114,90,228,22,14); ctx.fill(); F("HOP AGAIN",0,124,25,"#1f3a06","center"); ctx.restore();
   }
 }
 
 function setHopChar(who){
   H_CHAR=who;
   const girl = who!=="nic";
-  const src = girl ? "/art/spr-hop-giulia.png" : "/art/spr-hop-nic.png";
+  const src = girl ? "/art/spr-hop-giulia.png?v=2" : "/art/spr-hop-nic.png?v=2";
   const label = girl ? "Giulia" : "Nick";
   const g=document.getElementById("hopGiulia"), n=document.getElementById("hopNic");
   if (g) g.classList.toggle("chosen", girl);
@@ -8563,7 +7668,6 @@ function setHopChar(who){
   if (shot) shot.setAttribute("aria-label", label+" and Bernard hopping the park lanes");
 }
 function openHop(){
-  bakeHopAtlas();
   hideAll();
   const el=document.getElementById("hopmenu");
   if (el) el.classList.add("on");
@@ -8574,8 +7678,7 @@ function openHop(){
   LH.running=false; drawHop();
 }
 function startHop(){
-  bakeHopAtlas();
-  const best=LH?LH.best:0;
+  let best=LH?LH.best:0; try{ best=Math.max(best,+localStorage.getItem("hop_best")||0); }catch(e){}
   LH=newHop(best);
   MODE="hop"; setMark("hop");
   hideAll();

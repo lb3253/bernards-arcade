@@ -558,11 +558,11 @@ body:not([data-screen="home"]) .chase{ display:none }
   grid-template-rows:none !important;
 }
 #hopmenu .hop-hero{
-  position:absolute; left:50%; top:44%;
-  transform:translate(-50%,-58%);
+  position:absolute; left:50%; top:40%;
+  transform:translate(-50%,-62%);
   z-index:2;
   pointer-events:none;
-  height:min(56%, 390px);
+  height:min(46%, 330px);
   display:flex; align-items:flex-end; justify-content:center; gap:6px;
   filter:drop-shadow(0 16px 22px rgba(0,0,0,.55));
 }
